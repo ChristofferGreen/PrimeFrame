@@ -600,11 +600,11 @@ int main(int argc, char** argv) {
            textMuted,
            activeBoardBodyClip);
   std::string_view primaryLabel = "Primary Action";
-  int32_t primaryW = measure_text_width(primaryLabel, small);
-  add_text(small,
+  int32_t primaryW = measure_text_width(primaryLabel, body);
+  add_text(body,
            primaryLabel,
            static_cast<int32_t>(contentX + boardButtonX) + (static_cast<int32_t>(boardButtonW) - primaryW) / 2,
-           centered_text_y(contentY + boardButtonY, boardButtonH, small),
+           centered_text_y(contentY + boardButtonY, boardButtonH, body),
            textBright,
            primaryActionClip);
   add_text(small,

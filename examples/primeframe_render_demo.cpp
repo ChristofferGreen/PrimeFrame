@@ -547,7 +547,7 @@ int main(int argc, char** argv) {
            listHeaderClip);
   add_text(small,
            statusLabel,
-           static_cast<int32_t>(contentX + contentW - 16.0f - 24.0f) - statusW,
+           static_cast<int32_t>(contentX + contentW - 64.0f) - statusW,
            centered_text_y(contentY + listHeaderY, 20.0f, small),
            textMuted,
            listHeaderClip);

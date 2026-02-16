@@ -80,5 +80,25 @@ if(PRIMEFRAME_BUILD_EXAMPLES)
 
   add_executable(primeframe_render_demo examples/primeframe_render_demo.cpp)
   target_link_libraries(primeframe_render_demo PRIVATE PrimeFrame PrimeManifest)
+  if(DEFINED primemanifest_SOURCE_DIR)
+    file(GLOB_RECURSE PRIMEFRAME_PM_FONTS
+      "${primemanifest_SOURCE_DIR}/*.ttf"
+      "${primemanifest_SOURCE_DIR}/*.otf"
+      "${primemanifest_SOURCE_DIR}/*.ttc"
+      "${primemanifest_SOURCE_DIR}/*.otc"
+    )
+    if(PRIMEFRAME_PM_FONTS)
+      list(GET PRIMEFRAME_PM_FONTS 0 PRIMEFRAME_PM_FONT_SAMPLE)
+      get_filename_component(PRIMEFRAME_PM_FONT_DIR "${PRIMEFRAME_PM_FONT_SAMPLE}" DIRECTORY)
+      target_compile_definitions(primeframe_render_demo PRIVATE
+        PRIMEFRAME_BUNDLED_FONT_DIR=\"${PRIMEFRAME_PM_FONT_DIR}\"
+        PRIMEFRAME_HAS_BUNDLED_FONT=1
+      )
+    else()
+      target_compile_definitions(primeframe_render_demo PRIVATE PRIMEFRAME_HAS_BUNDLED_FONT=0)
+    endif()
+  else()
+    target_compile_definitions(primeframe_render_demo PRIVATE PRIMEFRAME_HAS_BUNDLED_FONT=0)
+  endif()
   pf_require_cxx23(primeframe_render_demo)
 endif()

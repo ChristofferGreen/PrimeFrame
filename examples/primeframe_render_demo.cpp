@@ -327,13 +327,20 @@ int main(int argc, char** argv) {
   }
 
   auto& registry = PrimeManifest::GetFontRegistry();
+#if defined(PRIMEFRAME_HAS_BUNDLED_FONT) && PRIMEFRAME_HAS_BUNDLED_FONT
+  registry.addBundleDir(PRIMEFRAME_BUNDLED_FONT_DIR);
+#endif
   registry.loadBundledFonts();
   registry.loadOsFallbackFonts();
 
   PrimeManifest::Typography title;
   title.size = 18.0f;
   title.weight = 600;
+#if defined(PRIMEFRAME_HAS_BUNDLED_FONT) && PRIMEFRAME_HAS_BUNDLED_FONT
+  title.fallback = PrimeManifest::FontFallbackPolicy::BundleOnly;
+#else
   title.fallback = PrimeManifest::FontFallbackPolicy::BundleThenOS;
+#endif
   title.lineHeight = title.size * 1.2f;
 
   PrimeManifest::Typography body = title;

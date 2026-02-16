@@ -506,7 +506,7 @@ int main(int argc, char** argv) {
   add_text(title,
            "Overview",
            static_cast<int32_t>(contentX + 24.0f),
-           centered_text_y(contentY + 14.0f, 32.0f, title),
+           centered_text_y(contentY + 14.0f, 32.0f, title) + 1,
            textBright,
            contentHeaderClip);
   add_text(small,

@@ -537,7 +537,7 @@ int main(int argc, char** argv) {
   int32_t readyW = measure_text_width("Ready", small);
   add_text(small,
            listLabel,
-           static_cast<int32_t>(contentX + 24.0f),
+           static_cast<int32_t>(contentX + 28.0f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
            textMuted,
            listHeaderClip);

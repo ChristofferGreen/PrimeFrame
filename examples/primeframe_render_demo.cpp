@@ -273,8 +273,10 @@ int main(int argc, char** argv) {
   Primitive panelStrong = make_rect(0.22f, 0.26f, 0.36f);
   Primitive accent = make_rect(0.82f, 0.47f, 0.26f);
   Primitive accentBlue = make_rect(0.35f, 0.64f, 1.0f);
+  Primitive selection = make_rect(0.25f, 0.38f, 0.60f, 0.55f);
   Primitive scrollTrack = make_rect(0.10f, 0.12f, 0.16f);
   Primitive scrollThumb = make_rect(0.24f, 0.28f, 0.39f);
+  Primitive divider = make_rect(0.08f, 0.10f, 0.15f);
 
   rootNode->primitives.push_back(frame.addPrimitive(background));
 
@@ -283,6 +285,9 @@ int main(int argc, char** argv) {
   NodeId contentNode = add_rect_node(frame, root, contentX, contentY, contentW, contentH, content);
   NodeId inspectorNode = add_rect_node(frame, root, kWidth - inspectorW, topbarH, inspectorW, contentH, inspector);
   add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, statusH, statusbar);
+  add_rect_node(frame, root, 0.0f, topbarH, kWidth, 1.0f, divider);
+  add_rect_node(frame, root, sidebarW - 1.0f, topbarH, 1.0f, contentH, divider);
+  add_rect_node(frame, root, kWidth - inspectorW, topbarH, 1.0f, contentH, divider);
 
   add_rect_node(frame, topbarNode, 24.0f, 14.0f, 200.0f, 28.0f, panelStrong);
   add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
@@ -290,7 +295,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, topbarNode, kWidth - 120.0f, 12.0f, 88.0f, 32.0f, panelAlt);
 
   NodeId treePanel = add_rect_node(frame, sidebarNode, 12.0f, 44.0f, sidebarW - 24.0f, contentH - 64.0f, panel);
-  add_rect_node(frame, sidebarNode, 12.0f, 12.0f, 120.0f, 20.0f, panelStrong);
+  add_rect_node(frame, sidebarNode, 12.0f, 12.0f, sidebarW - 24.0f, 20.0f, panelStrong);
   add_rect_node(frame, treePanel, 8.0f, 8.0f, (sidebarW - 24.0f) - 20.0f, 20.0f, panelAlt);
 
   float rowY = 36.0f;
@@ -299,6 +304,9 @@ int main(int argc, char** argv) {
   int indentLevels[] = {0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0};
   for (int i = 0; i < 11; ++i) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
+    if (i == 7) {
+      rowPrim = selection;
+    }
     add_rect_node(frame, treePanel, 8.0f, rowY + i * (rowH + 6.0f), rowW, rowH, rowPrim);
     float indent = 8.0f + static_cast<float>(indentLevels[i]) * 12.0f;
     add_rect_node(frame, treePanel, indent, rowY + 4.0f + i * (rowH + 6.0f), 8.0f, 8.0f, panelStrong);
@@ -429,7 +437,7 @@ int main(int argc, char** argv) {
   ClipRect runClip = make_clip(kWidth - 220.0f, 12.0f, 88.0f, 32.0f);
   ClipRect shareClip = make_clip(kWidth - 120.0f, 12.0f, 88.0f, 32.0f);
 
-  ClipRect sceneClip = make_clip(12.0f, topbarH + 12.0f, 120.0f, 20.0f);
+  ClipRect sceneClip = make_clip(12.0f, topbarH + 12.0f, sidebarW - 24.0f, 20.0f);
   ClipRect hierarchyClip = make_clip(12.0f + 8.0f, topbarH + 44.0f + 8.0f, sidebarW - 24.0f - 20.0f, 20.0f);
   ClipRect treeClip = make_clip(12.0f, topbarH + 44.0f, sidebarW - 24.0f, contentH - 64.0f);
 

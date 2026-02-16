@@ -330,6 +330,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, 24.0f, 112.0f, 160.0f, 22.0f, panelAlt);
   add_rect_node(frame, contentNode, 240.0f, 72.0f, 120.0f, 30.0f, accentBlue);
   add_rect_node(frame, contentNode, 16.0f, 186.0f, contentW - 32.0f, 1.0f, divider);
+  add_rect_node(frame, contentNode, 24.0f, 186.0f, 40.0f, 1.0f, accentBlue);
 
   float cardY = 190.0f;
   float cardW = 180.0f;

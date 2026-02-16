@@ -372,6 +372,7 @@ int main(int argc, char** argv) {
   }
 
   float treeTrackX = (sidebarW - 24.0f) - 10.0f;
+  add_rect_node(frame, treePanel, 8.0f, 30.0f, rowW, 1.0f, divider);
   add_rect_node(frame, treePanel, treeTrackX, 8.0f, 6.0f, contentH - 80.0f, scrollTrack);
   add_rect_node(frame, treePanel, treeTrackX, 60.0f, 6.0f, 90.0f, scrollThumb);
 
@@ -535,7 +536,7 @@ int main(int argc, char** argv) {
            textMuted,
            shareClip);
 
-  add_text(body, "Scene", 28, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
+  add_text(body, "Scene", 32, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
   add_text(small,
            "Hierarchy",
            static_cast<int32_t>(40.0f),

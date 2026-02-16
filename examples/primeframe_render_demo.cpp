@@ -338,8 +338,8 @@ int main(int argc, char** argv) {
         float y0 = std::min(parentCenterY, glyphCenterY);
         float y1 = std::max(parentCenterY, glyphCenterY);
         float lineH = std::max(1.0f, y1 - y0);
-        add_rect_node(frame, treePanel, trunkX, y0, 1.0f, lineH, divider);
-        add_rect_node(frame, treePanel, trunkX, glyphCenterY, childCenterX - trunkX, 1.0f, divider);
+        add_rect_node(frame, treePanel, trunkX, y0, 1.0f, lineH, scrollTrack);
+        add_rect_node(frame, treePanel, trunkX, glyphCenterY, childCenterX - trunkX, 1.0f, scrollTrack);
       }
     }
     if (hasChildren[i]) {

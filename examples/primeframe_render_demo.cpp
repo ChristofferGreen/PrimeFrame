@@ -564,7 +564,7 @@ int main(int argc, char** argv) {
            static_cast<int32_t>(contentX + statusCellX + (statusCellW - statusW) * 0.5f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
            textBright,
-           listHeaderClip);
+           make_clip(contentX + statusCellX, contentY + listHeaderY, statusCellW, 20.0f));
 
   for (int i = 0; i < 6; ++i) {
     float rowY0 = contentY + listY + i * 34.0f;

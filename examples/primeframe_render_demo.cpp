@@ -342,11 +342,14 @@ int main(int argc, char** argv) {
   float listDividerX = contentW - 200.0f;
   float listHeight = (listY + 5.0f * 34.0f + 28.0f) - listHeaderY;
   add_rect_node(frame, contentNode, listDividerX, listHeaderY, 1.0f, listHeight, divider);
+  float statusCellX = contentW - 180.0f;
+  float statusCellW = 80.0f;
+  add_rect_node(frame, contentNode, statusCellX, listHeaderY + 4.0f, statusCellW, 12.0f, panel);
   for (int i = 0; i < 6; ++i) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
     add_rect_node(frame, contentNode, 16.0f, listY + i * 34.0f, contentW - 64.0f, 28.0f, rowPrim);
     add_rect_node(frame, contentNode, 24.0f, listY + 8.0f + i * 34.0f, 160.0f, 12.0f, panelStrong);
-    add_rect_node(frame, contentNode, contentW - 180.0f, listY + 8.0f + i * 34.0f, 80.0f, 12.0f, panel);
+    add_rect_node(frame, contentNode, statusCellX, listY + 8.0f + i * 34.0f, statusCellW, 12.0f, panel);
   }
 
   float contentTrackX = contentW - 12.0f;
@@ -525,22 +528,11 @@ int main(int argc, char** argv) {
     add_text(small, "Detail", tx, centered_text_y(contentY + cardY + 44.0f, 14.0f, small), textMuted, cardClip);
   }
 
-  for (int i = 0; i < 6; ++i) {
-    float rowY0 = contentY + listY + i * 34.0f;
-    int32_t ty = centered_text_y(rowY0, 28.0f, small);
-    ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * 34.0f, contentW - 64.0f, 28.0f);
-    add_text(small, "Item Row", static_cast<int32_t>(contentX + 28.0f), ty, textBright, rowClip);
-    add_text(small,
-             "Ready",
-             static_cast<int32_t>(contentX + contentW - 160.0f),
-             ty,
-             textMuted,
-             rowClip);
-  }
-
   ClipRect listHeaderClip = make_clip(contentX + 16.0f, contentY + listHeaderY, contentW - 64.0f, 20.0f);
   std::string_view listLabel = "Item";
   std::string_view statusLabel = "Status";
+  int32_t statusW = measure_text_width(statusLabel, small);
+  int32_t readyW = measure_text_width("Ready", small);
   add_text(small,
            listLabel,
            static_cast<int32_t>(contentX + 24.0f),
@@ -549,10 +541,23 @@ int main(int argc, char** argv) {
            listHeaderClip);
   add_text(small,
            statusLabel,
-           static_cast<int32_t>(contentX + contentW - 160.0f),
+           static_cast<int32_t>(contentX + statusCellX + (statusCellW - statusW) * 0.5f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
            textMuted,
            listHeaderClip);
+
+  for (int i = 0; i < 6; ++i) {
+    float rowY0 = contentY + listY + i * 34.0f;
+    int32_t ty = centered_text_y(rowY0, 28.0f, small);
+    ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * 34.0f, contentW - 64.0f, 28.0f);
+    add_text(small, "Item Row", static_cast<int32_t>(contentX + 28.0f), ty, textBright, rowClip);
+    add_text(small,
+             "Ready",
+             static_cast<int32_t>(contentX + statusCellX + (statusCellW - readyW) * 0.5f),
+             ty,
+             textMuted,
+             rowClip);
+  }
 
   ClipRect inspectorHeaderClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 14.0f, inspectorW - 32.0f, 28.0f);
   ClipRect inspectorPropsClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 56.0f, inspectorW - 32.0f, 90.0f);

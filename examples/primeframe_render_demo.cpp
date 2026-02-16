@@ -479,8 +479,13 @@ int main(int argc, char** argv) {
            textBright,
            shareClip);
 
-  add_text(body, "Scene", 24, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
-  add_text(small, "Hierarchy", 32, centered_text_y(topbarH + 44.0f + 8.0f, 20.0f, small), textMuted, hierarchyClip);
+  add_text(body, "Scene", 28, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
+  add_text(small,
+           "Hierarchy",
+           static_cast<int32_t>(36.0f),
+           centered_text_y(topbarH + 44.0f + 8.0f, 20.0f, small),
+           textMuted,
+           hierarchyClip);
 
   float treePanelX = 12.0f;
   float treePanelY = topbarH + 44.0f;
@@ -503,13 +508,13 @@ int main(int argc, char** argv) {
 
   add_text(title,
            "Overview",
-           static_cast<int32_t>(contentX + 24.0f),
-           centered_text_y(contentY + 14.0f, 32.0f, title) + 1,
+           static_cast<int32_t>(contentX + 32.0f),
+           centered_text_y(contentY + 14.0f, 32.0f, title),
            textBright,
            contentHeaderClip);
   add_text(small,
            "Active Board",
-           static_cast<int32_t>(contentX + 28.0f),
+           static_cast<int32_t>(contentX + 32.0f),
            centered_text_y(contentY + 72.0f, 30.0f, small),
            textMuted,
            activeBoardClip);
@@ -523,7 +528,7 @@ int main(int argc, char** argv) {
            primaryActionClip);
   add_text(small,
            "Highlights",
-           static_cast<int32_t>(contentX + 24.0f),
+           static_cast<int32_t>(contentX + 32.0f),
            centered_text_y(contentY + 170.0f, 16.0f, small),
            textMuted,
            highlightClip);
@@ -543,22 +548,22 @@ int main(int argc, char** argv) {
   int32_t readyW = measure_text_width("Ready", small);
   add_text(small,
            listLabel,
-           static_cast<int32_t>(contentX + 28.0f),
+           static_cast<int32_t>(contentX + 32.0f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
-           textBright,
+           textMuted,
            listHeaderClip);
   add_text(small,
            statusLabel,
            static_cast<int32_t>(contentX + statusCellX + (statusCellW - statusW) * 0.5f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
-           textBright,
+           textMuted,
            make_clip(contentX + statusCellX, contentY + listHeaderY, statusCellW, 20.0f));
 
   for (int i = 0; i < 6; ++i) {
     float rowY0 = contentY + listY + i * 34.0f;
     int32_t ty = centered_text_y(rowY0, 28.0f, small);
     ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * 34.0f, contentW - 64.0f, 28.0f);
-    add_text(small, "Item Row", static_cast<int32_t>(contentX + 28.0f), ty, textBright, rowClip);
+    add_text(small, "Item Row", static_cast<int32_t>(contentX + 32.0f), ty, textBright, rowClip);
     add_text(small,
              "Ready",
              static_cast<int32_t>(contentX + statusCellX + (statusCellW - readyW) * 0.5f),
@@ -574,13 +579,13 @@ int main(int argc, char** argv) {
 
   add_text(body,
            "Inspector",
-           static_cast<int32_t>(kWidth - inspectorW + 24.0f),
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
            centered_text_y(topbarH + 14.0f, 28.0f, body),
            textBright,
            inspectorHeaderClip);
   add_text(small,
            "Properties",
-           static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
            centered_text_y(topbarH + 56.0f + 4.0f, 14.0f, small),
            textMuted,
            inspectorPropsClip);
@@ -616,7 +621,7 @@ int main(int argc, char** argv) {
            inspectorPropsClip);
   add_text(small,
            "Transform",
-           static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
            centered_text_y(topbarH + 176.0f, 18.0f, small),
            textBright,
            inspectorTransformClip);

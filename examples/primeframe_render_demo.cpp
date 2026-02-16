@@ -7,6 +7,7 @@
 #include "PrimeManifest/text/FontRegistry.hpp"
 #include "PrimeManifest/text/TextBake.hpp"
 #include "PrimeManifest/text/Typography.hpp"
+#include "PrimeManifest/util/BitmapFont.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -93,6 +94,63 @@ void add_rect(PrimeManifest::RenderBatch& batch, DrawCommand const& cmd) {
   }
 
   batch.commands.push_back(PrimeManifest::RenderCommand{PrimeManifest::CommandType::Rect, idx});
+}
+
+void add_rect_raw(PrimeManifest::RenderBatch& batch,
+                  int32_t x0,
+                  int32_t y0,
+                  int32_t x1,
+                  int32_t y1,
+                  uint8_t colorIndex) {
+  uint32_t idx = static_cast<uint32_t>(batch.rects.x0.size());
+  batch.rects.x0.push_back(static_cast<int16_t>(x0));
+  batch.rects.y0.push_back(static_cast<int16_t>(y0));
+  batch.rects.x1.push_back(static_cast<int16_t>(x1));
+  batch.rects.y1.push_back(static_cast<int16_t>(y1));
+  batch.rects.colorIndex.push_back(colorIndex);
+  batch.rects.radiusQ8_8.push_back(0);
+  batch.rects.rotationQ8_8.push_back(0);
+  batch.rects.zQ8_8.push_back(0);
+  batch.rects.opacity.push_back(255);
+  batch.rects.flags.push_back(0);
+  batch.rects.gradientColor1Index.push_back(colorIndex);
+  batch.rects.gradientDirX.push_back(0);
+  batch.rects.gradientDirY.push_back(0);
+  batch.rects.clipX0.push_back(0);
+  batch.rects.clipY0.push_back(0);
+  batch.rects.clipX1.push_back(0);
+  batch.rects.clipY1.push_back(0);
+  batch.commands.push_back(PrimeManifest::RenderCommand{PrimeManifest::CommandType::Rect, idx});
+}
+
+void add_bitmap_text(PrimeManifest::RenderBatch& batch,
+                     std::string_view text,
+                     int32_t x,
+                     int32_t y,
+                     float sizePixels,
+                     uint8_t colorIndex) {
+  if (text.empty()) return;
+  float scale = sizePixels / static_cast<float>(PrimeManifest::UiFontHeight);
+  int pixel = std::max(1, static_cast<int>(std::lround(scale)));
+  int advance = static_cast<int>(std::lround(static_cast<float>(PrimeManifest::UiFontAdvance) * scale));
+
+  int penX = x;
+  for (char c : text) {
+    if (c == '\n') {
+      penX = x;
+      y += static_cast<int32_t>(std::lround(static_cast<float>(PrimeManifest::UiFontHeight + 2) * scale));
+      continue;
+    }
+    for (int py = 0; py < PrimeManifest::UiFontHeight; ++py) {
+      for (int px = 0; px < PrimeManifest::UiFontWidth; ++px) {
+        if (!PrimeManifest::UiFontPixel(c, px, py)) continue;
+        int32_t x0 = penX + px * pixel;
+        int32_t y0 = y + py * pixel;
+        add_rect_raw(batch, x0, y0, x0 + pixel, y0 + pixel, colorIndex);
+      }
+    }
+    penX += advance;
+  }
 }
 
 bool write_ppm(std::string const& path, PrimeManifest::RenderTarget const& target) {
@@ -297,7 +355,11 @@ int main(int argc, char** argv) {
                       int32_t x,
                       int32_t y,
                       uint8_t color) {
-    PrimeManifest::AppendText(batch, text, type, 1.0f, x, y, color);
+    auto result = PrimeManifest::AppendText(batch, text, type, 1.0f, x, y, color);
+    if (!result) {
+      float fallbackSize = std::max(10.0f, type.size * 0.9f);
+      add_bitmap_text(batch, text, x, y, fallbackSize, color);
+    }
   };
 
   add_text(title, "PrimeFrame Studio", 32, 18, textBright);

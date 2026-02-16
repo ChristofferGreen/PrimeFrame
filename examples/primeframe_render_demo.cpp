@@ -339,6 +339,9 @@ int main(int argc, char** argv) {
   float listY = 340.0f;
   float listHeaderY = listY - 24.0f;
   add_rect_node(frame, contentNode, 16.0f, listHeaderY, contentW - 64.0f, 20.0f, panelStrong);
+  float listDividerX = contentW - 200.0f;
+  float listHeight = (listY + 5.0f * 34.0f + 28.0f) - listHeaderY;
+  add_rect_node(frame, contentNode, listDividerX, listHeaderY, 1.0f, listHeight, divider);
   for (int i = 0; i < 6; ++i) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
     add_rect_node(frame, contentNode, 16.0f, listY + i * 34.0f, contentW - 64.0f, 28.0f, rowPrim);
@@ -538,7 +541,6 @@ int main(int argc, char** argv) {
   ClipRect listHeaderClip = make_clip(contentX + 16.0f, contentY + listHeaderY, contentW - 64.0f, 20.0f);
   std::string_view listLabel = "Item";
   std::string_view statusLabel = "Status";
-  int32_t statusW = measure_text_width(statusLabel, small);
   add_text(small,
            listLabel,
            static_cast<int32_t>(contentX + 24.0f),
@@ -547,7 +549,7 @@ int main(int argc, char** argv) {
            listHeaderClip);
   add_text(small,
            statusLabel,
-           static_cast<int32_t>(contentX + contentW - 64.0f) - statusW,
+           static_cast<int32_t>(contentX + contentW - 160.0f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
            textMuted,
            listHeaderClip);

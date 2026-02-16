@@ -363,6 +363,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, 140.0f, contentH - 12.0f, 120.0f, 6.0f, scrollThumb);
 
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 28.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, 3.0f, 28.0f, accentBlue);
   add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panel);
   add_rect_node(frame, inspectorNode, 24.0f, 76.0f, inspectorW - 64.0f, 16.0f, panelAlt);
   add_rect_node(frame, inspectorNode, 24.0f, 100.0f, inspectorW - 96.0f, 12.0f, panelAlt);

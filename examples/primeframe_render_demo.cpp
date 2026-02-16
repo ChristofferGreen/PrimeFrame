@@ -345,7 +345,6 @@ int main(int argc, char** argv) {
   float listHeaderY = listY - 24.0f;
   add_rect_node(frame, contentNode, 16.0f, listHeaderY - 6.0f, contentW - 32.0f, 1.0f, divider);
   add_rect_node(frame, contentNode, 16.0f, listHeaderY, contentW - 64.0f, 20.0f, panelStrong);
-  add_rect_node(frame, contentNode, 16.0f, listHeaderY, 3.0f, 20.0f, accentBlue);
   add_rect_node(frame, contentNode, 16.0f, listHeaderY + 20.0f, contentW - 64.0f, 1.0f, divider);
   float listDividerX = contentW - 200.0f;
   float listHeight = (listY + 5.0f * 34.0f + 28.0f) - listHeaderY;

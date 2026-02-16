@@ -513,7 +513,10 @@ int main(int argc, char** argv) {
   ClipRect hierarchyClip = make_clip(12.0f + 8.0f, topbarH + 44.0f + 8.0f, sidebarW - 24.0f - 20.0f, 20.0f);
   ClipRect treeClip = make_clip(12.0f, topbarH + 44.0f, sidebarW - 24.0f, contentH - 64.0f);
 
-  add_text(title, "PrimeFrame Studio", 32, centered_text_y(14.0f, 28.0f, title), textBright, logoClip);
+  std::string_view titleLabel = "PrimeFrame Studio";
+  int32_t titleW = measure_text_width(titleLabel, title);
+  int32_t titleX = static_cast<int32_t>((232.0f - static_cast<float>(titleW)) * 0.5f);
+  add_text(title, titleLabel, titleX, centered_text_y(14.0f, 28.0f, title), textBright, logoClip);
   add_text(body, "Search...", 284, centered_text_y(12.0f, 32.0f, body), textMuted, searchClip);
   std::string_view runLabel = "Run";
   std::string_view shareLabel = "Share";

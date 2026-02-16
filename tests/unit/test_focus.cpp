@@ -1,13 +1,17 @@
 #include "PrimeFrame/Focus.h"
 #include "PrimeFrame/Layout.h"
-#include "test_harness.hpp"
+
+#include "third_party/doctest.h"
+
 #include "test_helpers.hpp"
 
 using namespace PrimeFrame;
 using PrimeFrameTestHelpers::makeNode;
 using PrimeFrameTestHelpers::makeRoot;
 
-PM_TEST(Focus, TabOrderSpatial) {
+TEST_SUITE_BEGIN("primeframe.focus");
+
+TEST_CASE("tab order spatial") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   Node* rootNode = frame.getNode(root);
@@ -44,14 +48,14 @@ PM_TEST(Focus, TabOrderSpatial) {
   focus.setActiveRoot(frame, output, root);
   focus.clearFocus(frame);
   focus.handleTab(frame, output, true);
-  PM_CHECK(focus.focusedNode() == a, "first focus spatial");
+  CHECK(focus.focusedNode() == a);
   focus.handleTab(frame, output, true);
-  PM_CHECK(focus.focusedNode() == b, "second focus spatial");
+  CHECK(focus.focusedNode() == b);
   focus.handleTab(frame, output, true);
-  PM_CHECK(focus.focusedNode() == c, "third focus spatial");
+  CHECK(focus.focusedNode() == c);
 }
 
-PM_TEST(Focus, TabOrderIndex) {
+TEST_CASE("tab order index") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   Node* rootNode = frame.getNode(root);
@@ -83,10 +87,10 @@ PM_TEST(Focus, TabOrderIndex) {
 
   FocusManager focus;
   focus.setActiveRoot(frame, output, root);
-  PM_CHECK(focus.focusedNode() == b, "tab index order");
+  CHECK(focus.focusedNode() == b);
 }
 
-PM_TEST(Focus, RebuildClearsMissing) {
+TEST_CASE("rebuild clears missing") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   NodeId a = makeNode(frame, 10.0f, 10.0f);
@@ -106,5 +110,7 @@ PM_TEST(Focus, RebuildClearsMissing) {
   engine.layout(frame, output);
   focus.updateAfterRebuild(frame, output);
 
-  PM_CHECK(!focus.focusedNode().isValid(), "focus cleared after destroy");
+  CHECK(!focus.focusedNode().isValid());
 }
+
+TEST_SUITE_END();

@@ -55,6 +55,7 @@ if(PRIMEFRAME_BUILD_TESTS)
     tests/unit/test_flatten.cpp
   )
   target_link_libraries(PrimeFrame_tests PRIVATE PrimeFrame)
+  target_include_directories(PrimeFrame_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
   pf_require_cxx23(PrimeFrame_tests)
   add_test(NAME PrimeFrame_tests COMMAND $<TARGET_FILE:PrimeFrame_tests>)
 endif()

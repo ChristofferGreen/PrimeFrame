@@ -1,6 +1,8 @@
 #include "PrimeFrame/Layout.h"
 #include "PrimeFrame/Frame.h"
-#include "test_harness.hpp"
+
+#include "third_party/doctest.h"
+
 #include "test_helpers.hpp"
 
 #include <cmath>
@@ -10,11 +12,15 @@ using PrimeFrameTestHelpers::makeNode;
 using PrimeFrameTestHelpers::makeRoot;
 using PrimeFrameTestHelpers::addTestTheme;
 
-static bool near(float a, float b, float eps = 0.01f) {
+namespace {
+bool near(float a, float b, float eps = 0.01f) {
   return std::abs(a - b) < eps;
 }
+} // namespace
 
-PM_TEST(Layout, NonePositions) {
+TEST_SUITE_BEGIN("primeframe.layout");
+
+TEST_CASE("none positions") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 80.0f);
   NodeId child = makeNode(frame, 30.0f, 20.0f);
@@ -29,11 +35,12 @@ PM_TEST(Layout, NonePositions) {
   engine.layout(frame, output);
 
   LayoutOut const* childOut = output.get(child);
-  PM_CHECK(childOut && near(childOut->absX, 10.0f), "child x");
-  PM_CHECK(childOut && near(childOut->absY, 5.0f), "child y");
+  REQUIRE(childOut);
+  CHECK(near(childOut->absX, 10.0f));
+  CHECK(near(childOut->absY, 5.0f));
 }
 
-PM_TEST(Layout, VerticalStack) {
+TEST_CASE("vertical stack") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   Node* rootNode = frame.getNode(root);
@@ -52,11 +59,13 @@ PM_TEST(Layout, VerticalStack) {
 
   LayoutOut const* out1 = output.get(c1);
   LayoutOut const* out2 = output.get(c2);
-  PM_CHECK(out1 && near(out1->absY, 2.0f), "stack first y");
-  PM_CHECK(out2 && near(out2->absY, 2.0f + 10.0f + 4.0f), "stack second y");
+  REQUIRE(out1);
+  REQUIRE(out2);
+  CHECK(near(out1->absY, 2.0f));
+  CHECK(near(out2->absY, 2.0f + 10.0f + 4.0f));
 }
 
-PM_TEST(Layout, HorizontalStack) {
+TEST_CASE("horizontal stack") {
   Frame frame;
   NodeId root = makeRoot(frame, 120.0f, 60.0f);
   Node* rootNode = frame.getNode(root);
@@ -75,11 +84,13 @@ PM_TEST(Layout, HorizontalStack) {
 
   LayoutOut const* out1 = output.get(c1);
   LayoutOut const* out2 = output.get(c2);
-  PM_CHECK(out1 && near(out1->absX, 3.0f), "stack first x");
-  PM_CHECK(out2 && near(out2->absX, 3.0f + 20.0f + 5.0f), "stack second x");
+  REQUIRE(out1);
+  REQUIRE(out2);
+  CHECK(near(out1->absX, 3.0f));
+  CHECK(near(out2->absX, 3.0f + 20.0f + 5.0f));
 }
 
-PM_TEST(Layout, OverlayPadding) {
+TEST_CASE("overlay padding") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   Node* rootNode = frame.getNode(root);
@@ -94,11 +105,12 @@ PM_TEST(Layout, OverlayPadding) {
   engine.layout(frame, output);
 
   LayoutOut const* out = output.get(child);
-  PM_CHECK(out && near(out->absX, 4.0f), "overlay padding x");
-  PM_CHECK(out && near(out->absY, 6.0f), "overlay padding y");
+  REQUIRE(out);
+  CHECK(near(out->absX, 4.0f));
+  CHECK(near(out->absY, 6.0f));
 }
 
-PM_TEST(Layout, ViewportScroll) {
+TEST_CASE("viewport scroll") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 50.0f);
   Node* rootNode = frame.getNode(root);
@@ -115,11 +127,13 @@ PM_TEST(Layout, ViewportScroll) {
 
   LayoutOut const* rootOut = output.get(root);
   LayoutOut const* childOut = output.get(child);
-  PM_CHECK(rootOut && rootOut->contentH >= 80.0f, "viewport content height");
-  PM_CHECK(childOut && near(childOut->absY, -10.0f), "viewport scroll offset");
+  REQUIRE(rootOut);
+  REQUIRE(childOut);
+  CHECK(rootOut->contentH >= 80.0f);
+  CHECK(near(childOut->absY, -10.0f));
 }
 
-PM_TEST(Layout, ClipEnabled) {
+TEST_CASE("clip enabled") {
   Frame frame;
   NodeId root = makeRoot(frame, 50.0f, 50.0f);
   Node* rootNode = frame.getNode(root);
@@ -130,10 +144,11 @@ PM_TEST(Layout, ClipEnabled) {
   engine.layout(frame, output);
 
   LayoutOut const* rootOut = output.get(root);
-  PM_CHECK(rootOut && rootOut->clipEnabled, "clip enabled");
+  REQUIRE(rootOut);
+  CHECK(rootOut->clipEnabled);
 }
 
-PM_TEST(Layout, TextMeasure) {
+TEST_CASE("text measure") {
   Frame frame;
   NodeId root = frame.createNode();
   frame.addRoot(root);
@@ -155,11 +170,17 @@ PM_TEST(Layout, TextMeasure) {
   engine.layout(frame, output);
 
   LayoutOut const* out = output.get(root);
-  PM_CHECK(out && out->absW > 17.0f && out->absW < 19.0f, "text width measured");
+  REQUIRE(out);
+  CHECK(out->absW > 17.0f);
+  CHECK(out->absW < 19.0f);
 }
 
-PM_TEST(Layout, RoundRect) {
+TEST_CASE("round rect") {
   RoundedRect rect = roundRect(0.4f, 1.4f, 10.4f, 11.4f, true);
-  PM_CHECK(rect.x0 == 0 && rect.y0 == 1, "rounded start");
-  PM_CHECK(rect.x1 == 10 && rect.y1 == 11, "rounded end");
+  CHECK(rect.x0 == 0);
+  CHECK(rect.y0 == 1);
+  CHECK(rect.x1 == 10);
+  CHECK(rect.y1 == 11);
 }
+
+TEST_SUITE_END();

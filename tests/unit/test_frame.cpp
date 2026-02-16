@@ -1,61 +1,70 @@
 #include "PrimeFrame/Frame.h"
-#include "test_harness.hpp"
+
+#include "third_party/doctest.h"
 
 using namespace PrimeFrame;
 
-PM_TEST(Frame, CreateDestroy) {
+TEST_SUITE_BEGIN("primeframe.frame");
+
+TEST_CASE("create destroy") {
   Frame frame;
   NodeId node = frame.createNode();
-  PM_CHECK(node.isValid(), "node created");
-  PM_CHECK(frame.getNode(node) != nullptr, "node accessible");
-  PM_CHECK(frame.destroyNode(node), "node destroyed");
-  PM_CHECK(frame.getNode(node) == nullptr, "node removed");
+  CHECK(node.isValid());
+  CHECK(frame.getNode(node) != nullptr);
+  CHECK(frame.destroyNode(node));
+  CHECK(frame.getNode(node) == nullptr);
 }
 
-PM_TEST(Frame, ParentChild) {
+TEST_CASE("parent child") {
   Frame frame;
   NodeId parent = frame.createNode();
   NodeId child = frame.createNode();
 
-  PM_CHECK(frame.addChild(parent, child), "add child");
+  CHECK(frame.addChild(parent, child));
   Node const* parentNode = frame.getNode(parent);
   Node const* childNode = frame.getNode(child);
-  PM_CHECK(parentNode && parentNode->children.size() == 1, "parent has child");
-  PM_CHECK(childNode && childNode->parent == parent, "child has parent");
+  REQUIRE(parentNode);
+  REQUIRE(childNode);
+  CHECK(parentNode->children.size() == 1);
+  CHECK(childNode->parent == parent);
 
-  PM_CHECK(frame.removeChild(parent, child), "remove child");
+  CHECK(frame.removeChild(parent, child));
   parentNode = frame.getNode(parent);
   childNode = frame.getNode(child);
-  PM_CHECK(parentNode && parentNode->children.empty(), "parent child removed");
-  PM_CHECK(childNode && !childNode->parent.isValid(), "child parent cleared");
+  REQUIRE(parentNode);
+  REQUIRE(childNode);
+  CHECK(parentNode->children.empty());
+  CHECK(!childNode->parent.isValid());
 }
 
-PM_TEST(Frame, Roots) {
+TEST_CASE("roots") {
   Frame frame;
   NodeId root = frame.createNode();
   frame.addRoot(root);
-  PM_CHECK(frame.roots().size() == 1, "root added");
-  PM_CHECK(frame.moveRootToFront(root), "move root");
-  PM_CHECK(frame.removeRoot(root), "remove root");
-  PM_CHECK(frame.roots().empty(), "root removed");
+  CHECK(frame.roots().size() == 1);
+  CHECK(frame.moveRootToFront(root));
+  CHECK(frame.removeRoot(root));
+  CHECK(frame.roots().empty());
 }
 
-PM_TEST(Frame, PreventCycles) {
+TEST_CASE("prevent cycles") {
   Frame frame;
   NodeId a = frame.createNode();
   NodeId b = frame.createNode();
   NodeId c = frame.createNode();
 
-  PM_CHECK(frame.addChild(a, b), "a->b");
-  PM_CHECK(frame.addChild(b, c), "b->c");
-  PM_CHECK(!frame.addChild(c, a), "cycle rejected");
+  CHECK(frame.addChild(a, b));
+  CHECK(frame.addChild(b, c));
+  CHECK(!frame.addChild(c, a));
 }
 
-PM_TEST(Frame, SetParentToRoot) {
+TEST_CASE("set parent to root") {
   Frame frame;
   NodeId a = frame.createNode();
   NodeId b = frame.createNode();
   frame.addChild(a, b);
-  PM_CHECK(frame.setParent(b, NodeId{}), "parent cleared");
-  PM_CHECK(frame.roots().size() == 1, "child became root");
+  CHECK(frame.setParent(b, NodeId{}));
+  CHECK(frame.roots().size() == 1);
 }
+
+TEST_SUITE_END();

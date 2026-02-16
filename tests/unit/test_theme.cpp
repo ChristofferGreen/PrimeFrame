@@ -1,11 +1,14 @@
 #include "PrimeFrame/Theme.h"
-#include "test_harness.hpp"
+
+#include "third_party/doctest.h"
 
 #include <cmath>
 
 using namespace PrimeFrame;
 
-PM_TEST(Theme, ResolveRectStyle) {
+TEST_SUITE_BEGIN("primeframe.theme");
+
+TEST_CASE("resolve rect style") {
   Theme theme;
   theme.palette.push_back(Color{0.1f, 0.2f, 0.3f, 1.0f});
   theme.palette.push_back(Color{0.9f, 0.8f, 0.7f, 0.5f});
@@ -15,16 +18,16 @@ PM_TEST(Theme, ResolveRectStyle) {
   overrideStyle.opacity = 0.8f;
 
   ResolvedRectStyle resolved = resolveRectStyle(theme, 0, overrideStyle);
-  PM_CHECK(std::abs(resolved.opacity - 0.8f) < 0.001f, "rect opacity override");
-  PM_CHECK(std::abs(resolved.fill.r - 0.9f) < 0.001f, "rect color from palette");
+  CHECK(std::abs(resolved.opacity - 0.8f) < 0.001f);
+  CHECK(std::abs(resolved.fill.r - 0.9f) < 0.001f);
 
   RectStyleOverride overrideFill;
   overrideFill.fill = Color{0.5f, 0.5f, 0.5f, 1.0f};
   ResolvedRectStyle resolved2 = resolveRectStyle(theme, 99, overrideFill);
-  PM_CHECK(std::abs(resolved2.fill.r - 0.5f) < 0.001f, "rect override fill");
+  CHECK(std::abs(resolved2.fill.r - 0.5f) < 0.001f);
 }
 
-PM_TEST(Theme, ResolveTextStyle) {
+TEST_CASE("resolve text style") {
   Theme theme;
   theme.palette.push_back(Color{0.2f, 0.3f, 0.4f, 1.0f});
   TextStyle base;
@@ -37,7 +40,9 @@ PM_TEST(Theme, ResolveTextStyle) {
   overrideStyle.size = 22.0f;
 
   ResolvedTextStyle resolved = resolveTextStyle(theme, 0, overrideStyle);
-  PM_CHECK(std::abs(resolved.size - 22.0f) < 0.001f, "text size override");
-  PM_CHECK(std::abs(resolved.weight - 600.0f) < 0.001f, "text weight from theme");
-  PM_CHECK(std::abs(resolved.color.g - 0.3f) < 0.001f, "text color from palette");
+  CHECK(std::abs(resolved.size - 22.0f) < 0.001f);
+  CHECK(std::abs(resolved.weight - 600.0f) < 0.001f);
+  CHECK(std::abs(resolved.color.g - 0.3f) < 0.001f);
 }
+
+TEST_SUITE_END();

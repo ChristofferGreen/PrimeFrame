@@ -1,6 +1,8 @@
 #include "PrimeFrame/Flatten.h"
 #include "PrimeFrame/Layout.h"
-#include "test_harness.hpp"
+
+#include "third_party/doctest.h"
+
 #include "test_helpers.hpp"
 
 #include <cmath>
@@ -10,7 +12,9 @@ using PrimeFrameTestHelpers::makeNode;
 using PrimeFrameTestHelpers::makeRoot;
 using PrimeFrameTestHelpers::addTestTheme;
 
-PM_TEST(Flatten, TraversalOrder) {
+TEST_SUITE_BEGIN("primeframe.flatten");
+
+TEST_CASE("traversal order") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   NodeId child1 = makeNode(frame, 10.0f, 10.0f);
@@ -37,11 +41,11 @@ PM_TEST(Flatten, TraversalOrder) {
   RenderBatch batch;
   flattenToRenderBatch(frame, output, batch);
 
-  PM_CHECK(batch.commands.size() == 3, "three commands");
-  PM_CHECK(batch.commands[0].type == CommandType::Rect, "root first");
+  CHECK(batch.commands.size() == 3);
+  CHECK(batch.commands[0].type == CommandType::Rect);
 }
 
-PM_TEST(Flatten, VisibilitySkip) {
+TEST_CASE("visibility skip") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   NodeId child = makeNode(frame, 10.0f, 10.0f);
@@ -60,10 +64,10 @@ PM_TEST(Flatten, VisibilitySkip) {
 
   RenderBatch batch;
   flattenToRenderBatch(frame, output, batch);
-  PM_CHECK(batch.commands.empty(), "invisible skipped");
+  CHECK(batch.commands.empty());
 }
 
-PM_TEST(Flatten, ClipEmission) {
+TEST_CASE("clip emission") {
   Frame frame;
   NodeId root = makeRoot(frame, 50.0f, 50.0f);
   Node* rootNode = frame.getNode(root);
@@ -80,11 +84,11 @@ PM_TEST(Flatten, ClipEmission) {
 
   RenderBatch batch;
   flattenToRenderBatch(frame, output, batch);
-  PM_CHECK(!batch.commands.empty(), "command emitted");
-  PM_CHECK(batch.commands[0].clipEnabled, "clip enabled");
+  REQUIRE(!batch.commands.empty());
+  CHECK(batch.commands[0].clipEnabled);
 }
 
-PM_TEST(Flatten, Rounding) {
+TEST_CASE("rounding") {
   Frame frame;
   NodeId root = makeRoot(frame, 10.4f, 10.4f);
   Node* rootNode = frame.getNode(root);
@@ -104,11 +108,11 @@ PM_TEST(Flatten, Rounding) {
 
   RenderBatch batch;
   flattenToRenderBatch(frame, output, batch);
-  PM_CHECK(batch.commands[0].x0 == 0, "rounded x0");
-  PM_CHECK(batch.commands[0].y0 == 1, "rounded y0");
+  CHECK(batch.commands[0].x0 == 0);
+  CHECK(batch.commands[0].y0 == 1);
 }
 
-PM_TEST(Flatten, ImagePlaceholder) {
+TEST_CASE("image placeholder") {
   Frame frame;
   NodeId root = makeRoot(frame, 10.0f, 10.0f);
   Node* rootNode = frame.getNode(root);
@@ -127,11 +131,11 @@ PM_TEST(Flatten, ImagePlaceholder) {
   options.emitImagePlaceholder = true;
   flattenToRenderBatch(frame, output, batch, options);
 
-  PM_CHECK(batch.commands.size() == 1, "placeholder emitted");
-  PM_CHECK(batch.commands[0].type == CommandType::ImagePlaceholder, "placeholder type");
+  CHECK(batch.commands.size() == 1);
+  CHECK(batch.commands[0].type == CommandType::ImagePlaceholder);
 }
 
-PM_TEST(Flatten, ThemeResolution) {
+TEST_CASE("theme resolution") {
   Frame frame;
   ThemeId themeId = addTestTheme(frame, 16.0f);
 
@@ -154,11 +158,11 @@ PM_TEST(Flatten, ThemeResolution) {
   RenderBatch batch;
   flattenToRenderBatch(frame, output, batch);
 
-  PM_CHECK(batch.commands.size() == 1, "text command emitted");
-  PM_CHECK(std::abs(batch.commands[0].textStyle.size - 24.0f) < 0.001f, "text override size");
+  REQUIRE(batch.commands.size() == 1);
+  CHECK(std::abs(batch.commands[0].textStyle.size - 24.0f) < 0.001f);
 }
 
-PM_TEST(Flatten, RevisionReuse) {
+TEST_CASE("revision reuse") {
   Frame frame;
   NodeId root = makeRoot(frame, 10.0f, 10.0f);
   Node* rootNode = frame.getNode(root);
@@ -182,6 +186,8 @@ PM_TEST(Flatten, RevisionReuse) {
   options.reuseOptimized = true;
   flattenToRenderBatch(frame, output, batch, options);
 
-  PM_CHECK(batch.revision == firstRevision, "revision unchanged");
-  PM_CHECK(batch.reuseOptimized, "reuse optimized flag");
+  CHECK(batch.revision == firstRevision);
+  CHECK(batch.reuseOptimized);
 }
+
+TEST_SUITE_END();

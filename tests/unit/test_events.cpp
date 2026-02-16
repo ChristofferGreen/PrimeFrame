@@ -1,6 +1,8 @@
 #include "PrimeFrame/Events.h"
 #include "PrimeFrame/Layout.h"
-#include "test_harness.hpp"
+
+#include "third_party/doctest.h"
+
 #include "test_helpers.hpp"
 
 #include <string>
@@ -10,7 +12,9 @@ using namespace PrimeFrame;
 using PrimeFrameTestHelpers::makeNode;
 using PrimeFrameTestHelpers::makeRoot;
 
-PM_TEST(Events, BubbleOrder) {
+TEST_SUITE_BEGIN("primeframe.events");
+
+TEST_CASE("bubble order") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   NodeId child = makeNode(frame, 20.0f, 20.0f);
@@ -45,12 +49,12 @@ PM_TEST(Events, BubbleOrder) {
   evt.y = 1.0f;
   router.dispatch(evt, frame, output, nullptr);
 
-  PM_CHECK(calls.size() == 2, "bubble count");
-  PM_CHECK(calls[0] == "child", "child first");
-  PM_CHECK(calls[1] == "root", "root second");
+  CHECK(calls.size() == 2);
+  CHECK(calls[0] == "child");
+  CHECK(calls[1] == "root");
 }
 
-PM_TEST(Events, CaptureAndDrag) {
+TEST_CASE("capture and drag") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   NodeId child = makeNode(frame, 20.0f, 20.0f);
@@ -91,12 +95,12 @@ PM_TEST(Events, CaptureAndDrag) {
   up.y = 20.0f;
   router.dispatch(up, frame, output, nullptr);
 
-  PM_CHECK(events.size() >= 2, "events recorded");
-  PM_CHECK(events[0] == EventType::PointerDown, "down first");
-  PM_CHECK(events[1] == EventType::PointerDrag, "drag after threshold");
+  REQUIRE(events.size() >= 2);
+  CHECK(events[0] == EventType::PointerDown);
+  CHECK(events[1] == EventType::PointerDrag);
 }
 
-PM_TEST(Events, ScrollToViewport) {
+TEST_CASE("scroll to viewport") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   NodeId viewport = makeNode(frame, 50.0f, 50.0f);
@@ -124,10 +128,10 @@ PM_TEST(Events, ScrollToViewport) {
   scroll.scrollY = 10.0f;
 
   router.dispatch(scroll, frame, output, nullptr);
-  PM_CHECK(called, "viewport scroll handled");
+  CHECK(called);
 }
 
-PM_TEST(Events, KeyboardToFocus) {
+TEST_CASE("keyboard to focus") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);
   NodeId focusNode = makeNode(frame, 20.0f, 20.0f);
@@ -157,5 +161,7 @@ PM_TEST(Events, KeyboardToFocus) {
   key.key = 32;
   router.dispatch(key, frame, output, &focus);
 
-  PM_CHECK(called, "keyboard delivered to focus");
+  CHECK(called);
 }
+
+TEST_SUITE_END();

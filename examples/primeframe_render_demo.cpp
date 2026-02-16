@@ -123,12 +123,45 @@ void add_rect_raw(PrimeManifest::RenderBatch& batch,
   batch.commands.push_back(PrimeManifest::RenderCommand{PrimeManifest::CommandType::Rect, idx});
 }
 
+struct ClipRect {
+  int32_t x0 = 0;
+  int32_t y0 = 0;
+  int32_t x1 = 0;
+  int32_t y1 = 0;
+  bool enabled = false;
+};
+
+ClipRect make_clip(float x, float y, float w, float h) {
+  ClipRect clip;
+  clip.x0 = static_cast<int32_t>(std::lround(x));
+  clip.y0 = static_cast<int32_t>(std::lround(y));
+  clip.x1 = static_cast<int32_t>(std::lround(x + w));
+  clip.y1 = static_cast<int32_t>(std::lround(y + h));
+  clip.enabled = true;
+  return clip;
+}
+
+void apply_text_clip(PrimeManifest::RenderBatch& batch, uint32_t textIndex, ClipRect clip) {
+  if (!clip.enabled) {
+    return;
+  }
+  if (textIndex >= batch.text.flags.size()) {
+    return;
+  }
+  batch.text.flags[textIndex] |= PrimeManifest::TextFlagClip;
+  batch.text.clipX0[textIndex] = static_cast<int16_t>(clip.x0);
+  batch.text.clipY0[textIndex] = static_cast<int16_t>(clip.y0);
+  batch.text.clipX1[textIndex] = static_cast<int16_t>(clip.x1);
+  batch.text.clipY1[textIndex] = static_cast<int16_t>(clip.y1);
+}
+
 void add_bitmap_text(PrimeManifest::RenderBatch& batch,
                      std::string_view text,
                      int32_t x,
                      int32_t y,
                      float sizePixels,
-                     uint8_t colorIndex) {
+                     uint8_t colorIndex,
+                     ClipRect clip) {
   if (text.empty()) return;
   float scale = sizePixels / static_cast<float>(PrimeManifest::UiFontHeight);
   int pixel = std::max(1, static_cast<int>(std::lround(scale)));
@@ -146,7 +179,14 @@ void add_bitmap_text(PrimeManifest::RenderBatch& batch,
         if (!PrimeManifest::UiFontPixel(c, px, py)) continue;
         int32_t x0 = penX + px * pixel;
         int32_t y0 = y + py * pixel;
-        add_rect_raw(batch, x0, y0, x0 + pixel, y0 + pixel, colorIndex);
+        int32_t x1 = x0 + pixel;
+        int32_t y1 = y0 + pixel;
+        if (clip.enabled) {
+          if (x1 <= clip.x0 || x0 >= clip.x1 || y1 <= clip.y0 || y0 >= clip.y1) {
+            continue;
+          }
+        }
+        add_rect_raw(batch, x0, y0, x1, y1, colorIndex);
       }
     }
     penX += advance;
@@ -361,21 +401,39 @@ int main(int argc, char** argv) {
                       std::string_view text,
                       int32_t x,
                       int32_t y,
-                      uint8_t color) {
-    auto result = PrimeManifest::AppendText(batch, text, type, 1.0f, x, y, color);
-    if (!result) {
+                      uint8_t color,
+                      ClipRect clip) {
+    uint8_t flags = clip.enabled ? PrimeManifest::TextFlagClip : 0u;
+    auto result = PrimeManifest::AppendText(batch, text, type, 1.0f, x, y, color, 255, flags);
+    if (result) {
+      apply_text_clip(batch, result->textIndex, clip);
+    } else {
       float fallbackSize = std::max(10.0f, type.size * 0.9f);
-      add_bitmap_text(batch, text, x, y, fallbackSize, color);
+      add_bitmap_text(batch, text, x, y, fallbackSize, color, clip);
     }
   };
 
-  add_text(title, "PrimeFrame Studio", 32, 18, textBright);
-  add_text(body, "Search...", 236, 20, textMuted);
-  add_text(body, "Run", static_cast<int32_t>(kWidth - 200.0f), 20, textBright);
-  add_text(body, "Share", static_cast<int32_t>(kWidth - 100.0f), 20, textMuted);
+  ClipRect topbarClip = make_clip(0.0f, 0.0f, kWidth, topbarH);
+  ClipRect sidebarClip = make_clip(0.0f, topbarH, sidebarW, contentH);
+  ClipRect contentClip = make_clip(contentX, contentY, contentW, contentH);
+  ClipRect inspectorClip = make_clip(kWidth - inspectorW, topbarH, inspectorW, contentH);
 
-  add_text(body, "Scene", 24, static_cast<int32_t>(topbarH + 16.0f), textBright);
-  add_text(small, "Hierarchy", 32, static_cast<int32_t>(topbarH + 48.0f), textMuted);
+  ClipRect logoClip = make_clip(24.0f, 14.0f, 140.0f, 28.0f);
+  ClipRect searchClip = make_clip(220.0f, 12.0f, 360.0f, 32.0f);
+  ClipRect runClip = make_clip(kWidth - 220.0f, 12.0f, 88.0f, 32.0f);
+  ClipRect shareClip = make_clip(kWidth - 120.0f, 12.0f, 88.0f, 32.0f);
+
+  ClipRect sceneClip = make_clip(12.0f, topbarH + 12.0f, 120.0f, 20.0f);
+  ClipRect hierarchyClip = make_clip(12.0f + 8.0f, topbarH + 44.0f + 8.0f, sidebarW - 24.0f - 20.0f, 20.0f);
+  ClipRect treeClip = make_clip(12.0f, topbarH + 44.0f, sidebarW - 24.0f, contentH - 64.0f);
+
+  add_text(title, "PrimeFrame Studio", 32, 18, textBright, logoClip);
+  add_text(body, "Search...", 236, 20, textMuted, searchClip);
+  add_text(body, "Run", static_cast<int32_t>(kWidth - 200.0f), 20, textBright, runClip);
+  add_text(body, "Share", static_cast<int32_t>(kWidth - 100.0f), 20, textMuted, shareClip);
+
+  add_text(body, "Scene", 24, static_cast<int32_t>(topbarH + 16.0f), textBright, sceneClip);
+  add_text(small, "Hierarchy", 32, static_cast<int32_t>(topbarH + 48.0f), textMuted, hierarchyClip);
 
   float treePanelX = 12.0f;
   float treePanelY = topbarH + 44.0f;
@@ -387,36 +445,87 @@ int main(int argc, char** argv) {
     float indent = 24.0f + static_cast<float>(indentLevels[i]) * 12.0f;
     int32_t tx = static_cast<int32_t>(treePanelX + indent);
     int32_t ty = static_cast<int32_t>(treePanelY + rowY + 4.0f + i * rowStep);
-    add_text(small, treeItems[i], tx, ty, (i == 7) ? textBright : textMuted);
+    add_text(small, treeItems[i], tx, ty, (i == 7) ? textBright : textMuted, treeClip);
   }
 
-  add_text(title, "Overview", static_cast<int32_t>(contentX + 24.0f), static_cast<int32_t>(contentY + 18.0f), textBright);
-  add_text(small, "Active Board", static_cast<int32_t>(contentX + 28.0f), static_cast<int32_t>(contentY + 82.0f), textMuted);
-  add_text(small, "Primary Action", static_cast<int32_t>(contentX + 246.0f), static_cast<int32_t>(contentY + 82.0f), textBright);
+  ClipRect contentHeaderClip = make_clip(contentX + 16.0f, contentY + 14.0f, contentW - 32.0f, 32.0f);
+  ClipRect activeBoardClip = make_clip(contentX + 24.0f, contentY + 72.0f, 200.0f, 30.0f);
+  ClipRect primaryActionClip = make_clip(contentX + 240.0f, contentY + 72.0f, 120.0f, 30.0f);
+
+  add_text(title,
+           "Overview",
+           static_cast<int32_t>(contentX + 24.0f),
+           static_cast<int32_t>(contentY + 18.0f),
+           textBright,
+           contentHeaderClip);
+  add_text(small,
+           "Active Board",
+           static_cast<int32_t>(contentX + 28.0f),
+           static_cast<int32_t>(contentY + 82.0f),
+           textMuted,
+           activeBoardClip);
+  add_text(small,
+           "Primary Action",
+           static_cast<int32_t>(contentX + 246.0f),
+           static_cast<int32_t>(contentY + 82.0f),
+           textBright,
+           primaryActionClip);
 
   for (int i = 0; i < 3; ++i) {
     int32_t tx = static_cast<int32_t>(contentX + 32.0f + i * 196.0f);
     int32_t ty = static_cast<int32_t>(contentY + 206.0f);
-    add_text(small, "Card", tx, ty, textBright);
-    add_text(small, "Detail", tx, ty + 22, textMuted);
+    ClipRect cardClip = make_clip(contentX + 16.0f + i * (cardW + 16.0f), contentY + cardY, cardW, cardH);
+    add_text(small, "Card", tx, ty, textBright, cardClip);
+    add_text(small, "Detail", tx, ty + 22, textMuted, cardClip);
   }
 
   for (int i = 0; i < 6; ++i) {
     int32_t ty = static_cast<int32_t>(contentY + 348.0f + i * 34.0f);
-    add_text(small, "Item Row", static_cast<int32_t>(contentX + 28.0f), ty, textBright);
-    add_text(small, "Ready", static_cast<int32_t>(contentX + contentW - 160.0f), ty, textMuted);
+    ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * 34.0f, contentW - 64.0f, 28.0f);
+    add_text(small, "Item Row", static_cast<int32_t>(contentX + 28.0f), ty, textBright, rowClip);
+    add_text(small,
+             "Ready",
+             static_cast<int32_t>(contentX + contentW - 160.0f),
+             ty,
+             textMuted,
+             rowClip);
   }
 
-  add_text(body, "Inspector", static_cast<int32_t>(kWidth - inspectorW + 24.0f),
-           static_cast<int32_t>(topbarH + 18.0f), textBright);
-  add_text(small, "Properties", static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           static_cast<int32_t>(topbarH + 76.0f), textMuted);
-  add_text(small, "Transform", static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           static_cast<int32_t>(topbarH + 186.0f), textBright);
-  add_text(small, "Opacity", static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           static_cast<int32_t>(topbarH + 248.0f), textMuted);
-  add_text(body, "Publish", static_cast<int32_t>(kWidth - inspectorW + 36.0f),
-           static_cast<int32_t>(topbarH + contentH - 44.0f), textBright);
+  ClipRect inspectorHeaderClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 14.0f, inspectorW - 32.0f, 28.0f);
+  ClipRect inspectorPropsClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 56.0f, inspectorW - 32.0f, 90.0f);
+  ClipRect inspectorTransformClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 164.0f, inspectorW - 32.0f, 140.0f);
+  ClipRect publishClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + contentH - 56.0f, inspectorW - 32.0f, 32.0f);
+
+  add_text(body,
+           "Inspector",
+           static_cast<int32_t>(kWidth - inspectorW + 24.0f),
+           static_cast<int32_t>(topbarH + 18.0f),
+           textBright,
+           inspectorHeaderClip);
+  add_text(small,
+           "Properties",
+           static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(topbarH + 76.0f),
+           textMuted,
+           inspectorPropsClip);
+  add_text(small,
+           "Transform",
+           static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(topbarH + 186.0f),
+           textBright,
+           inspectorTransformClip);
+  add_text(small,
+           "Opacity",
+           static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(topbarH + 248.0f),
+           textMuted,
+           inspectorTransformClip);
+  add_text(body,
+           "Publish",
+           static_cast<int32_t>(kWidth - inspectorW + 36.0f),
+           static_cast<int32_t>(topbarH + contentH - 44.0f),
+           textBright,
+           publishClip);
 
   uint32_t widthPx = static_cast<uint32_t>(kWidth);
   uint32_t heightPx = static_cast<uint32_t>(kHeight);

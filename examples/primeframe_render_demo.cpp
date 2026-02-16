@@ -379,7 +379,11 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, 16.0f, 14.0f, contentW - 32.0f, 32.0f, panelStrong);
   add_rect_node(frame, contentNode, 16.0f, 14.0f, 3.0f, 32.0f, accentBlue);
   add_rect_node(frame, contentNode, 16.0f, 60.0f, contentW - 32.0f, 110.0f, panel);
-  add_rect_node(frame, contentNode, 240.0f, 72.0f, 120.0f, 30.0f, accentBlue);
+  float boardButtonW = 120.0f;
+  float boardButtonH = 28.0f;
+  float boardButtonX = contentW - 148.0f;
+  float boardButtonY = 60.0f + 110.0f - boardButtonH - 12.0f;
+  add_rect_node(frame, contentNode, boardButtonX, boardButtonY, boardButtonW, boardButtonH, accentBlue);
   add_rect_node(frame, contentNode, 16.0f, 186.0f, contentW - 32.0f, 1.0f, divider);
 
   float cardY = 190.0f;
@@ -560,7 +564,8 @@ int main(int argc, char** argv) {
 
   ClipRect contentHeaderClip = make_clip(contentX + 16.0f, contentY + 14.0f, contentW - 32.0f, 32.0f);
   ClipRect activeBoardClip = make_clip(contentX + 24.0f, contentY + 72.0f, 200.0f, 30.0f);
-  ClipRect primaryActionClip = make_clip(contentX + 240.0f, contentY + 72.0f, 120.0f, 30.0f);
+  ClipRect activeBoardBodyClip = make_clip(contentX + 24.0f, contentY + 96.0f, contentW - 48.0f, 56.0f);
+  ClipRect primaryActionClip = make_clip(contentX + boardButtonX, contentY + boardButtonY, boardButtonW, boardButtonH);
   ClipRect highlightClip = make_clip(contentX + 16.0f, contentY + 170.0f, contentW - 32.0f, 16.0f);
 
   add_text(title,
@@ -575,12 +580,30 @@ int main(int argc, char** argv) {
            centered_text_y(contentY + 72.0f, 30.0f, small),
            textMuted,
            activeBoardClip);
+  add_text(small,
+           "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+           static_cast<int32_t>(contentX + 32.0f),
+           centered_text_y(contentY + 96.0f, 16.0f, small),
+           textMuted,
+           activeBoardBodyClip);
+  add_text(small,
+           "Sed do eiusmod tempor incididunt ut labore et dolore.",
+           static_cast<int32_t>(contentX + 32.0f),
+           centered_text_y(contentY + 114.0f, 16.0f, small),
+           textMuted,
+           activeBoardBodyClip);
+  add_text(small,
+           "Ut enim ad minim veniam, quis nostrud exercitation.",
+           static_cast<int32_t>(contentX + 32.0f),
+           centered_text_y(contentY + 132.0f, 16.0f, small),
+           textMuted,
+           activeBoardBodyClip);
   std::string_view primaryLabel = "Primary Action";
   int32_t primaryW = measure_text_width(primaryLabel, small);
   add_text(small,
            primaryLabel,
-           static_cast<int32_t>(contentX + 240.0f) + (120 - primaryW) / 2,
-           centered_text_y(contentY + 72.0f, 30.0f, small),
+           static_cast<int32_t>(contentX + boardButtonX) + (static_cast<int32_t>(boardButtonW) - primaryW) / 2,
+           centered_text_y(contentY + boardButtonY, boardButtonH, small),
            textBright,
            primaryActionClip);
   add_text(small,

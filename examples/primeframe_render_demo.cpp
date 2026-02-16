@@ -563,7 +563,9 @@ int main(int argc, char** argv) {
 
   ClipRect contentHeaderClip = make_clip(contentX + 16.0f, contentY + 14.0f, contentW - 32.0f, 32.0f);
   ClipRect activeBoardClip = make_clip(contentX + 24.0f, contentY + 72.0f, 200.0f, 30.0f);
-  ClipRect activeBoardBodyClip = make_clip(contentX + 24.0f, contentY + 96.0f, contentW - 48.0f, 56.0f);
+  float boardTextRight = boardButtonX - 16.0f;
+  float boardTextClipW = boardTextRight - 24.0f;
+  ClipRect activeBoardBodyClip = make_clip(contentX + 24.0f, contentY + 96.0f, boardTextClipW, 56.0f);
   ClipRect primaryActionClip = make_clip(contentX + boardButtonX, contentY + boardButtonY, boardButtonW, boardButtonH);
   ClipRect highlightClip = make_clip(contentX + 16.0f, contentY + 170.0f, contentW - 32.0f, 16.0f);
 

@@ -284,8 +284,8 @@ int main(int argc, char** argv) {
   NodeId inspectorNode = add_rect_node(frame, root, kWidth - inspectorW, topbarH, inspectorW, contentH, inspector);
   add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, statusH, statusbar);
 
-  add_rect_node(frame, topbarNode, 24.0f, 14.0f, 140.0f, 28.0f, panelStrong);
-  add_rect_node(frame, topbarNode, 220.0f, 12.0f, 360.0f, 32.0f, panel);
+  add_rect_node(frame, topbarNode, 24.0f, 14.0f, 200.0f, 28.0f, panelStrong);
+  add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
   add_rect_node(frame, topbarNode, kWidth - 220.0f, 12.0f, 88.0f, 32.0f, accentBlue);
   add_rect_node(frame, topbarNode, kWidth - 120.0f, 12.0f, 88.0f, 32.0f, panelAlt);
 
@@ -418,8 +418,8 @@ int main(int argc, char** argv) {
   ClipRect contentClip = make_clip(contentX, contentY, contentW, contentH);
   ClipRect inspectorClip = make_clip(kWidth - inspectorW, topbarH, inspectorW, contentH);
 
-  ClipRect logoClip = make_clip(24.0f, 14.0f, 140.0f, 28.0f);
-  ClipRect searchClip = make_clip(220.0f, 12.0f, 360.0f, 32.0f);
+  ClipRect logoClip = make_clip(24.0f, 14.0f, 200.0f, 28.0f);
+  ClipRect searchClip = make_clip(248.0f, 12.0f, 360.0f, 32.0f);
   ClipRect runClip = make_clip(kWidth - 220.0f, 12.0f, 88.0f, 32.0f);
   ClipRect shareClip = make_clip(kWidth - 120.0f, 12.0f, 88.0f, 32.0f);
 
@@ -428,7 +428,7 @@ int main(int argc, char** argv) {
   ClipRect treeClip = make_clip(12.0f, topbarH + 44.0f, sidebarW - 24.0f, contentH - 64.0f);
 
   add_text(title, "PrimeFrame Studio", 32, 18, textBright, logoClip);
-  add_text(body, "Search...", 236, 20, textMuted, searchClip);
+  add_text(body, "Search...", 264, 20, textMuted, searchClip);
   add_text(body, "Run", static_cast<int32_t>(kWidth - 200.0f), 20, textBright, runClip);
   add_text(body, "Share", static_cast<int32_t>(kWidth - 100.0f), 20, textMuted, shareClip);
 

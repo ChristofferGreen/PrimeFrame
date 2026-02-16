@@ -537,7 +537,7 @@ int main(int argc, char** argv) {
            "Highlights",
            static_cast<int32_t>(contentX + 24.0f),
            centered_text_y(contentY + 170.0f, 16.0f, small),
-           textMuted,
+           textBright,
            highlightClip);
 
   for (int i = 0; i < 3; ++i) {

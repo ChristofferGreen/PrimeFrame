@@ -1,0 +1,55 @@
+cmake_minimum_required(VERSION 3.20)
+project(PrimeFrame VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_DEBUG_POSTFIX "-debug")
+set(CMAKE_RELEASE_POSTFIX "-release")
+set(CMAKE_RELWITHDEBINFO_POSTFIX "-relwithdebinfo")
+set(CMAKE_MINSIZEREL_POSTFIX "-minsizerel")
+
+if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+function(pf_require_cxx23 target)
+  if(CMAKE_CXX_COMPILE_FEATURES)
+    target_compile_features(${target} PUBLIC cxx_std_23)
+  else()
+    message(WARNING "CMake lacks feature metadata for ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}; falling back to CXX_STANDARD on target ${target}.")
+    set_property(TARGET ${target} PROPERTY CXX_STANDARD 23)
+    set_property(TARGET ${target} PROPERTY CXX_STANDARD_REQUIRED ON)
+    set_property(TARGET ${target} PROPERTY CXX_EXTENSIONS OFF)
+  endif()
+endfunction()
+
+set(PRIMEFRAME_SOURCES
+  src/PrimeFrame.cpp
+)
+
+add_library(PrimeFrame ${PRIMEFRAME_SOURCES})
+
+target_include_directories(PrimeFrame
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+pf_require_cxx23(PrimeFrame)
+
+option(PRIMEFRAME_BUILD_TESTS "Build PrimeFrame tests" ON)
+if(PRIMEFRAME_BUILD_TESTS)
+  enable_testing()
+
+  add_executable(PrimeFrame_tests
+    tests/unit/test_main.cpp
+  )
+  target_link_libraries(PrimeFrame_tests PRIVATE PrimeFrame)
+  pf_require_cxx23(PrimeFrame_tests)
+  add_test(NAME PrimeFrame_tests COMMAND $<TARGET_FILE:PrimeFrame_tests>)
+endif()
+
+option(PRIMEFRAME_BUILD_EXAMPLES "Build PrimeFrame example apps" OFF)
+if(PRIMEFRAME_BUILD_EXAMPLES)
+  add_executable(primeframe_demo examples/primeframe_demo.cpp)
+  target_link_libraries(primeframe_demo PRIVATE PrimeFrame)
+  pf_require_cxx23(primeframe_demo)
+endif()

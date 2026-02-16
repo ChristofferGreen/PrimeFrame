@@ -288,6 +288,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, root, 0.0f, topbarH, kWidth, 1.0f, divider);
   add_rect_node(frame, root, sidebarW - 1.0f, topbarH, 1.0f, contentH, divider);
   add_rect_node(frame, root, kWidth - inspectorW, topbarH, 1.0f, contentH, divider);
+  add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, 1.0f, divider);
 
   add_rect_node(frame, topbarNode, 24.0f, 14.0f, 200.0f, 28.0f, panelStrong);
   add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
@@ -410,6 +411,10 @@ int main(int argc, char** argv) {
     float y = rectY + (rectH - lineH) * 0.5f;
     return static_cast<int32_t>(std::lround(y));
   };
+  auto measure_text_width = [&](std::string_view text, PrimeManifest::Typography const& type) -> int32_t {
+    auto size = PrimeManifest::MeasureText(text, type);
+    return static_cast<int32_t>(size.first);
+  };
 
   auto add_text = [&](PrimeManifest::Typography const& type,
                       std::string_view text,
@@ -431,6 +436,7 @@ int main(int argc, char** argv) {
   ClipRect sidebarClip = make_clip(0.0f, topbarH, sidebarW, contentH);
   ClipRect contentClip = make_clip(contentX, contentY, contentW, contentH);
   ClipRect inspectorClip = make_clip(kWidth - inspectorW, topbarH, inspectorW, contentH);
+  ClipRect statusClip = make_clip(0.0f, kHeight - statusH, kWidth, statusH);
 
   ClipRect logoClip = make_clip(24.0f, 14.0f, 200.0f, 28.0f);
   ClipRect searchClip = make_clip(248.0f, 12.0f, 360.0f, 32.0f);
@@ -552,6 +558,22 @@ int main(int argc, char** argv) {
            centered_text_y(topbarH + contentH - 56.0f, 32.0f, body),
            textBright,
            publishClip);
+
+  std::string_view statusLeft = "Ready";
+  std::string_view statusRight = "PrimeFrame Demo";
+  add_text(small,
+           statusLeft,
+           16,
+           centered_text_y(kHeight - statusH, statusH, small),
+           textMuted,
+           statusClip);
+  int32_t statusRightW = measure_text_width(statusRight, small);
+  add_text(small,
+           statusRight,
+           static_cast<int32_t>(kWidth - 16.0f) - statusRightW,
+           centered_text_y(kHeight - statusH, statusH, small),
+           textMuted,
+           statusClip);
 
   uint32_t widthPx = static_cast<uint32_t>(kWidth);
   uint32_t heightPx = static_cast<uint32_t>(kHeight);

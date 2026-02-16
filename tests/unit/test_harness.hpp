@@ -38,18 +38,18 @@ struct Registrar {
 
 } // namespace PrimeFrameTest
 
-#define PF_CONCAT_INNER(a, b) a##b
-#define PF_CONCAT(a, b) PF_CONCAT_INNER(a, b)
+#define PM_CONCAT_INNER(a, b) a##b
+#define PM_CONCAT(a, b) PM_CONCAT_INNER(a, b)
 
-#define PF_CHECK(cond, msg) do { \
+#define PM_CHECK(cond, msg) do { \
   if (!(cond)) { \
     PrimeFrameTest::fail(__FILE__, __LINE__, msg); \
   } \
 } while (0)
 
-#define PF_TEST(group, name) \
-  static void PF_CONCAT(pf_test_fn_, PF_CONCAT(group, PF_CONCAT(_, name)))(); \
+#define PM_TEST(group, name) \
+  static void PM_CONCAT(pm_test_fn_, PM_CONCAT(group, PM_CONCAT(_, name)))(); \
   static PrimeFrameTest::Registrar \
-      PF_CONCAT(pf_test_reg_, PF_CONCAT(group, PF_CONCAT(_, name)))(#group, #name, \
-      &PF_CONCAT(pf_test_fn_, PF_CONCAT(group, PF_CONCAT(_, name)))); \
-  static void PF_CONCAT(pf_test_fn_, PF_CONCAT(group, PF_CONCAT(_, name)))()
+      PM_CONCAT(pm_test_reg_, PM_CONCAT(group, PM_CONCAT(_, name)))(#group, #name, \
+      &PM_CONCAT(pm_test_fn_, PM_CONCAT(group, PM_CONCAT(_, name)))); \
+  static void PM_CONCAT(pm_test_fn_, PM_CONCAT(group, PM_CONCAT(_, name)))()

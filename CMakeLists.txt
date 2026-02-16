@@ -23,6 +23,12 @@ endfunction()
 
 set(PRIMEFRAME_SOURCES
   src/PrimeFrame.cpp
+  src/Frame.cpp
+  src/Layout.cpp
+  src/Theme.cpp
+  src/Focus.cpp
+  src/Events.cpp
+  src/Flatten.cpp
 )
 
 add_library(PrimeFrame ${PRIMEFRAME_SOURCES})
@@ -41,6 +47,12 @@ if(PRIMEFRAME_BUILD_TESTS)
 
   add_executable(PrimeFrame_tests
     tests/unit/test_main.cpp
+    tests/unit/test_frame.cpp
+    tests/unit/test_layout.cpp
+    tests/unit/test_theme.cpp
+    tests/unit/test_events.cpp
+    tests/unit/test_focus.cpp
+    tests/unit/test_flatten.cpp
   )
   target_link_libraries(PrimeFrame_tests PRIVATE PrimeFrame)
   pf_require_cxx23(PrimeFrame_tests)

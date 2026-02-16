@@ -546,13 +546,13 @@ int main(int argc, char** argv) {
            listLabel,
            static_cast<int32_t>(contentX + 28.0f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
-           textMuted,
+           textBright,
            listHeaderClip);
   add_text(small,
            statusLabel,
            static_cast<int32_t>(contentX + statusCellX + (statusCellW - statusW) * 0.5f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
-           textMuted,
+           textBright,
            listHeaderClip);
 
   for (int i = 0; i < 6; ++i) {

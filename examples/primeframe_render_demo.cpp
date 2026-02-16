@@ -306,18 +306,71 @@ int main(int argc, char** argv) {
   float rowY = 36.0f;
   float rowH = 20.0f;
   float rowW = (sidebarW - 24.0f) - 20.0f;
-  int indentLevels[] = {0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0};
+  int indentLevels[] = {0, 1, 2, 2, 2, 1, 2, 2, 2, 3, 3};
+  bool hasChildren[] = {true, true, false, false, false, true, false, true, true, false, false};
+  bool expanded[] = {true, true, false, false, false, true, false, false, true, false, false};
   for (int i = 0; i < 11; ++i) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
-    if (i == 7) {
+    if (i == 9) {
       rowPrim = selection;
     }
     add_rect_node(frame, treePanel, 8.0f, rowY + i * (rowH + 6.0f), rowW, rowH, rowPrim);
-    if (i == 7) {
+    if (i == 9) {
       add_rect_node(frame, treePanel, 8.0f, rowY + i * (rowH + 6.0f), 3.0f, rowH, accentBlue);
     }
-    float indent = 8.0f + static_cast<float>(indentLevels[i]) * 12.0f;
-    add_rect_node(frame, treePanel, indent, rowY + 4.0f + i * (rowH + 6.0f), 8.0f, 8.0f, panelStrong);
+    float rowY0 = rowY + i * (rowH + 6.0f);
+    float caretSize = 10.0f;
+    float caretInset = 2.0f;
+    float caretThickness = 2.0f;
+    float glyphX = 14.0f + static_cast<float>(indentLevels[i]) * 12.0f;
+    float glyphY = rowY0 + (rowH - caretSize) * 0.5f;
+    float glyphCenterY = rowY0 + rowH * 0.5f;
+    if (indentLevels[i] > 0) {
+      int parentIndex = -1;
+      for (int j = i - 1; j >= 0; --j) {
+        if (indentLevels[j] == indentLevels[i] - 1) {
+          parentIndex = j;
+          break;
+        }
+      }
+      if (parentIndex >= 0) {
+        float parentCenterY = rowY + parentIndex * (rowH + 6.0f) + rowH * 0.5f;
+        float trunkX = 14.0f + static_cast<float>(indentLevels[i] - 1) * 12.0f + caretSize * 0.5f;
+        float childCenterX = glyphX + caretSize * 0.5f;
+        float y0 = std::min(parentCenterY, glyphCenterY);
+        float y1 = std::max(parentCenterY, glyphCenterY);
+        float lineH = std::max(1.0f, y1 - y0);
+        add_rect_node(frame, treePanel, trunkX, y0, 1.0f, lineH, divider);
+        add_rect_node(frame, treePanel, trunkX, glyphCenterY, childCenterX - trunkX, 1.0f, divider);
+      }
+    }
+    if (hasChildren[i]) {
+      add_rect_node(frame, treePanel, glyphX, glyphY, caretSize, caretSize, panelStrong);
+      add_rect_node(frame,
+                    treePanel,
+                    glyphX + caretInset,
+                    glyphY + caretSize * 0.5f - caretThickness * 0.5f,
+                    caretSize - caretInset * 2.0f,
+                    caretThickness,
+                    panelAlt);
+      if (!expanded[i]) {
+        add_rect_node(frame,
+                      treePanel,
+                      glyphX + caretSize * 0.5f - caretThickness * 0.5f,
+                      glyphY + caretInset,
+                      caretThickness,
+                      caretSize - caretInset * 2.0f,
+                      panelAlt);
+      }
+    } else {
+      add_rect_node(frame,
+                    treePanel,
+                    glyphX + caretSize * 0.5f - 1.0f,
+                    glyphY + caretSize * 0.5f - 1.0f,
+                    2.0f,
+                    2.0f,
+                    panelAlt);
+    }
   }
 
   float treeTrackX = (sidebarW - 24.0f) - 10.0f;
@@ -482,7 +535,7 @@ int main(int argc, char** argv) {
   add_text(body, "Scene", 28, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
   add_text(small,
            "Hierarchy",
-           static_cast<int32_t>(36.0f),
+           static_cast<int32_t>(40.0f),
            centered_text_y(topbarH + 44.0f + 8.0f, 20.0f, small),
            textMuted,
            hierarchyClip);
@@ -491,14 +544,14 @@ int main(int argc, char** argv) {
   float treePanelY = topbarH + 44.0f;
   float rowStep = rowH + 6.0f;
   const char* treeItems[] = {
-      "World", "Camera", "Lights", "Environment", "UI", "Sidebar", "Toolbar", "TreeView", "Rows", "Selection", "Root"};
+      "Root", "World", "Camera", "Lights", "Environment", "UI", "Sidebar", "Toolbar", "Panels", "TreeView", "Rows"};
 
   for (int i = 0; i < 11; ++i) {
-    float indent = 24.0f + static_cast<float>(indentLevels[i]) * 12.0f;
+    float indent = 28.0f + static_cast<float>(indentLevels[i]) * 12.0f;
     int32_t tx = static_cast<int32_t>(treePanelX + indent);
     float rowY0 = treePanelY + rowY + i * rowStep;
     int32_t ty = centered_text_y(rowY0, rowH, small);
-    add_text(small, treeItems[i], tx, ty, (i == 7) ? textBright : textMuted, treeClip);
+    add_text(small, treeItems[i], tx, ty, (i == 9) ? textBright : textMuted, treeClip);
   }
 
   ClipRect contentHeaderClip = make_clip(contentX + 16.0f, contentY + 14.0f, contentW - 32.0f, 32.0f);

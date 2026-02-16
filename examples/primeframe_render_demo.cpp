@@ -357,7 +357,7 @@ int main(int argc, char** argv) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
     add_rect_node(frame, contentNode, 16.0f, listY + i * 34.0f, contentW - 64.0f, 28.0f, rowPrim);
     add_rect_node(frame, contentNode, 24.0f, listY + 8.0f + i * 34.0f, 160.0f, 12.0f, panelStrong);
-    add_rect_node(frame, contentNode, statusCellX, listY + 8.0f + i * 34.0f, statusCellW, 12.0f, panel);
+    add_rect_node(frame, contentNode, statusCellX, listY + 8.0f + i * 34.0f, statusCellW, 12.0f, panelAlt);
   }
 
   float contentTrackX = contentW - 12.0f;

@@ -352,6 +352,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, listDividerX, listHeaderY, 1.0f, listHeight, divider);
   float statusCellX = listDividerX + 12.0f;
   float statusCellW = 120.0f;
+  add_rect_node(frame, contentNode, statusCellX - 6.0f, listHeaderY, statusCellW + 12.0f, listHeight, panel);
   add_rect_node(frame, contentNode, statusCellX, listHeaderY + 4.0f, statusCellW, 12.0f, panel);
   for (int i = 0; i < 6; ++i) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;

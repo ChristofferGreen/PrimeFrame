@@ -449,15 +449,19 @@ int main(int argc, char** argv) {
 
   add_text(title, "PrimeFrame Studio", 32, centered_text_y(14.0f, 28.0f, title), textBright, logoClip);
   add_text(body, "Search...", 264, centered_text_y(12.0f, 32.0f, body), textMuted, searchClip);
+  std::string_view runLabel = "Run";
+  std::string_view shareLabel = "Share";
+  int32_t runW = measure_text_width(runLabel, body);
+  int32_t shareW = measure_text_width(shareLabel, body);
   add_text(body,
-           "Run",
-           static_cast<int32_t>(kWidth - 200.0f),
+           runLabel,
+           static_cast<int32_t>(kWidth - 220.0f) + (88 - runW) / 2,
            centered_text_y(12.0f, 32.0f, body),
            textBright,
            runClip);
   add_text(body,
-           "Share",
-           static_cast<int32_t>(kWidth - 100.0f),
+           shareLabel,
+           static_cast<int32_t>(kWidth - 120.0f) + (88 - shareW) / 2,
            centered_text_y(12.0f, 32.0f, body),
            textMuted,
            shareClip);
@@ -495,9 +499,11 @@ int main(int argc, char** argv) {
            centered_text_y(contentY + 72.0f, 30.0f, small),
            textMuted,
            activeBoardClip);
+  std::string_view primaryLabel = "Primary Action";
+  int32_t primaryW = measure_text_width(primaryLabel, small);
   add_text(small,
-           "Primary Action",
-           static_cast<int32_t>(contentX + 246.0f),
+           primaryLabel,
+           static_cast<int32_t>(contentX + 240.0f) + (120 - primaryW) / 2,
            centered_text_y(contentY + 72.0f, 30.0f, small),
            textBright,
            primaryActionClip);
@@ -552,9 +558,11 @@ int main(int argc, char** argv) {
            centered_text_y(topbarH + 164.0f + 44.0f, 20.0f, small),
            textMuted,
            inspectorTransformClip);
+  std::string_view publishLabel = "Publish";
+  int32_t publishW = measure_text_width(publishLabel, body);
   add_text(body,
-           "Publish",
-           static_cast<int32_t>(kWidth - inspectorW + 36.0f),
+           publishLabel,
+           static_cast<int32_t>(kWidth - inspectorW + 16.0f) + (static_cast<int32_t>(inspectorW - 32.0f) - publishW) / 2,
            centered_text_y(topbarH + contentH - 56.0f, 32.0f, body),
            textBright,
            publishClip);

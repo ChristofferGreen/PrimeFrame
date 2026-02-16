@@ -292,7 +292,8 @@ int main(int argc, char** argv) {
 
   add_rect_node(frame, topbarNode, 24.0f, 14.0f, 200.0f, 28.0f, panelStrong);
   add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
-  add_rect_node(frame, topbarNode, 260.0f, 22.0f, 12.0f, 12.0f, panelStrong);
+  add_rect_node(frame, topbarNode, 262.0f, 23.0f, 10.0f, 10.0f, panelStrong);
+  add_rect_node(frame, topbarNode, 271.0f, 31.0f, 6.0f, 2.0f, panelStrong);
   add_rect_node(frame, topbarNode, kWidth - 220.0f, 12.0f, 88.0f, 32.0f, accentBlue);
   add_rect_node(frame, topbarNode, kWidth - 120.0f, 12.0f, 88.0f, 32.0f, panelAlt);
 
@@ -462,7 +463,7 @@ int main(int argc, char** argv) {
   ClipRect treeClip = make_clip(12.0f, topbarH + 44.0f, sidebarW - 24.0f, contentH - 64.0f);
 
   add_text(title, "PrimeFrame Studio", 32, centered_text_y(14.0f, 28.0f, title), textBright, logoClip);
-  add_text(body, "Search...", 280, centered_text_y(12.0f, 32.0f, body), textMuted, searchClip);
+  add_text(body, "Search...", 284, centered_text_y(12.0f, 32.0f, body), textMuted, searchClip);
   std::string_view runLabel = "Run";
   std::string_view shareLabel = "Share";
   int32_t runW = measure_text_width(runLabel, body);

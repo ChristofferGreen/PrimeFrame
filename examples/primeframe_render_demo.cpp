@@ -175,6 +175,7 @@ int main(int argc, char** argv) {
   flattenToRenderBatch(frame, layout, pfBatch);
 
   PrimeManifest::RenderBatch batch;
+  batch.assumeFrontToBack = false;
   add_clear(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{10, 14, 20, 255}));
 
   for (DrawCommand const& cmd : pfBatch.commands) {

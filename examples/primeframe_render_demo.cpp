@@ -299,6 +299,7 @@ int main(int argc, char** argv) {
 
   NodeId treePanel = add_rect_node(frame, sidebarNode, 12.0f, 44.0f, sidebarW - 24.0f, contentH - 64.0f, panel);
   add_rect_node(frame, sidebarNode, 12.0f, 12.0f, sidebarW - 24.0f, 20.0f, panelStrong);
+  add_rect_node(frame, sidebarNode, 12.0f, 12.0f, 3.0f, 20.0f, accentBlue);
   add_rect_node(frame, treePanel, 8.0f, 8.0f, (sidebarW - 24.0f) - 20.0f, 20.0f, panelAlt);
 
   float rowY = 36.0f;

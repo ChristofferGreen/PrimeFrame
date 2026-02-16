@@ -576,6 +576,36 @@ int main(int argc, char** argv) {
            centered_text_y(topbarH + 56.0f + 8.0f, 20.0f, small),
            textMuted,
            inspectorPropsClip);
+  std::string_view nameLabel = "Name";
+  std::string_view tagLabel = "Tag";
+  std::string_view nameValue = "SceneRoot";
+  std::string_view tagValue = "Environment";
+  int32_t nameValueW = measure_text_width(nameValue, small);
+  int32_t tagValueW = measure_text_width(tagValue, small);
+  add_text(small,
+           nameLabel,
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
+           centered_text_y(topbarH + 66.0f, 16.0f, small),
+           textMuted,
+           inspectorPropsClip);
+  add_text(small,
+           nameValue,
+           static_cast<int32_t>(kWidth - 32.0f) - nameValueW,
+           centered_text_y(topbarH + 66.0f, 16.0f, small),
+           textBright,
+           inspectorPropsClip);
+  add_text(small,
+           tagLabel,
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
+           centered_text_y(topbarH + 92.0f, 12.0f, small),
+           textMuted,
+           inspectorPropsClip);
+  add_text(small,
+           tagValue,
+           static_cast<int32_t>(kWidth - 32.0f) - tagValueW,
+           centered_text_y(topbarH + 92.0f, 12.0f, small),
+           textBright,
+           inspectorPropsClip);
   add_text(small,
            "Transform",
            static_cast<int32_t>(kWidth - inspectorW + 28.0f),
@@ -587,6 +617,36 @@ int main(int argc, char** argv) {
            static_cast<int32_t>(kWidth - inspectorW + 28.0f),
            centered_text_y(topbarH + 164.0f + 44.0f, 20.0f, small),
            textMuted,
+           inspectorTransformClip);
+  std::string_view positionLabel = "Position";
+  std::string_view scaleLabel = "Scale";
+  std::string_view positionValue = "0, 0, 0";
+  std::string_view scaleValue = "1, 1, 1";
+  int32_t positionValueW = measure_text_width(positionValue, small);
+  int32_t scaleValueW = measure_text_width(scaleValue, small);
+  add_text(small,
+           positionLabel,
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
+           centered_text_y(topbarH + 210.0f, 12.0f, small),
+           textMuted,
+           inspectorTransformClip);
+  add_text(small,
+           positionValue,
+           static_cast<int32_t>(kWidth - 32.0f) - positionValueW,
+           centered_text_y(topbarH + 210.0f, 12.0f, small),
+           textBright,
+           inspectorTransformClip);
+  add_text(small,
+           scaleLabel,
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
+           centered_text_y(topbarH + 232.0f, 12.0f, small),
+           textMuted,
+           inspectorTransformClip);
+  add_text(small,
+           scaleValue,
+           static_cast<int32_t>(kWidth - 32.0f) - scaleValueW,
+           centered_text_y(topbarH + 232.0f, 12.0f, small),
+           textBright,
            inspectorTransformClip);
   std::string_view publishLabel = "Publish";
   int32_t publishW = measure_text_width(publishLabel, body);

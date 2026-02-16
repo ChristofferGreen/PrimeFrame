@@ -360,12 +360,14 @@ int main(int argc, char** argv) {
 
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 28.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panel);
-  add_rect_node(frame, inspectorNode, 24.0f, 66.0f, inspectorW - 64.0f, 16.0f, panelAlt);
-  add_rect_node(frame, inspectorNode, 24.0f, 92.0f, inspectorW - 96.0f, 12.0f, panelAlt);
+  add_rect_node(frame, inspectorNode, 24.0f, 76.0f, inspectorW - 64.0f, 16.0f, panelAlt);
+  add_rect_node(frame, inspectorNode, 24.0f, 100.0f, inspectorW - 96.0f, 12.0f, panelAlt);
   add_rect_node(frame, inspectorNode, 16.0f, 164.0f, inspectorW - 32.0f, 140.0f, panelAlt);
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 18.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 24.0f, 210.0f, inspectorW - 80.0f, 12.0f, panel);
   add_rect_node(frame, inspectorNode, 24.0f, 232.0f, inspectorW - 80.0f, 12.0f, panel);
+  add_rect_node(frame, inspectorNode, 24.0f, 256.0f, inspectorW - 80.0f, 10.0f, panel);
+  add_rect_node(frame, inspectorNode, 24.0f, 256.0f, 36.0f, 10.0f, accentBlue);
 
   add_rect_node(frame, inspectorNode, 16.0f, contentH - 56.0f, inspectorW - 32.0f, 32.0f, accent);
 
@@ -573,7 +575,7 @@ int main(int argc, char** argv) {
   add_text(small,
            "Properties",
            static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           centered_text_y(topbarH + 56.0f + 8.0f, 20.0f, small),
+           centered_text_y(topbarH + 56.0f + 4.0f, 14.0f, small),
            textMuted,
            inspectorPropsClip);
   std::string_view nameLabel = "Name";
@@ -585,38 +587,32 @@ int main(int argc, char** argv) {
   add_text(small,
            nameLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 66.0f, 16.0f, small),
+           centered_text_y(topbarH + 76.0f, 16.0f, small),
            textMuted,
            inspectorPropsClip);
   add_text(small,
            nameValue,
            static_cast<int32_t>(kWidth - 32.0f) - nameValueW,
-           centered_text_y(topbarH + 66.0f, 16.0f, small),
+           centered_text_y(topbarH + 76.0f, 16.0f, small),
            textBright,
            inspectorPropsClip);
   add_text(small,
            tagLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 92.0f, 12.0f, small),
+           centered_text_y(topbarH + 100.0f, 12.0f, small),
            textMuted,
            inspectorPropsClip);
   add_text(small,
            tagValue,
            static_cast<int32_t>(kWidth - 32.0f) - tagValueW,
-           centered_text_y(topbarH + 92.0f, 12.0f, small),
+           centered_text_y(topbarH + 100.0f, 12.0f, small),
            textBright,
            inspectorPropsClip);
   add_text(small,
            "Transform",
            static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           centered_text_y(topbarH + 164.0f + 8.0f, 20.0f, small),
+           centered_text_y(topbarH + 176.0f, 18.0f, small),
            textBright,
-           inspectorTransformClip);
-  add_text(small,
-           "Opacity",
-           static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           centered_text_y(topbarH + 164.0f + 44.0f, 20.0f, small),
-           textMuted,
            inspectorTransformClip);
   std::string_view positionLabel = "Position";
   std::string_view scaleLabel = "Scale";
@@ -646,6 +642,21 @@ int main(int argc, char** argv) {
            scaleValue,
            static_cast<int32_t>(kWidth - 32.0f) - scaleValueW,
            centered_text_y(topbarH + 232.0f, 12.0f, small),
+           textBright,
+           inspectorTransformClip);
+  std::string_view opacityLabel = "Opacity";
+  std::string_view opacityValue = "85%";
+  int32_t opacityValueW = measure_text_width(opacityValue, small);
+  add_text(small,
+           opacityLabel,
+           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
+           centered_text_y(topbarH + 256.0f, 10.0f, small),
+           textMuted,
+           inspectorTransformClip);
+  add_text(small,
+           opacityValue,
+           static_cast<int32_t>(kWidth - 32.0f) - opacityValueW,
+           centered_text_y(topbarH + 256.0f, 10.0f, small),
            textBright,
            inspectorTransformClip);
   std::string_view publishLabel = "Publish";

@@ -379,7 +379,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, 16.0f, 14.0f, 3.0f, 32.0f, accentBlue);
   add_rect_node(frame, contentNode, 16.0f, 60.0f, contentW - 32.0f, 110.0f, panel);
   float boardButtonW = 120.0f;
-  float boardButtonH = 28.0f;
+  float boardButtonH = 32.0f;
   float boardButtonX = contentW - 148.0f;
   float boardButtonY = 60.0f + 110.0f - boardButtonH - 12.0f;
   add_rect_node(frame, contentNode, boardButtonX, boardButtonY, boardButtonW, boardButtonH, accentBlue);

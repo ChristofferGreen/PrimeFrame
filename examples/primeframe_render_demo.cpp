@@ -290,7 +290,6 @@ int main(int argc, char** argv) {
   add_rect_node(frame, root, kWidth - inspectorW, topbarH, 1.0f, contentH, divider);
   add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, 1.0f, divider);
 
-  add_rect_node(frame, topbarNode, 24.0f, 14.0f, 200.0f, 28.0f, panelStrong);
   add_rect_node(frame, topbarNode, 232.0f, 12.0f, 1.0f, 32.0f, divider);
   add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
   add_rect_node(frame, topbarNode, 262.0f, 23.0f, 10.0f, 10.0f, panelStrong);
@@ -454,7 +453,7 @@ int main(int argc, char** argv) {
   ClipRect inspectorClip = make_clip(kWidth - inspectorW, topbarH, inspectorW, contentH);
   ClipRect statusClip = make_clip(0.0f, kHeight - statusH, kWidth, statusH);
 
-  ClipRect logoClip = make_clip(24.0f, 14.0f, 200.0f, 28.0f);
+  ClipRect logoClip = topbarClip;
   ClipRect searchClip = make_clip(248.0f, 12.0f, 360.0f, 32.0f);
   ClipRect runClip = make_clip(kWidth - 220.0f, 12.0f, 88.0f, 32.0f);
   ClipRect shareClip = make_clip(kWidth - 120.0f, 12.0f, 88.0f, 32.0f);

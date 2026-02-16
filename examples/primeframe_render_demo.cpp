@@ -378,7 +378,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, treePanel, treeTrackX, 60.0f, 6.0f, 90.0f, scrollThumb);
 
   add_rect_node(frame, contentNode, 16.0f, 14.0f, contentW - 32.0f, 32.0f, panelStrong);
-  add_rect_node(frame, contentNode, 16.0f, 14.0f, 4.0f, 32.0f, accentBlue);
+  add_rect_node(frame, contentNode, 16.0f, 14.0f, 3.0f, 32.0f, accentBlue);
   add_rect_node(frame, contentNode, 16.0f, 60.0f, contentW - 32.0f, 110.0f, panel);
   add_rect_node(frame, contentNode, 240.0f, 72.0f, 120.0f, 30.0f, accentBlue);
   add_rect_node(frame, contentNode, 16.0f, 186.0f, contentW - 32.0f, 1.0f, divider);
@@ -534,7 +534,7 @@ int main(int argc, char** argv) {
            shareLabel,
            static_cast<int32_t>(kWidth - 120.0f) + (88 - shareW) / 2,
            centered_text_y(12.0f, 32.0f, body),
-           textBright,
+           textMuted,
            shareClip);
 
   add_text(body, "Scene", 28, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);

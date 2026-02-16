@@ -271,7 +271,6 @@ int main(int argc, char** argv) {
   Primitive panel = make_rect(0.16f, 0.19f, 0.26f);
   Primitive panelAlt = make_rect(0.18f, 0.21f, 0.30f);
   Primitive panelStrong = make_rect(0.22f, 0.26f, 0.36f);
-  Primitive accent = make_rect(0.82f, 0.47f, 0.26f);
   Primitive accentBlue = make_rect(0.35f, 0.64f, 1.0f);
   Primitive selection = make_rect(0.25f, 0.38f, 0.60f, 0.55f);
   Primitive scrollTrack = make_rect(0.10f, 0.12f, 0.16f);
@@ -426,7 +425,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, inspectorNode, 24.0f, opacityTrackY, opacityTrackW, opacityTrackH, divider);
   add_rect_node(frame, inspectorNode, 24.0f, opacityTrackY, opacityFillW, opacityTrackH, accentBlue);
 
-  add_rect_node(frame, inspectorNode, 16.0f, contentH - 56.0f, inspectorW - 32.0f, 32.0f, accent);
+  add_rect_node(frame, inspectorNode, 16.0f, contentH - 56.0f, inspectorW - 32.0f, 32.0f, accentBlue);
 
   LayoutEngine engine;
   LayoutOutput layout;

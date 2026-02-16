@@ -507,6 +507,7 @@ int main(int argc, char** argv) {
   ClipRect contentHeaderClip = make_clip(contentX + 16.0f, contentY + 14.0f, contentW - 32.0f, 32.0f);
   ClipRect activeBoardClip = make_clip(contentX + 24.0f, contentY + 72.0f, 200.0f, 30.0f);
   ClipRect primaryActionClip = make_clip(contentX + 240.0f, contentY + 72.0f, 120.0f, 30.0f);
+  ClipRect highlightClip = make_clip(contentX + 16.0f, contentY + 170.0f, contentW - 32.0f, 16.0f);
 
   add_text(title,
            "Overview",
@@ -528,6 +529,12 @@ int main(int argc, char** argv) {
            centered_text_y(contentY + 72.0f, 30.0f, small),
            textBright,
            primaryActionClip);
+  add_text(small,
+           "Highlights",
+           static_cast<int32_t>(contentX + 24.0f),
+           centered_text_y(contentY + 170.0f, 16.0f, small),
+           textMuted,
+           highlightClip);
 
   for (int i = 0; i < 3; ++i) {
     int32_t tx = static_cast<int32_t>(contentX + 32.0f + i * 196.0f);

@@ -397,6 +397,12 @@ int main(int argc, char** argv) {
   uint8_t textMuted = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{150, 158, 170, 255}));
   uint8_t textAccent = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{80, 158, 255, 255}));
 
+  auto centered_text_y = [&](float rectY, float rectH, PrimeManifest::Typography const& type) -> int32_t {
+    float lineH = type.lineHeight > 0.0f ? type.lineHeight : type.size;
+    float y = rectY + (rectH - lineH) * 0.5f;
+    return static_cast<int32_t>(std::lround(y));
+  };
+
   auto add_text = [&](PrimeManifest::Typography const& type,
                       std::string_view text,
                       int32_t x,
@@ -427,13 +433,23 @@ int main(int argc, char** argv) {
   ClipRect hierarchyClip = make_clip(12.0f + 8.0f, topbarH + 44.0f + 8.0f, sidebarW - 24.0f - 20.0f, 20.0f);
   ClipRect treeClip = make_clip(12.0f, topbarH + 44.0f, sidebarW - 24.0f, contentH - 64.0f);
 
-  add_text(title, "PrimeFrame Studio", 32, 18, textBright, logoClip);
-  add_text(body, "Search...", 264, 20, textMuted, searchClip);
-  add_text(body, "Run", static_cast<int32_t>(kWidth - 200.0f), 20, textBright, runClip);
-  add_text(body, "Share", static_cast<int32_t>(kWidth - 100.0f), 20, textMuted, shareClip);
+  add_text(title, "PrimeFrame Studio", 32, centered_text_y(14.0f, 28.0f, title), textBright, logoClip);
+  add_text(body, "Search...", 264, centered_text_y(12.0f, 32.0f, body), textMuted, searchClip);
+  add_text(body,
+           "Run",
+           static_cast<int32_t>(kWidth - 200.0f),
+           centered_text_y(12.0f, 32.0f, body),
+           textBright,
+           runClip);
+  add_text(body,
+           "Share",
+           static_cast<int32_t>(kWidth - 100.0f),
+           centered_text_y(12.0f, 32.0f, body),
+           textMuted,
+           shareClip);
 
-  add_text(body, "Scene", 24, static_cast<int32_t>(topbarH + 16.0f), textBright, sceneClip);
-  add_text(small, "Hierarchy", 32, static_cast<int32_t>(topbarH + 48.0f), textMuted, hierarchyClip);
+  add_text(body, "Scene", 24, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
+  add_text(small, "Hierarchy", 32, centered_text_y(topbarH + 44.0f + 8.0f, 20.0f, small), textMuted, hierarchyClip);
 
   float treePanelX = 12.0f;
   float treePanelY = topbarH + 44.0f;
@@ -444,7 +460,8 @@ int main(int argc, char** argv) {
   for (int i = 0; i < 11; ++i) {
     float indent = 24.0f + static_cast<float>(indentLevels[i]) * 12.0f;
     int32_t tx = static_cast<int32_t>(treePanelX + indent);
-    int32_t ty = static_cast<int32_t>(treePanelY + rowY + 4.0f + i * rowStep);
+    float rowY0 = treePanelY + rowY + i * rowStep;
+    int32_t ty = centered_text_y(rowY0, rowH, small);
     add_text(small, treeItems[i], tx, ty, (i == 7) ? textBright : textMuted, treeClip);
   }
 
@@ -455,32 +472,33 @@ int main(int argc, char** argv) {
   add_text(title,
            "Overview",
            static_cast<int32_t>(contentX + 24.0f),
-           static_cast<int32_t>(contentY + 18.0f),
+           centered_text_y(contentY + 14.0f, 32.0f, title),
            textBright,
            contentHeaderClip);
   add_text(small,
            "Active Board",
            static_cast<int32_t>(contentX + 28.0f),
-           static_cast<int32_t>(contentY + 82.0f),
+           centered_text_y(contentY + 72.0f, 30.0f, small),
            textMuted,
            activeBoardClip);
   add_text(small,
            "Primary Action",
            static_cast<int32_t>(contentX + 246.0f),
-           static_cast<int32_t>(contentY + 82.0f),
+           centered_text_y(contentY + 72.0f, 30.0f, small),
            textBright,
            primaryActionClip);
 
   for (int i = 0; i < 3; ++i) {
     int32_t tx = static_cast<int32_t>(contentX + 32.0f + i * 196.0f);
-    int32_t ty = static_cast<int32_t>(contentY + 206.0f);
+    int32_t ty = centered_text_y(contentY + cardY + 16.0f, 18.0f, small);
     ClipRect cardClip = make_clip(contentX + 16.0f + i * (cardW + 16.0f), contentY + cardY, cardW, cardH);
     add_text(small, "Card", tx, ty, textBright, cardClip);
-    add_text(small, "Detail", tx, ty + 22, textMuted, cardClip);
+    add_text(small, "Detail", tx, centered_text_y(contentY + cardY + 44.0f, 14.0f, small), textMuted, cardClip);
   }
 
   for (int i = 0; i < 6; ++i) {
-    int32_t ty = static_cast<int32_t>(contentY + 348.0f + i * 34.0f);
+    float rowY0 = contentY + listY + i * 34.0f;
+    int32_t ty = centered_text_y(rowY0, 28.0f, small);
     ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * 34.0f, contentW - 64.0f, 28.0f);
     add_text(small, "Item Row", static_cast<int32_t>(contentX + 28.0f), ty, textBright, rowClip);
     add_text(small,
@@ -499,31 +517,31 @@ int main(int argc, char** argv) {
   add_text(body,
            "Inspector",
            static_cast<int32_t>(kWidth - inspectorW + 24.0f),
-           static_cast<int32_t>(topbarH + 18.0f),
+           centered_text_y(topbarH + 14.0f, 28.0f, body),
            textBright,
            inspectorHeaderClip);
   add_text(small,
            "Properties",
            static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           static_cast<int32_t>(topbarH + 76.0f),
+           centered_text_y(topbarH + 56.0f + 8.0f, 20.0f, small),
            textMuted,
            inspectorPropsClip);
   add_text(small,
            "Transform",
            static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           static_cast<int32_t>(topbarH + 186.0f),
+           centered_text_y(topbarH + 164.0f + 8.0f, 20.0f, small),
            textBright,
            inspectorTransformClip);
   add_text(small,
            "Opacity",
            static_cast<int32_t>(kWidth - inspectorW + 28.0f),
-           static_cast<int32_t>(topbarH + 248.0f),
+           centered_text_y(topbarH + 164.0f + 44.0f, 20.0f, small),
            textMuted,
            inspectorTransformClip);
   add_text(body,
            "Publish",
            static_cast<int32_t>(kWidth - inspectorW + 36.0f),
-           static_cast<int32_t>(topbarH + contentH - 44.0f),
+           centered_text_y(topbarH + contentH - 56.0f, 32.0f, body),
            textBright,
            publishClip);
 

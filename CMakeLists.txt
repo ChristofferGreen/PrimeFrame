@@ -62,19 +62,23 @@ endif()
 
 option(PRIMEFRAME_BUILD_EXAMPLES "Build PrimeFrame example apps" OFF)
 if(PRIMEFRAME_BUILD_EXAMPLES)
-  set(PRIMEFRAME_PRIMEMANIFEST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../PrimeManifest"
-      CACHE PATH "Path to PrimeManifest repository")
-  if(EXISTS "${PRIMEFRAME_PRIMEMANIFEST_ROOT}/CMakeLists.txt")
-    set(PRIMEMANIFEST_BUILD_TESTS OFF CACHE BOOL "Build PrimeManifest tests" FORCE)
-    set(PRIMEMANIFEST_ENABLE_FONTS OFF CACHE BOOL "Enable PrimeManifest fonts" FORCE)
-    set(PRIMEMANIFEST_BUILD_EXAMPLES OFF CACHE BOOL "Build PrimeManifest examples" FORCE)
-    add_subdirectory(${PRIMEFRAME_PRIMEMANIFEST_ROOT}
-                     ${CMAKE_BINARY_DIR}/PrimeManifest)
+  include(FetchContent)
 
-    add_executable(primeframe_render_demo examples/primeframe_render_demo.cpp)
-    target_link_libraries(primeframe_render_demo PRIVATE PrimeFrame PrimeManifest)
-    pf_require_cxx23(primeframe_render_demo)
-  else()
-    message(WARNING "PrimeManifest not found at ${PRIMEFRAME_PRIMEMANIFEST_ROOT}; skipping PrimeFrame examples.")
-  endif()
+  option(PRIMEFRAME_PRIMEMANIFEST_ENABLE_FONTS "Enable PrimeManifest font rendering for examples" ON)
+  set(PRIMEFRAME_PRIMEMANIFEST_GIT_TAG "master" CACHE STRING "PrimeManifest git tag or commit")
+
+  set(PRIMEMANIFEST_BUILD_TESTS OFF CACHE BOOL "Build PrimeManifest tests" FORCE)
+  set(PRIMEMANIFEST_ENABLE_FONTS ${PRIMEFRAME_PRIMEMANIFEST_ENABLE_FONTS} CACHE BOOL "Enable PrimeManifest fonts" FORCE)
+  set(PRIMEMANIFEST_BUILD_EXAMPLES OFF CACHE BOOL "Build PrimeManifest examples" FORCE)
+
+  FetchContent_Declare(
+    PrimeManifest
+    GIT_REPOSITORY git@github.com:ChristofferGreen/PrimeManifest.git
+    GIT_TAG ${PRIMEFRAME_PRIMEMANIFEST_GIT_TAG}
+  )
+  FetchContent_MakeAvailable(PrimeManifest)
+
+  add_executable(primeframe_render_demo examples/primeframe_render_demo.cpp)
+  target_link_libraries(primeframe_render_demo PRIVATE PrimeFrame PrimeManifest)
+  pf_require_cxx23(primeframe_render_demo)
 endif()

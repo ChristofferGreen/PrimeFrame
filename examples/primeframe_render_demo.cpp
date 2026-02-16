@@ -4,6 +4,9 @@
 
 #include "PrimeManifest/renderer/Optimizer2D.hpp"
 #include "PrimeManifest/renderer/Renderer2D.hpp"
+#include "PrimeManifest/text/FontRegistry.hpp"
+#include "PrimeManifest/text/TextBake.hpp"
+#include "PrimeManifest/text/Typography.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -11,6 +14,7 @@
 #include <fstream>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace PrimeFrame;
@@ -141,31 +145,110 @@ NodeId add_rect_node(Frame& frame, NodeId parent, float x, float y, float w, flo
 int main(int argc, char** argv) {
   std::string outPath = argc > 1 ? argv[1] : "primeframe_ui.ppm";
 
+  constexpr float kWidth = 1100.0f;
+  constexpr float kHeight = 700.0f;
+  constexpr float topbarH = 56.0f;
+  constexpr float statusH = 24.0f;
+  constexpr float sidebarW = 240.0f;
+  constexpr float inspectorW = 260.0f;
+  constexpr float contentX = sidebarW;
+  constexpr float contentY = topbarH;
+  constexpr float contentW = kWidth - sidebarW - inspectorW;
+  constexpr float contentH = kHeight - topbarH - statusH;
+
   Frame frame;
   NodeId root = frame.createNode();
   frame.addRoot(root);
   Node* rootNode = frame.getNode(root);
   rootNode->layout = LayoutType::None;
-  rootNode->sizeHint.width.preferred = 800.0f;
-  rootNode->sizeHint.height.preferred = 500.0f;
+  rootNode->sizeHint.width.preferred = kWidth;
+  rootNode->sizeHint.height.preferred = kHeight;
 
-  Primitive background = make_rect(0.08f, 0.10f, 0.14f);
+  Primitive background = make_rect(0.07f, 0.09f, 0.13f);
+  Primitive topbar = make_rect(0.12f, 0.15f, 0.22f);
+  Primitive statusbar = make_rect(0.10f, 0.12f, 0.18f);
+  Primitive sidebar = make_rect(0.11f, 0.13f, 0.19f);
+  Primitive content = make_rect(0.13f, 0.16f, 0.22f);
+  Primitive inspector = make_rect(0.11f, 0.13f, 0.19f);
+  Primitive panel = make_rect(0.16f, 0.19f, 0.26f);
+  Primitive panelAlt = make_rect(0.18f, 0.21f, 0.30f);
+  Primitive panelStrong = make_rect(0.22f, 0.26f, 0.36f);
+  Primitive accent = make_rect(0.82f, 0.47f, 0.26f);
+  Primitive accentBlue = make_rect(0.35f, 0.64f, 1.0f);
+  Primitive scrollTrack = make_rect(0.10f, 0.12f, 0.16f);
+  Primitive scrollThumb = make_rect(0.24f, 0.28f, 0.39f);
+
   rootNode->primitives.push_back(frame.addPrimitive(background));
 
-  Primitive topbar = make_rect(0.14f, 0.17f, 0.24f);
-  Primitive sidebar = make_rect(0.12f, 0.14f, 0.20f);
-  Primitive content = make_rect(0.16f, 0.18f, 0.26f);
-  Primitive card = make_rect(0.22f, 0.26f, 0.36f);
-  Primitive button = make_rect(0.82f, 0.46f, 0.26f);
-  Primitive badge = make_rect(0.95f, 0.74f, 0.20f);
+  NodeId topbarNode = add_rect_node(frame, root, 0.0f, 0.0f, kWidth, topbarH, topbar);
+  NodeId sidebarNode = add_rect_node(frame, root, 0.0f, topbarH, sidebarW, contentH, sidebar);
+  NodeId contentNode = add_rect_node(frame, root, contentX, contentY, contentW, contentH, content);
+  NodeId inspectorNode = add_rect_node(frame, root, kWidth - inspectorW, topbarH, inspectorW, contentH, inspector);
+  add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, statusH, statusbar);
 
-  add_rect_node(frame, root, 0.0f, 0.0f, 800.0f, 60.0f, topbar);
-  add_rect_node(frame, root, 0.0f, 60.0f, 180.0f, 440.0f, sidebar);
+  add_rect_node(frame, topbarNode, 24.0f, 14.0f, 140.0f, 28.0f, panelStrong);
+  add_rect_node(frame, topbarNode, 220.0f, 12.0f, 360.0f, 32.0f, panel);
+  add_rect_node(frame, topbarNode, kWidth - 220.0f, 12.0f, 88.0f, 32.0f, accentBlue);
+  add_rect_node(frame, topbarNode, kWidth - 120.0f, 12.0f, 88.0f, 32.0f, panelAlt);
 
-  NodeId contentNode = add_rect_node(frame, root, 180.0f, 60.0f, 620.0f, 440.0f, content);
-  add_rect_node(frame, contentNode, 40.0f, 40.0f, 280.0f, 160.0f, card);
-  add_rect_node(frame, contentNode, 40.0f, 230.0f, 120.0f, 36.0f, button);
-  add_rect_node(frame, contentNode, 360.0f, 30.0f, 60.0f, 24.0f, badge);
+  NodeId treePanel = add_rect_node(frame, sidebarNode, 12.0f, 44.0f, sidebarW - 24.0f, contentH - 64.0f, panel);
+  add_rect_node(frame, sidebarNode, 12.0f, 12.0f, 120.0f, 20.0f, panelStrong);
+  add_rect_node(frame, treePanel, 8.0f, 8.0f, (sidebarW - 24.0f) - 20.0f, 20.0f, panelAlt);
+
+  float rowY = 36.0f;
+  float rowH = 20.0f;
+  float rowW = (sidebarW - 24.0f) - 20.0f;
+  int indentLevels[] = {0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0};
+  for (int i = 0; i < 11; ++i) {
+    Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
+    add_rect_node(frame, treePanel, 8.0f, rowY + i * (rowH + 6.0f), rowW, rowH, rowPrim);
+    float indent = 8.0f + static_cast<float>(indentLevels[i]) * 12.0f;
+    add_rect_node(frame, treePanel, indent, rowY + 4.0f + i * (rowH + 6.0f), 8.0f, 8.0f, panelStrong);
+  }
+
+  float treeTrackX = (sidebarW - 24.0f) - 10.0f;
+  add_rect_node(frame, treePanel, treeTrackX, 8.0f, 6.0f, contentH - 80.0f, scrollTrack);
+  add_rect_node(frame, treePanel, treeTrackX, 60.0f, 6.0f, 90.0f, scrollThumb);
+
+  add_rect_node(frame, contentNode, 16.0f, 14.0f, contentW - 32.0f, 32.0f, panelStrong);
+  add_rect_node(frame, contentNode, 16.0f, 60.0f, contentW - 32.0f, 110.0f, panel);
+  add_rect_node(frame, contentNode, 24.0f, 72.0f, 200.0f, 30.0f, panelAlt);
+  add_rect_node(frame, contentNode, 24.0f, 112.0f, 160.0f, 22.0f, panelAlt);
+  add_rect_node(frame, contentNode, 240.0f, 72.0f, 120.0f, 30.0f, accentBlue);
+
+  float cardY = 190.0f;
+  float cardW = 180.0f;
+  float cardH = 120.0f;
+  for (int i = 0; i < 3; ++i) {
+    add_rect_node(frame, contentNode, 16.0f + i * (cardW + 16.0f), cardY, cardW, cardH, panelAlt);
+    add_rect_node(frame, contentNode, 32.0f + i * (cardW + 16.0f), cardY + 16.0f, cardW - 32.0f, 18.0f, panelStrong);
+    add_rect_node(frame, contentNode, 32.0f + i * (cardW + 16.0f), cardY + 44.0f, cardW - 48.0f, 14.0f, panel);
+  }
+
+  float listY = 340.0f;
+  for (int i = 0; i < 6; ++i) {
+    Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
+    add_rect_node(frame, contentNode, 16.0f, listY + i * 34.0f, contentW - 64.0f, 28.0f, rowPrim);
+    add_rect_node(frame, contentNode, 24.0f, listY + 8.0f + i * 34.0f, 160.0f, 12.0f, panelStrong);
+    add_rect_node(frame, contentNode, contentW - 180.0f, listY + 8.0f + i * 34.0f, 80.0f, 12.0f, panel);
+  }
+
+  float contentTrackX = contentW - 12.0f;
+  add_rect_node(frame, contentNode, contentTrackX, 12.0f, 6.0f, contentH - 24.0f, scrollTrack);
+  add_rect_node(frame, contentNode, contentTrackX, 120.0f, 6.0f, 120.0f, scrollThumb);
+  add_rect_node(frame, contentNode, 16.0f, contentH - 12.0f, contentW - 48.0f, 6.0f, scrollTrack);
+  add_rect_node(frame, contentNode, 140.0f, contentH - 12.0f, 120.0f, 6.0f, scrollThumb);
+
+  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 28.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panel);
+  add_rect_node(frame, inspectorNode, 24.0f, 66.0f, inspectorW - 64.0f, 16.0f, panelAlt);
+  add_rect_node(frame, inspectorNode, 24.0f, 92.0f, inspectorW - 96.0f, 12.0f, panelAlt);
+  add_rect_node(frame, inspectorNode, 16.0f, 164.0f, inspectorW - 32.0f, 140.0f, panelAlt);
+  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 18.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 24.0f, 210.0f, inspectorW - 80.0f, 12.0f, panel);
+  add_rect_node(frame, inspectorNode, 24.0f, 232.0f, inspectorW - 80.0f, 12.0f, panel);
+
+  add_rect_node(frame, inspectorNode, 16.0f, contentH - 56.0f, inspectorW - 32.0f, 32.0f, accent);
 
   LayoutEngine engine;
   LayoutOutput layout;
@@ -185,10 +268,91 @@ int main(int argc, char** argv) {
     }
   }
 
-  uint32_t width = 800;
-  uint32_t height = 500;
-  std::vector<uint8_t> buffer(width * height * 4, 0);
-  PrimeManifest::RenderTarget target{std::span<uint8_t>(buffer), width, height, width * 4};
+  auto& registry = PrimeManifest::GetFontRegistry();
+  registry.loadBundledFonts();
+  registry.loadOsFallbackFonts();
+
+  PrimeManifest::Typography title;
+  title.size = 18.0f;
+  title.weight = 600;
+  title.fallback = PrimeManifest::FontFallbackPolicy::BundleThenOS;
+  title.lineHeight = title.size * 1.2f;
+
+  PrimeManifest::Typography body = title;
+  body.size = 14.0f;
+  body.weight = 500;
+  body.lineHeight = body.size * 1.4f;
+
+  PrimeManifest::Typography small = body;
+  small.size = 12.0f;
+  small.weight = 500;
+  small.lineHeight = small.size * 1.3f;
+
+  uint8_t textBright = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{236, 239, 244, 255}));
+  uint8_t textMuted = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{150, 158, 170, 255}));
+  uint8_t textAccent = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{80, 158, 255, 255}));
+
+  auto add_text = [&](PrimeManifest::Typography const& type,
+                      std::string_view text,
+                      int32_t x,
+                      int32_t y,
+                      uint8_t color) {
+    PrimeManifest::AppendText(batch, text, type, 1.0f, x, y, color);
+  };
+
+  add_text(title, "PrimeFrame Studio", 32, 18, textBright);
+  add_text(body, "Search...", 236, 20, textMuted);
+  add_text(body, "Run", static_cast<int32_t>(kWidth - 200.0f), 20, textBright);
+  add_text(body, "Share", static_cast<int32_t>(kWidth - 100.0f), 20, textMuted);
+
+  add_text(body, "Scene", 24, static_cast<int32_t>(topbarH + 16.0f), textBright);
+  add_text(small, "Hierarchy", 32, static_cast<int32_t>(topbarH + 48.0f), textMuted);
+
+  float treePanelX = 12.0f;
+  float treePanelY = topbarH + 44.0f;
+  float rowStep = rowH + 6.0f;
+  const char* treeItems[] = {
+      "World", "Camera", "Lights", "Environment", "UI", "Sidebar", "Toolbar", "TreeView", "Rows", "Selection", "Root"};
+
+  for (int i = 0; i < 11; ++i) {
+    float indent = 24.0f + static_cast<float>(indentLevels[i]) * 12.0f;
+    int32_t tx = static_cast<int32_t>(treePanelX + indent);
+    int32_t ty = static_cast<int32_t>(treePanelY + rowY + 4.0f + i * rowStep);
+    add_text(small, treeItems[i], tx, ty, (i == 7) ? textBright : textMuted);
+  }
+
+  add_text(title, "Overview", static_cast<int32_t>(contentX + 24.0f), static_cast<int32_t>(contentY + 18.0f), textBright);
+  add_text(small, "Active Board", static_cast<int32_t>(contentX + 28.0f), static_cast<int32_t>(contentY + 82.0f), textMuted);
+  add_text(small, "Primary Action", static_cast<int32_t>(contentX + 246.0f), static_cast<int32_t>(contentY + 82.0f), textBright);
+
+  for (int i = 0; i < 3; ++i) {
+    int32_t tx = static_cast<int32_t>(contentX + 32.0f + i * 196.0f);
+    int32_t ty = static_cast<int32_t>(contentY + 206.0f);
+    add_text(small, "Card", tx, ty, textBright);
+    add_text(small, "Detail", tx, ty + 22, textMuted);
+  }
+
+  for (int i = 0; i < 6; ++i) {
+    int32_t ty = static_cast<int32_t>(contentY + 348.0f + i * 34.0f);
+    add_text(small, "Item Row", static_cast<int32_t>(contentX + 28.0f), ty, textBright);
+    add_text(small, "Ready", static_cast<int32_t>(contentX + contentW - 160.0f), ty, textMuted);
+  }
+
+  add_text(body, "Inspector", static_cast<int32_t>(kWidth - inspectorW + 24.0f),
+           static_cast<int32_t>(topbarH + 18.0f), textBright);
+  add_text(small, "Properties", static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(topbarH + 76.0f), textMuted);
+  add_text(small, "Transform", static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(topbarH + 186.0f), textBright);
+  add_text(small, "Opacity", static_cast<int32_t>(kWidth - inspectorW + 28.0f),
+           static_cast<int32_t>(topbarH + 248.0f), textMuted);
+  add_text(body, "Publish", static_cast<int32_t>(kWidth - inspectorW + 36.0f),
+           static_cast<int32_t>(topbarH + contentH - 44.0f), textBright);
+
+  uint32_t widthPx = static_cast<uint32_t>(kWidth);
+  uint32_t heightPx = static_cast<uint32_t>(kHeight);
+  std::vector<uint8_t> buffer(widthPx * heightPx * 4, 0);
+  PrimeManifest::RenderTarget target{std::span<uint8_t>(buffer), widthPx, heightPx, widthPx * 4};
 
   PrimeManifest::OptimizedBatch optimized;
   PrimeManifest::OptimizeRenderBatch(target, batch, optimized);

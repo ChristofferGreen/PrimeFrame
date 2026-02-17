@@ -815,7 +815,7 @@ int main(int argc, char** argv) {
   std::string_view tagValue = "Environment";
   int32_t nameValueW = measure_text_width(nameValue, small);
   int32_t tagValueW = measure_text_width(tagValue, small);
-  float propsRowH = 16.0f;
+  float propsRowH = 12.0f;
   float propsNameY = topbarH + 102.0f;
   float propsTagY = topbarH + 126.0f;
   add_text(small,

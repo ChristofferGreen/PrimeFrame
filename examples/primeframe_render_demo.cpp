@@ -412,7 +412,7 @@ int main(int argc, char** argv) {
         float trunkX = 14.0f + static_cast<float>(indentLevels[i] - 1) * 12.0f + caretSize * 0.5f;
         float linkEndX = glyphX + caretSize * 0.5f;
         if (hasChildren[i]) {
-          linkEndX = glyphX - 2.0f;
+          linkEndX = glyphX - 4.0f;
         }
         float y0 = std::min(parentCenterY, glyphCenterY);
         float y1 = std::max(parentCenterY, glyphCenterY);

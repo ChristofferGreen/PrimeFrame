@@ -679,7 +679,7 @@ int main(int argc, char** argv) {
            textBright,
            shareClip);
 
-  add_text(body, "Scene", 32, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
+  add_text(body, "Scene", 40, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
   add_text(small,
            "Hierarchy",
            static_cast<int32_t>(40.0f),

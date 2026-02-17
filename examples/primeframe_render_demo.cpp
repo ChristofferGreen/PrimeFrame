@@ -386,21 +386,25 @@ int main(int argc, char** argv) {
   int indentLevels[] = {0, 1, 2, 2, 2, 1, 2, 2, 2, 3, 3};
   bool hasChildren[] = {true, true, false, false, false, true, false, true, true, false, false};
   bool expanded[] = {true, true, false, false, false, true, false, false, true, false, false};
-  for (int i = 0; i < 11; ++i) {
-    Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
-    if (i == 9) {
-      rowPrim = selection;
+  auto row_prim_for = [&](int index) -> Primitive {
+    if (index == 9) {
+      return selection;
     }
+    return (index % 2 == 0) ? panelAlt : panel;
+  };
+
+  for (int i = 0; i < 11; ++i) {
+    Primitive rowPrim = row_prim_for(i);
     add_rect_node(frame, treePanel, 8.0f, rowY + i * rowStep, rowW, rowH, rowPrim);
     if (i == 9) {
       add_rect_node(frame, treePanel, 8.0f, rowY + i * rowStep, 3.0f, rowH, accentBlue);
     }
+  }
+
+  for (int i = 0; i < 11; ++i) {
     float rowY0 = rowY + i * rowStep;
     float caretSize = 10.0f;
-    float caretInset = 2.0f;
-    float caretThickness = 2.0f;
     float glyphX = 14.0f + static_cast<float>(indentLevels[i]) * 12.0f;
-    float glyphY = rowY0 + (rowH - caretSize) * 0.5f;
     float glyphCenterY = rowY0 + rowH * 0.5f;
     if (indentLevels[i] > 0) {
       int parentIndex = -1;
@@ -427,6 +431,16 @@ int main(int argc, char** argv) {
         }
       }
     }
+  }
+
+  for (int i = 0; i < 11; ++i) {
+    Primitive rowPrim = row_prim_for(i);
+    float rowY0 = rowY + i * rowStep;
+    float caretSize = 10.0f;
+    float caretInset = 2.0f;
+    float caretThickness = 2.0f;
+    float glyphX = 14.0f + static_cast<float>(indentLevels[i]) * 12.0f;
+    float glyphY = rowY0 + (rowH - caretSize) * 0.5f;
     if (indentLevels[i] > 0) {
       float maskPad = 2.0f;
       add_rect_node(frame,

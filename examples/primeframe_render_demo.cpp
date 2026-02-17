@@ -640,7 +640,7 @@ int main(int argc, char** argv) {
   int32_t titleW = measure_text_width(titleLabel, title);
   int32_t titleX = static_cast<int32_t>((232.0f - static_cast<float>(titleW)) * 0.5f);
   add_text(title, titleLabel, titleX, centered_text_y(14.0f, 28.0f, title), textBright, logoClip);
-  add_text(body, "Search...", 284, centered_text_y(12.0f, 32.0f, body), textMuted, searchClip);
+  add_text(body, "Search...", 268, centered_text_y(12.0f, 32.0f, body), textMuted, searchClip);
   std::string_view runLabel = "Run";
   std::string_view shareLabel = "Share";
   int32_t runW = measure_text_width(runLabel, body);

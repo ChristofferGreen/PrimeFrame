@@ -426,6 +426,16 @@ int main(int argc, char** argv) {
         }
       }
     }
+    if (indentLevels[i] > 0) {
+      float maskPad = 2.0f;
+      add_rect_node(frame,
+                    treePanel,
+                    glyphX - maskPad,
+                    glyphY - maskPad,
+                    caretSize + maskPad * 2.0f,
+                    caretSize + maskPad * 2.0f,
+                    rowPrim);
+    }
     if (hasChildren[i]) {
       add_rect_node(frame, treePanel, glyphX, glyphY, caretSize, caretSize, panelStrong);
       add_rect_node(frame,

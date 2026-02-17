@@ -537,9 +537,10 @@ int main(int argc, char** argv) {
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 22.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, 3.0f, 22.0f, accentBlue);
   float opacityRowY = 258.0f;
-  float opacityRowH = 16.0f;
-  float opacityTrackH = 8.0f;
-  float opacityTrackY = opacityRowY + (opacityRowH - opacityTrackH);
+  float opacityTextH = 14.0f;
+  float opacityTrackH = 6.0f;
+  float opacityTrackY = opacityRowY + opacityTextH + 4.0f;
+  float opacityRowH = opacityTextH + opacityTrackH + 4.0f;
   float opacityTrackW = inspectorW - 48.0f;
   float opacityFillW = opacityTrackW * 0.85f;
   add_rect_node(frame, inspectorNode, 24.0f, opacityTrackY, opacityTrackW, opacityTrackH, panel);
@@ -905,13 +906,13 @@ int main(int argc, char** argv) {
   add_text(small,
            opacityLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(opacityTextY, 8.0f, small),
+           centered_text_y(opacityTextY, opacityTextH, small),
            textMuted,
            inspectorTransformClip);
   add_text(small,
            opacityValue,
            static_cast<int32_t>(kWidth - 32.0f) - opacityValueW,
-           centered_text_y(opacityTextY, 8.0f, small),
+           centered_text_y(opacityTextY, opacityTextH, small),
            textBright,
            inspectorTransformClip);
   std::string_view publishLabel = "Publish";

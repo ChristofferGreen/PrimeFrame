@@ -514,8 +514,10 @@ int main(int argc, char** argv) {
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, 3.0f, 28.0f, accentBlue);
   add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panelAlt);
   add_rect_node(frame, inspectorNode, 24.0f, 68.0f, inspectorW - 64.0f, 18.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, 2.0f, 18.0f, accentBlue);
   add_rect_node(frame, inspectorNode, 16.0f, 164.0f, inspectorW - 32.0f, 140.0f, panelAlt);
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 18.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, 2.0f, 18.0f, accentBlue);
   float opacityTrackW = inspectorW - 80.0f;
   float opacityFillW = opacityTrackW * 0.85f;
   float opacityTrackH = 12.0f;

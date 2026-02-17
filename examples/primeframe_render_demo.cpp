@@ -510,6 +510,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 28.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, 3.0f, 28.0f, accentBlue);
   add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panel);
+  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, inspectorW - 64.0f, 18.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 16.0f, 164.0f, inspectorW - 32.0f, 140.0f, panelAlt);
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 18.0f, panelStrong);
   float opacityTrackW = inspectorW - 80.0f;
@@ -796,8 +797,8 @@ int main(int argc, char** argv) {
   add_text(small,
            "Properties",
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 56.0f + 4.0f, 14.0f, small),
-           textMuted,
+           centered_text_y(topbarH + 68.0f, 18.0f, small),
+           textBright,
            inspectorPropsClip);
   std::string_view nameLabel = "Name";
   std::string_view tagLabel = "Tag";
@@ -806,8 +807,8 @@ int main(int argc, char** argv) {
   int32_t nameValueW = measure_text_width(nameValue, small);
   int32_t tagValueW = measure_text_width(tagValue, small);
   float propsRowH = 16.0f;
-  float propsNameY = topbarH + 84.0f;
-  float propsTagY = topbarH + 108.0f;
+  float propsNameY = topbarH + 102.0f;
+  float propsTagY = topbarH + 126.0f;
   add_text(small,
            nameLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),

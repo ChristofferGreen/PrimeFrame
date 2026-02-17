@@ -682,28 +682,31 @@ int main(int argc, char** argv) {
   std::string_view tagValue = "Environment";
   int32_t nameValueW = measure_text_width(nameValue, small);
   int32_t tagValueW = measure_text_width(tagValue, small);
+  float propsRowH = 16.0f;
+  float propsNameY = topbarH + 76.0f;
+  float propsTagY = topbarH + 98.0f;
   add_text(small,
            nameLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 76.0f, 16.0f, small),
+           centered_text_y(propsNameY, propsRowH, small),
            textMuted,
            inspectorPropsClip);
   add_text(small,
            nameValue,
            static_cast<int32_t>(kWidth - 32.0f) - nameValueW,
-           centered_text_y(topbarH + 76.0f, 16.0f, small),
+           centered_text_y(propsNameY, propsRowH, small),
            textBright,
            inspectorPropsClip);
   add_text(small,
            tagLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 100.0f, 12.0f, small),
+           centered_text_y(propsTagY, propsRowH, small),
            textMuted,
            inspectorPropsClip);
   add_text(small,
            tagValue,
            static_cast<int32_t>(kWidth - 32.0f) - tagValueW,
-           centered_text_y(topbarH + 100.0f, 12.0f, small),
+           centered_text_y(propsTagY, propsRowH, small),
            textBright,
            inspectorPropsClip);
   add_text(small,

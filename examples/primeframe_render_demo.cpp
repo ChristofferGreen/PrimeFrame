@@ -763,8 +763,6 @@ int main(int argc, char** argv) {
   ClipRect listHeaderClip = make_clip(contentX + 16.0f, contentY + listHeaderY, contentW - 64.0f, 20.0f);
   std::string_view listLabel = "Item";
   std::string_view statusLabel = "Status";
-  int32_t statusW = measure_text_width(statusLabel, small);
-  int32_t readyW = measure_text_width("Ready", small);
   add_text(small,
            listLabel,
            static_cast<int32_t>(contentX + 32.0f),
@@ -773,7 +771,7 @@ int main(int argc, char** argv) {
            listHeaderClip);
   add_text(small,
            statusLabel,
-           static_cast<int32_t>(contentX + statusCellX + (statusCellW - statusW) * 0.5f),
+           static_cast<int32_t>(contentX + statusCellX),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
            textMuted,
            make_clip(contentX + statusCellX, contentY + listHeaderY, statusCellW, 20.0f));
@@ -785,7 +783,7 @@ int main(int argc, char** argv) {
     add_text(small, "Item Row", static_cast<int32_t>(contentX + 32.0f), ty, textBright, rowClip);
     add_text(small,
              "Ready",
-             static_cast<int32_t>(contentX + statusCellX + (statusCellW - readyW) * 0.5f),
+             static_cast<int32_t>(contentX + statusCellX),
              ty,
              textMuted,
              rowClip);

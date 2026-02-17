@@ -493,9 +493,13 @@ int main(int argc, char** argv) {
   float boardButtonX = contentW - 148.0f;
   float boardButtonY = 60.0f + 110.0f - boardButtonH - 12.0f;
   add_rect_node(frame, contentNode, boardButtonX, boardButtonY, boardButtonW, boardButtonH, accentBlue);
-  add_rect_node(frame, contentNode, 16.0f, 186.0f, contentW - 32.0f, 1.0f, divider);
+  float highlightHeaderY = 170.0f;
+  float highlightHeaderH = 20.0f;
+  add_rect_node(frame, contentNode, 16.0f, highlightHeaderY, contentW - 32.0f, highlightHeaderH, panelStrong);
+  add_rect_node(frame, contentNode, 16.0f, highlightHeaderY, 3.0f, highlightHeaderH, accentBlue);
+  add_rect_node(frame, contentNode, 16.0f, highlightHeaderY + highlightHeaderH + 2.0f, contentW - 32.0f, 1.0f, divider);
 
-  float cardY = 190.0f;
+  float cardY = 196.0f;
   float cardW = 180.0f;
   float cardH = 120.0f;
   for (int i = 0; i < 3; ++i) {
@@ -724,7 +728,7 @@ int main(int argc, char** argv) {
   float boardTextClipW = boardTextRight - 24.0f;
   ClipRect activeBoardBodyClip = make_clip(contentX + 24.0f, contentY + 96.0f, boardTextClipW, 56.0f);
   ClipRect primaryActionClip = make_clip(contentX + boardButtonX, contentY + boardButtonY, boardButtonW, boardButtonH);
-  ClipRect highlightClip = make_clip(contentX + 16.0f, contentY + 170.0f, contentW - 32.0f, 16.0f);
+  ClipRect highlightClip = make_clip(contentX + 16.0f, contentY + highlightHeaderY, contentW - 32.0f, highlightHeaderH);
 
   add_text(title,
            "Overview",
@@ -767,8 +771,8 @@ int main(int argc, char** argv) {
   add_text(small,
            "Highlights",
            static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + 170.0f, 16.0f, small),
-           textMuted,
+           centered_text_y(contentY + highlightHeaderY, highlightHeaderH, small),
+           textBright,
            highlightClip);
 
   for (int i = 0; i < 3; ++i) {

@@ -333,12 +333,18 @@ int main(int argc, char** argv) {
       if (parentIndex >= 0) {
         float parentCenterY = rowY + parentIndex * (rowH + 6.0f) + rowH * 0.5f;
         float trunkX = 14.0f + static_cast<float>(indentLevels[i] - 1) * 12.0f + caretSize * 0.5f;
-        float childCenterX = glyphX + caretSize * 0.5f;
+        float linkEndX = glyphX + caretSize * 0.5f;
+        if (hasChildren[i]) {
+          linkEndX = glyphX - 2.0f;
+        }
         float y0 = std::min(parentCenterY, glyphCenterY);
         float y1 = std::max(parentCenterY, glyphCenterY);
         float lineH = std::max(1.0f, y1 - y0);
         add_rect_node(frame, treePanel, trunkX, y0, 1.0f, lineH, scrollTrack);
-        add_rect_node(frame, treePanel, trunkX, glyphCenterY, childCenterX - trunkX, 1.0f, scrollTrack);
+        float linkW = linkEndX - trunkX;
+        if (linkW > 0.5f) {
+          add_rect_node(frame, treePanel, trunkX, glyphCenterY, linkW, 1.0f, scrollTrack);
+        }
       }
     }
     if (hasChildren[i]) {

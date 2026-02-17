@@ -287,6 +287,9 @@ int main(int argc, char** argv) {
   constexpr float statusH = 24.0f;
   constexpr float sidebarW = 240.0f;
   constexpr float inspectorW = 260.0f;
+  constexpr float opacityBarH = 22.0f;
+  constexpr float opacityBarInset = 24.0f;
+  constexpr float opacityBarW = inspectorW - (opacityBarInset * 2.0f);
   constexpr float contentX = sidebarW;
   constexpr float contentY = topbarH;
   constexpr float contentW = kWidth - sidebarW - inspectorW;
@@ -537,15 +540,10 @@ int main(int argc, char** argv) {
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 22.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, 3.0f, 22.0f, accentBlue);
   float opacityRowY = 254.0f;
-  float opacityTextH = 16.0f;
-  float opacityGap = 8.0f;
-  float opacityTrackH = 6.0f;
-  float opacityTrackY = opacityRowY + opacityTextH + opacityGap;
-  float opacityRowH = opacityTextH + opacityTrackH + opacityGap;
-  float opacityTrackW = inspectorW - 48.0f;
-  float opacityFillW = opacityTrackW * 0.85f;
-  add_rect_node(frame, inspectorNode, 24.0f, opacityTrackY, opacityTrackW, opacityTrackH, panel);
-  add_rect_node(frame, inspectorNode, 24.0f, opacityTrackY, opacityFillW, opacityTrackH, accentBlue);
+  float opacityBarX = opacityBarInset;
+  float opacityFillW = opacityBarW * 0.85f;
+  add_rect_node(frame, inspectorNode, opacityBarX, opacityRowY, opacityBarW, opacityBarH, panelStrong);
+  add_rect_node(frame, inspectorNode, opacityBarX, opacityRowY, opacityFillW, opacityBarH, accentBlue);
 
   add_rect_node(frame, inspectorNode, 16.0f, contentH - 56.0f, inspectorW - 32.0f, 32.0f, accentBlue);
 
@@ -903,17 +901,17 @@ int main(int argc, char** argv) {
   std::string_view opacityLabel = "Opacity";
   std::string_view opacityValue = "85%";
   int32_t opacityValueW = measure_text_width(opacityValue, small);
-  float opacityTextY = topbarH + opacityRowY;
+  float opacityBarY = topbarH + opacityRowY;
   add_text(small,
            opacityLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(opacityTextY, opacityTextH, small),
-           textMuted,
+           centered_text_y(opacityBarY, opacityBarH, small),
+           textBright,
            inspectorTransformClip);
   add_text(small,
            opacityValue,
            static_cast<int32_t>(kWidth - 32.0f) - opacityValueW,
-           centered_text_y(opacityTextY, opacityTextH, small),
+           centered_text_y(opacityBarY, opacityBarH, small),
            textBright,
            inspectorTransformClip);
   std::string_view publishLabel = "Publish";

@@ -555,6 +555,8 @@ int main(int argc, char** argv) {
       float radius = 0.0f;
       if (rectH <= 6.0f && colors_close(cmd.rectStyle.fill, theme_color_pf(ColorScrollThumb))) {
         radius = 4.0f;
+      } else if (rectH <= 6.0f && colors_close(cmd.rectStyle.fill, theme_color_pf(ColorScrollTrack))) {
+        radius = 3.0f;
       } else if (rectH >= 30.0f && rectH <= 34.0f) {
         if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorAccent))) {
           radius = 6.0f;

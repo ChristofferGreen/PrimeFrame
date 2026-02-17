@@ -291,8 +291,6 @@ int main(int argc, char** argv) {
 
   add_rect_node(frame, topbarNode, 232.0f, 12.0f, 1.0f, 32.0f, divider);
   add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
-  add_rect_node(frame, topbarNode, 262.0f, 23.0f, 10.0f, 10.0f, panelStrong);
-  add_rect_node(frame, topbarNode, 271.0f, 31.0f, 6.0f, 2.0f, panelStrong);
   add_rect_node(frame, topbarNode, kWidth - 220.0f, 12.0f, 88.0f, 32.0f, accentBlue);
   add_rect_node(frame, topbarNode, kWidth - 120.0f, 12.0f, 88.0f, 32.0f, panel);
 

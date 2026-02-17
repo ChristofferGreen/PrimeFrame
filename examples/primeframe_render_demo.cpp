@@ -768,13 +768,13 @@ int main(int argc, char** argv) {
            listLabel,
            static_cast<int32_t>(contentX + 32.0f),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
-           textMuted,
+           textBright,
            listHeaderClip);
   add_text(small,
            statusLabel,
            static_cast<int32_t>(contentX + statusCellX),
            centered_text_y(contentY + listHeaderY, 20.0f, small),
-           textMuted,
+           textBright,
            make_clip(contentX + statusCellX, contentY + listHeaderY, statusCellW, 20.0f));
 
   for (int i = 0; i < 6; ++i) {

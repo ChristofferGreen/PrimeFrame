@@ -510,8 +510,8 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, 16.0f, contentH - 12.0f, contentW - 64.0f, 6.0f, scrollTrack);
   add_rect_node(frame, contentNode, 140.0f, contentH - 12.0f, 120.0f, 6.0f, scrollThumb);
 
-  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 28.0f, panelStrong);
-  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, 3.0f, 28.0f, accentBlue);
+  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 32.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, 3.0f, 32.0f, accentBlue);
   add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panelAlt);
   add_rect_node(frame, inspectorNode, 24.0f, 68.0f, inspectorW - 64.0f, 18.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 24.0f, 68.0f, 3.0f, 18.0f, accentBlue);
@@ -792,7 +792,7 @@ int main(int argc, char** argv) {
              rowClip);
   }
 
-  ClipRect inspectorHeaderClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 14.0f, inspectorW - 32.0f, 28.0f);
+  ClipRect inspectorHeaderClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 14.0f, inspectorW - 32.0f, 32.0f);
   ClipRect inspectorPropsClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 56.0f, inspectorW - 32.0f, 90.0f);
   ClipRect inspectorTransformClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 164.0f, inspectorW - 32.0f, 140.0f);
   ClipRect publishClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + contentH - 56.0f, inspectorW - 32.0f, 32.0f);
@@ -800,7 +800,7 @@ int main(int argc, char** argv) {
   add_text(body,
            "Inspector",
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 14.0f, 28.0f, body),
+           centered_text_y(topbarH + 14.0f, 32.0f, body),
            textBright,
            inspectorHeaderClip);
   add_text(small,

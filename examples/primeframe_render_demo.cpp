@@ -496,9 +496,10 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, listDividerX, listHeaderY, 1.0f, 20.0f, divider);
   float statusCellX = listDividerX + 12.0f;
   float statusCellW = 120.0f;
+  float listRowH = 28.0f;
   for (int i = 0; i < 6; ++i) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
-    add_rect_node(frame, contentNode, 16.0f, listY + i * 34.0f, contentW - 64.0f, 28.0f, rowPrim);
+    add_rect_node(frame, contentNode, 16.0f, listY + i * listRowH, contentW - 64.0f, listRowH, rowPrim);
   }
 
   float contentTrackX = contentW - 12.0f;
@@ -771,9 +772,9 @@ int main(int argc, char** argv) {
            make_clip(contentX + statusCellX, contentY + listHeaderY, statusCellW, 20.0f));
 
   for (int i = 0; i < 6; ++i) {
-    float rowY0 = contentY + listY + i * 34.0f;
-    int32_t ty = centered_text_y(rowY0, 28.0f, small);
-    ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * 34.0f, contentW - 64.0f, 28.0f);
+    float rowY0 = contentY + listY + i * listRowH;
+    int32_t ty = centered_text_y(rowY0, listRowH, small);
+    ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * listRowH, contentW - 64.0f, listRowH);
     add_text(small, "Item Row", static_cast<int32_t>(contentX + 32.0f), ty, textBright, rowClip);
     add_text(small,
              "Ready",

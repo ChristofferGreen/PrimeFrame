@@ -370,7 +370,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, root, kWidth - inspectorW, topbarH, 1.0f, contentH, divider);
   add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, 1.0f, divider);
 
-  add_rect_node(frame, topbarNode, 232.0f, 12.0f, 1.0f, 32.0f, divider);
+  add_rect_node(frame, topbarNode, 232.0f, 12.0f, 1.0f, 28.0f, divider);
   add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
   add_rect_node(frame, topbarNode, kWidth - 220.0f, 12.0f, 88.0f, 32.0f, accentBlue);
   add_rect_node(frame, topbarNode, kWidth - 120.0f, 12.0f, 88.0f, 32.0f, panel);

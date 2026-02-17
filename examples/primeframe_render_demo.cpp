@@ -299,7 +299,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, sidebarNode, 12.0f, 12.0f, 3.0f, 20.0f, accentBlue);
 
   float rowY = 36.0f;
-  float rowH = 20.0f;
+  float rowH = 22.0f;
   float rowW = (sidebarW - 24.0f) - 20.0f;
   int indentLevels[] = {0, 1, 2, 2, 2, 1, 2, 2, 2, 3, 3};
   bool hasChildren[] = {true, true, false, false, false, true, false, true, true, false, false};

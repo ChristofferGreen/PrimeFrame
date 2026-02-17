@@ -507,7 +507,7 @@ int main(int argc, char** argv) {
   float contentTrackX = contentW - 12.0f;
   add_rect_node(frame, contentNode, contentTrackX, 12.0f, 6.0f, contentH - 24.0f, scrollTrack);
   add_rect_node(frame, contentNode, contentTrackX, 120.0f, 6.0f, 120.0f, scrollThumb);
-  add_rect_node(frame, contentNode, 16.0f, contentH - 12.0f, contentW - 48.0f, 6.0f, scrollTrack);
+  add_rect_node(frame, contentNode, 16.0f, contentH - 12.0f, contentW - 64.0f, 6.0f, scrollTrack);
   add_rect_node(frame, contentNode, 140.0f, contentH - 12.0f, 120.0f, 6.0f, scrollThumb);
 
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 28.0f, panelStrong);

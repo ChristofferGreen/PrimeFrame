@@ -216,11 +216,47 @@ bool write_ppm(std::string const& path, PrimeManifest::RenderTarget const& targe
   return true;
 }
 
-Primitive make_rect(float r, float g, float b, float a = 1.0f) {
+enum ColorId : ColorToken {
+  ColorBackground = 0,
+  ColorTopbar,
+  ColorStatusbar,
+  ColorSidebar,
+  ColorContent,
+  ColorPanel,
+  ColorPanelAlt,
+  ColorPanelStrong,
+  ColorAccent,
+  ColorSelection,
+  ColorScrollTrack,
+  ColorScrollThumb,
+  ColorDivider,
+  ColorTextBright,
+  ColorTextMuted,
+  ColorCount
+};
+
+enum RectId : RectStyleToken {
+  RectBackground = 0,
+  RectTopbar,
+  RectStatusbar,
+  RectSidebar,
+  RectContent,
+  RectInspector,
+  RectPanel,
+  RectPanelAlt,
+  RectPanelStrong,
+  RectAccent,
+  RectSelection,
+  RectScrollTrack,
+  RectScrollThumb,
+  RectDivider,
+  RectCount
+};
+
+Primitive make_rect(RectStyleToken token) {
   Primitive prim;
   prim.type = PrimitiveType::Rect;
-  prim.rect.overrideStyle.fill = PrimeFrame::Color{r, g, b, 1.0f};
-  prim.rect.overrideStyle.opacity = a;
+  prim.rect.token = token;
   return prim;
 }
 
@@ -255,6 +291,49 @@ int main(int argc, char** argv) {
   constexpr float contentH = kHeight - topbarH - statusH;
 
   Frame frame;
+  Theme* defaultTheme = frame.getTheme(DefaultThemeId);
+  if (defaultTheme) {
+    defaultTheme->name = "Default";
+    defaultTheme->palette = {
+        Color{0.07f, 0.09f, 0.13f, 1.0f}, // Background
+        Color{0.12f, 0.15f, 0.22f, 1.0f}, // Topbar
+        Color{0.10f, 0.12f, 0.18f, 1.0f}, // Statusbar
+        Color{0.11f, 0.13f, 0.19f, 1.0f}, // Sidebar/Inspector
+        Color{0.13f, 0.16f, 0.22f, 1.0f}, // Content
+        Color{0.16f, 0.19f, 0.26f, 1.0f}, // Panel
+        Color{0.18f, 0.21f, 0.30f, 1.0f}, // Panel Alt
+        Color{0.22f, 0.26f, 0.36f, 1.0f}, // Panel Strong
+        Color{0.35f, 0.64f, 1.0f, 1.0f},  // Accent
+        Color{0.25f, 0.38f, 0.60f, 1.0f}, // Selection
+        Color{0.10f, 0.12f, 0.16f, 1.0f}, // Scroll Track
+        Color{0.24f, 0.28f, 0.39f, 1.0f}, // Scroll Thumb
+        Color{0.08f, 0.10f, 0.15f, 1.0f}, // Divider
+        Color{0.925f, 0.937f, 0.957f, 1.0f}, // Text Bright
+        Color{0.588f, 0.620f, 0.667f, 1.0f}  // Text Muted
+    };
+    defaultTheme->rectStyles = {
+        RectStyle{ColorBackground, 1.0f},
+        RectStyle{ColorTopbar, 1.0f},
+        RectStyle{ColorStatusbar, 1.0f},
+        RectStyle{ColorSidebar, 1.0f},
+        RectStyle{ColorContent, 1.0f},
+        RectStyle{ColorSidebar, 1.0f},
+        RectStyle{ColorPanel, 1.0f},
+        RectStyle{ColorPanelAlt, 1.0f},
+        RectStyle{ColorPanelStrong, 1.0f},
+        RectStyle{ColorAccent, 1.0f},
+        RectStyle{ColorSelection, 0.55f},
+        RectStyle{ColorScrollTrack, 1.0f},
+        RectStyle{ColorScrollThumb, 1.0f},
+        RectStyle{ColorDivider, 1.0f}
+    };
+    TextStyle baseText;
+    baseText.size = 14.0f;
+    baseText.weight = 500.0f;
+    baseText.lineHeight = 18.0f;
+    baseText.color = ColorTextBright;
+    defaultTheme->textStyles = {baseText};
+  }
   NodeId root = frame.createNode();
   frame.addRoot(root);
   Node* rootNode = frame.getNode(root);
@@ -262,20 +341,20 @@ int main(int argc, char** argv) {
   rootNode->sizeHint.width.preferred = kWidth;
   rootNode->sizeHint.height.preferred = kHeight;
 
-  Primitive background = make_rect(0.07f, 0.09f, 0.13f);
-  Primitive topbar = make_rect(0.12f, 0.15f, 0.22f);
-  Primitive statusbar = make_rect(0.10f, 0.12f, 0.18f);
-  Primitive sidebar = make_rect(0.11f, 0.13f, 0.19f);
-  Primitive content = make_rect(0.13f, 0.16f, 0.22f);
-  Primitive inspector = make_rect(0.11f, 0.13f, 0.19f);
-  Primitive panel = make_rect(0.16f, 0.19f, 0.26f);
-  Primitive panelAlt = make_rect(0.18f, 0.21f, 0.30f);
-  Primitive panelStrong = make_rect(0.22f, 0.26f, 0.36f);
-  Primitive accentBlue = make_rect(0.35f, 0.64f, 1.0f);
-  Primitive selection = make_rect(0.25f, 0.38f, 0.60f, 0.55f);
-  Primitive scrollTrack = make_rect(0.10f, 0.12f, 0.16f);
-  Primitive scrollThumb = make_rect(0.24f, 0.28f, 0.39f);
-  Primitive divider = make_rect(0.08f, 0.10f, 0.15f);
+  Primitive background = make_rect(RectBackground);
+  Primitive topbar = make_rect(RectTopbar);
+  Primitive statusbar = make_rect(RectStatusbar);
+  Primitive sidebar = make_rect(RectSidebar);
+  Primitive content = make_rect(RectContent);
+  Primitive inspector = make_rect(RectInspector);
+  Primitive panel = make_rect(RectPanel);
+  Primitive panelAlt = make_rect(RectPanelAlt);
+  Primitive panelStrong = make_rect(RectPanelStrong);
+  Primitive accentBlue = make_rect(RectAccent);
+  Primitive selection = make_rect(RectSelection);
+  Primitive scrollTrack = make_rect(RectScrollTrack);
+  Primitive scrollThumb = make_rect(RectScrollThumb);
+  Primitive divider = make_rect(RectDivider);
 
   rootNode->primitives.push_back(frame.addPrimitive(background));
 
@@ -475,8 +554,15 @@ int main(int argc, char** argv) {
   small.weight = 500;
   small.lineHeight = small.size * 1.3f;
 
-  uint8_t textBright = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{236, 239, 244, 255}));
-  uint8_t textMuted = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{150, 158, 170, 255}));
+  auto theme_color = [&](ColorToken token) -> PrimeManifest::Color {
+    if (!defaultTheme || defaultTheme->palette.empty()) {
+      return PrimeManifest::Color{255, 255, 255, 255};
+    }
+    Color const& c = defaultTheme->palette[static_cast<size_t>(token)];
+    return PrimeManifest::Color{to_u8(c.r), to_u8(c.g), to_u8(c.b), to_u8(c.a)};
+  };
+  uint8_t textBright = palette_index(batch, PrimeManifest::PackRGBA8(theme_color(ColorTextBright)));
+  uint8_t textMuted = palette_index(batch, PrimeManifest::PackRGBA8(theme_color(ColorTextMuted)));
   uint8_t textAccent = palette_index(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{80, 158, 255, 255}));
 
   auto centered_text_y = [&](float rectY, float rectH, PrimeManifest::Typography const& type) -> int32_t {

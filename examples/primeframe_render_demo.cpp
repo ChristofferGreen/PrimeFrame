@@ -381,6 +381,7 @@ int main(int argc, char** argv) {
 
   float rowY = 36.0f;
   float rowH = 22.0f;
+  float rowStep = rowH;
   float rowW = (sidebarW - 24.0f) - 20.0f;
   int indentLevels[] = {0, 1, 2, 2, 2, 1, 2, 2, 2, 3, 3};
   bool hasChildren[] = {true, true, false, false, false, true, false, true, true, false, false};
@@ -390,11 +391,11 @@ int main(int argc, char** argv) {
     if (i == 9) {
       rowPrim = selection;
     }
-    add_rect_node(frame, treePanel, 8.0f, rowY + i * (rowH + 6.0f), rowW, rowH, rowPrim);
+    add_rect_node(frame, treePanel, 8.0f, rowY + i * rowStep, rowW, rowH, rowPrim);
     if (i == 9) {
-      add_rect_node(frame, treePanel, 8.0f, rowY + i * (rowH + 6.0f), 3.0f, rowH, accentBlue);
+      add_rect_node(frame, treePanel, 8.0f, rowY + i * rowStep, 3.0f, rowH, accentBlue);
     }
-    float rowY0 = rowY + i * (rowH + 6.0f);
+    float rowY0 = rowY + i * rowStep;
     float caretSize = 10.0f;
     float caretInset = 2.0f;
     float caretThickness = 2.0f;
@@ -410,7 +411,7 @@ int main(int argc, char** argv) {
         }
       }
       if (parentIndex >= 0) {
-        float parentCenterY = rowY + parentIndex * (rowH + 6.0f) + rowH * 0.5f;
+        float parentCenterY = rowY + parentIndex * rowStep + rowH * 0.5f;
         float trunkX = 14.0f + static_cast<float>(indentLevels[i] - 1) * 12.0f + caretSize * 0.5f;
         float linkEndX = glyphX + caretSize * 0.5f;
         if (hasChildren[i]) {
@@ -557,6 +558,9 @@ int main(int argc, char** argv) {
         radius = 4.0f;
       } else if (rectH <= 6.0f && colors_close(cmd.rectStyle.fill, theme_color_pf(ColorScrollTrack))) {
         radius = 3.0f;
+      } else if (rectW <= 12.0f && rectH <= 12.0f &&
+                 colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanelStrong))) {
+        radius = 2.0f;
       } else if (rectH >= 30.0f && rectH <= 34.0f) {
         if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorAccent))) {
           radius = 6.0f;
@@ -684,7 +688,6 @@ int main(int argc, char** argv) {
 
   float treePanelX = 12.0f;
   float treePanelY = topbarH + 44.0f;
-  float rowStep = rowH + 6.0f;
   const char* treeItems[] = {
       "Root", "World", "Camera", "Lights", "Environment", "UI", "Sidebar", "Toolbar", "Panels", "TreeView", "Rows"};
 

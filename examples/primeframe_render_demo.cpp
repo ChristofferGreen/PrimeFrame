@@ -671,7 +671,7 @@ int main(int argc, char** argv) {
            shareLabel,
            static_cast<int32_t>(kWidth - 120.0f) + (88 - shareW) / 2,
            centered_text_y(12.0f, 32.0f, body),
-           textMuted,
+           textBright,
            shareClip);
 
   add_text(body, "Scene", 32, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);

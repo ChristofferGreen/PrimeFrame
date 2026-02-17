@@ -490,7 +490,7 @@ int main(int argc, char** argv) {
 
   float listY = 340.0f;
   float listHeaderY = listY - 20.0f;
-  add_rect_node(frame, contentNode, 16.0f, listHeaderY - 6.0f, contentW - 32.0f, 1.0f, divider);
+  add_rect_node(frame, contentNode, 16.0f, listHeaderY - 6.0f, contentW - 64.0f, 1.0f, divider);
   add_rect_node(frame, contentNode, 16.0f, listHeaderY, contentW - 64.0f, 20.0f, panelStrong);
   add_rect_node(frame, contentNode, 16.0f, listHeaderY + 20.0f, contentW - 64.0f, 1.0f, divider);
   float listDividerX = contentW - 200.0f;

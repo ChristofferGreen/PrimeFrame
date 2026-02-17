@@ -404,8 +404,7 @@ int main(int argc, char** argv) {
   add_rect_node(frame, contentNode, 16.0f, listHeaderY, contentW - 64.0f, 20.0f, panelStrong);
   add_rect_node(frame, contentNode, 16.0f, listHeaderY + 20.0f, contentW - 64.0f, 1.0f, divider);
   float listDividerX = contentW - 200.0f;
-  float listHeight = (listY + 5.0f * 34.0f + 28.0f) - listHeaderY;
-  add_rect_node(frame, contentNode, listDividerX, listHeaderY, 1.0f, listHeight, divider);
+  add_rect_node(frame, contentNode, listDividerX, listHeaderY, 1.0f, 20.0f, divider);
   float statusCellX = listDividerX + 12.0f;
   float statusCellW = 120.0f;
   for (int i = 0; i < 6; ++i) {

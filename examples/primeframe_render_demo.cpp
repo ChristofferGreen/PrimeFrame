@@ -57,7 +57,7 @@ void add_clear(PrimeManifest::RenderBatch& batch, uint32_t color) {
   batch.commands.push_back(PrimeManifest::RenderCommand{PrimeManifest::CommandType::Clear, idx});
 }
 
-void add_rect(PrimeManifest::RenderBatch& batch, DrawCommand const& cmd) {
+void add_rect(PrimeManifest::RenderBatch& batch, DrawCommand const& cmd, float radiusPx) {
   uint32_t idx = static_cast<uint32_t>(batch.rects.x0.size());
   batch.rects.x0.push_back(cmd.x0);
   batch.rects.y0.push_back(cmd.y0);
@@ -67,7 +67,9 @@ void add_rect(PrimeManifest::RenderBatch& batch, DrawCommand const& cmd) {
   uint32_t color = pack_color(cmd.rectStyle.fill, cmd.rectStyle.opacity);
   uint8_t colorIndex = palette_index(batch, color);
   batch.rects.colorIndex.push_back(colorIndex);
-  batch.rects.radiusQ8_8.push_back(0);
+  float clamped = std::clamp(radiusPx, 0.0f, 255.0f);
+  uint16_t radiusQ8_8 = static_cast<uint16_t>(std::lround(clamped * 256.0f));
+  batch.rects.radiusQ8_8.push_back(radiusQ8_8);
   batch.rects.rotationQ8_8.push_back(0);
   batch.rects.zQ8_8.push_back(0);
   batch.rects.opacity.push_back(255);
@@ -520,10 +522,38 @@ int main(int argc, char** argv) {
   batch.assumeFrontToBack = false;
   add_clear(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{10, 14, 20, 255}));
 
+  auto colors_close = [](Color const& a, Color const& b) -> bool {
+    float eps = 0.02f;
+    return std::abs(a.r - b.r) < eps && std::abs(a.g - b.g) < eps && std::abs(a.b - b.b) < eps &&
+           std::abs(a.a - b.a) < eps;
+  };
+
+  auto theme_color_pf = [&](ColorToken token) -> Color {
+    if (!defaultTheme || defaultTheme->palette.empty()) {
+      return Color{0.0f, 0.0f, 0.0f, 1.0f};
+    }
+    return defaultTheme->palette[static_cast<size_t>(token)];
+  };
+
   for (DrawCommand const& cmd : pfBatch.commands) {
     if (cmd.type == PrimeFrame::CommandType::Rect ||
         cmd.type == PrimeFrame::CommandType::ImagePlaceholder) {
-      add_rect(batch, cmd);
+      float rectW = static_cast<float>(cmd.x1 - cmd.x0);
+      float rectH = static_cast<float>(cmd.y1 - cmd.y0);
+      float radius = 0.0f;
+      if (rectH >= 30.0f && rectH <= 34.0f) {
+        if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorAccent))) {
+          radius = 6.0f;
+        } else if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanel))) {
+          if (rectW <= 140.0f || rectW >= 300.0f) {
+            radius = 6.0f;
+          }
+        }
+      } else if (rectH >= 110.0f && rectH <= 130.0f &&
+                 colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanelAlt))) {
+        radius = 4.0f;
+      }
+      add_rect(batch, cmd, radius);
     }
   }
 

@@ -766,8 +766,8 @@ int main(int argc, char** argv) {
   int32_t nameValueW = measure_text_width(nameValue, small);
   int32_t tagValueW = measure_text_width(tagValue, small);
   float propsRowH = 16.0f;
-  float propsNameY = topbarH + 76.0f;
-  float propsTagY = topbarH + 98.0f;
+  float propsNameY = topbarH + 84.0f;
+  float propsTagY = topbarH + 108.0f;
   add_text(small,
            nameLabel,
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),

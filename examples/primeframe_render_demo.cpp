@@ -513,11 +513,11 @@ int main(int argc, char** argv) {
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 32.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, 3.0f, 32.0f, accentBlue);
   add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panelAlt);
-  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, inspectorW - 64.0f, 18.0f, panelStrong);
-  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, 3.0f, 18.0f, accentBlue);
+  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, inspectorW - 64.0f, 20.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, 3.0f, 20.0f, accentBlue);
   add_rect_node(frame, inspectorNode, 16.0f, 164.0f, inspectorW - 32.0f, 140.0f, panelAlt);
-  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 18.0f, panelStrong);
-  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, 3.0f, 18.0f, accentBlue);
+  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 20.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, 3.0f, 20.0f, accentBlue);
   float opacityTrackW = inspectorW - 80.0f;
   float opacityFillW = opacityTrackW * 0.85f;
   float opacityTrackH = 12.0f;
@@ -806,7 +806,7 @@ int main(int argc, char** argv) {
   add_text(small,
            "Properties",
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 68.0f, 18.0f, small),
+           centered_text_y(topbarH + 68.0f, 20.0f, small),
            textBright,
            inspectorPropsClip);
   std::string_view nameLabel = "Name";
@@ -845,7 +845,7 @@ int main(int argc, char** argv) {
   add_text(small,
            "Transform",
            static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 176.0f, 18.0f, small),
+           centered_text_y(topbarH + 176.0f, 20.0f, small),
            textBright,
            inspectorTransformClip);
   std::string_view positionLabel = "Position";

@@ -502,6 +502,7 @@ int main(int argc, char** argv) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
     add_rect_node(frame, contentNode, 16.0f, listY + i * listRowH, contentW - 64.0f, listRowH, rowPrim);
   }
+  add_rect_node(frame, contentNode, listDividerX, listY, 1.0f, listRowH * 6.0f, divider);
 
   float contentTrackX = contentW - 12.0f;
   add_rect_node(frame, contentNode, contentTrackX, 12.0f, 6.0f, contentH - 24.0f, scrollTrack);

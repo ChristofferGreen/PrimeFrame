@@ -345,12 +345,6 @@ static void shift_subtree(Frame const& frame, NodeId id, LayoutOutput& output, f
   }
   out->absX -= dx;
   out->absY -= dy;
-  if (out->clipEnabled) {
-    out->clipX0 -= dx;
-    out->clipY0 -= dy;
-    out->clipX1 -= dx;
-    out->clipY1 -= dy;
-  }
   Node const* node = frame.getNode(id);
   if (!node) {
     return;

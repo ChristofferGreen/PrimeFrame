@@ -231,6 +231,18 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
       if (root.isValid()) {
         focus->setActiveRoot(frame, layout, root);
       }
+      NodeId focusTarget = hit;
+      while (focusTarget.isValid()) {
+        Node const* node = frame.getNode(focusTarget);
+        if (!node) {
+          break;
+        }
+        if (node->focusable) {
+          focus->setFocus(frame, layout, focusTarget);
+          break;
+        }
+        focusTarget = node->parent;
+      }
     }
     NodeId target = hit;
     while (target.isValid()) {

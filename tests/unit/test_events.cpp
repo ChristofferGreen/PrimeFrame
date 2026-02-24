@@ -234,6 +234,33 @@ TEST_CASE("hover dispatch returns handled") {
   CHECK(handled);
 }
 
+TEST_CASE("pointer down focuses nearest focusable ancestor") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 100.0f, 100.0f);
+  NodeId container = makeNode(frame, 80.0f, 80.0f);
+  NodeId focusable = makeNode(frame, 40.0f, 40.0f);
+  Node* focusNode = frame.getNode(focusable);
+  REQUIRE(focusNode != nullptr);
+  focusNode->focusable = true;
+  frame.addChild(root, container);
+  frame.addChild(container, focusable);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  EventRouter router;
+  FocusManager focus;
+  Event down;
+  down.type = EventType::PointerDown;
+  down.pointerId = 1;
+  down.x = 10.0f;
+  down.y = 10.0f;
+
+  router.dispatch(down, frame, output, &focus);
+  CHECK(focus.focusedNode() == focusable);
+}
+
 TEST_CASE("clearCapture resets hover target for pointer") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);

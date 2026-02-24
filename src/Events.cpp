@@ -22,6 +22,19 @@ static bool point_in_layout(LayoutOut const& out, float x, float y) {
   return true;
 }
 
+static Event route_event(Event const& base, LayoutOutput const& layout, NodeId target) {
+  Event routed = base;
+  routed.target = target;
+  LayoutOut const* out = layout.get(target);
+  if (out) {
+    routed.localX = base.x - out->absX;
+    routed.localY = base.y - out->absY;
+    routed.targetW = out->absW;
+    routed.targetH = out->absH;
+  }
+  return routed;
+}
+
 NodeId EventRouter::rootForNode(Frame const& frame, NodeId node) const {
   NodeId cursor = node;
   Node const* current = frame.getNode(cursor);
@@ -55,14 +68,15 @@ NodeId EventRouter::hitTest(Frame const& frame, LayoutOutput const& layout, floa
       if (!out || !point_in_layout(*out, x, y)) {
         continue;
       }
-      if (!best.isValid() || out->localOrder >= bestOrder) {
-        best = current;
-        bestOrder = out->localOrder;
-      }
-
       Node const* node = frame.getNode(current);
       if (!node) {
         continue;
+      }
+      if (node->hitTestVisible) {
+        if (!best.isValid() || out->localOrder >= bestOrder) {
+          best = current;
+          bestOrder = out->localOrder;
+        }
       }
       for (auto it = node->children.rbegin(); it != node->children.rend(); ++it) {
         if (it->isValid()) {
@@ -98,7 +112,7 @@ NodeId EventRouter::hitTestViewport(Frame const& frame, LayoutOutput const& layo
       if (!point_in_layout(*out, x, y)) {
         continue;
       }
-      if (node->isViewport) {
+      if (node->isViewport && node->hitTestVisible) {
         if (!best.isValid() || out->localOrder >= bestOrder) {
           best = current;
           bestOrder = out->localOrder;
@@ -139,7 +153,8 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
     if (!focused.isValid()) {
       return false;
     }
-    return dispatchToNode(event, frame, focused);
+    Event routed = route_event(event, layout, focused);
+    return dispatchToNode(routed, frame, focused);
   }
 
   if (event.type == EventType::PointerScroll) {
@@ -148,7 +163,8 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
       target = hitTest(frame, layout, event.x, event.y);
     }
     while (target.isValid()) {
-      if (dispatchToNode(event, frame, target)) {
+      Event routed = route_event(event, layout, target);
+      if (dispatchToNode(routed, frame, target)) {
         return true;
       }
       Node const* node = frame.getNode(target);
@@ -175,6 +191,7 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
         routed.type = EventType::PointerDrag;
       }
     }
+    routed = route_event(routed, layout, state.node);
     bool accepted = dispatchToNode(routed, frame, state.node);
     if (event.type == EventType::PointerUp || event.type == EventType::PointerCancel) {
       captures_.erase(captureIt);
@@ -187,6 +204,28 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
     if (!hit.isValid()) {
       return false;
     }
+    bool hoverHandled = false;
+    auto hoverIt = hoverTargets_.find(event.pointerId);
+    NodeId hovered = hoverIt != hoverTargets_.end() ? hoverIt->second : NodeId{};
+    if (hit != hovered) {
+      if (hovered.isValid()) {
+        Event leaveEvent = event;
+        leaveEvent.type = EventType::PointerLeave;
+        Event routedLeave = route_event(leaveEvent, layout, hovered);
+        hoverHandled = dispatchToNode(routedLeave, frame, hovered) || hoverHandled;
+      }
+      if (hit.isValid()) {
+        Event enterEvent = event;
+        enterEvent.type = EventType::PointerEnter;
+        Event routedEnter = route_event(enterEvent, layout, hit);
+        hoverHandled = dispatchToNode(routedEnter, frame, hit) || hoverHandled;
+      }
+      if (hit.isValid()) {
+        hoverTargets_[event.pointerId] = hit;
+      } else {
+        hoverTargets_.erase(event.pointerId);
+      }
+    }
     if (focus) {
       NodeId root = rootForNode(frame, hit);
       if (root.isValid()) {
@@ -195,7 +234,8 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
     }
     NodeId target = hit;
     while (target.isValid()) {
-      if (dispatchToNode(event, frame, target)) {
+      Event routed = route_event(event, layout, target);
+      if (dispatchToNode(routed, frame, target)) {
         captures_[event.pointerId] = CaptureState{target, event.x, event.y, false};
         return true;
       }
@@ -205,13 +245,38 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
       }
       target = node->parent;
     }
-    return false;
+    return hoverHandled;
   }
 
   if (event.type == EventType::PointerMove || event.type == EventType::PointerDrag || event.type == EventType::PointerUp || event.type == EventType::PointerCancel) {
     NodeId target = hitTest(frame, layout, event.x, event.y);
+    bool hoverHandled = false;
+    if (event.type == EventType::PointerMove) {
+      auto hoverIt = hoverTargets_.find(event.pointerId);
+      NodeId hovered = hoverIt != hoverTargets_.end() ? hoverIt->second : NodeId{};
+      if (target != hovered) {
+        if (hovered.isValid()) {
+          Event leaveEvent = event;
+          leaveEvent.type = EventType::PointerLeave;
+          Event routedLeave = route_event(leaveEvent, layout, hovered);
+          hoverHandled = dispatchToNode(routedLeave, frame, hovered) || hoverHandled;
+        }
+        if (target.isValid()) {
+          Event enterEvent = event;
+          enterEvent.type = EventType::PointerEnter;
+          Event routedEnter = route_event(enterEvent, layout, target);
+          hoverHandled = dispatchToNode(routedEnter, frame, target) || hoverHandled;
+        }
+        if (target.isValid()) {
+          hoverTargets_[event.pointerId] = target;
+        } else {
+          hoverTargets_.erase(event.pointerId);
+        }
+      }
+    }
     while (target.isValid()) {
-      if (dispatchToNode(event, frame, target)) {
+      Event routed = route_event(event, layout, target);
+      if (dispatchToNode(routed, frame, target)) {
         return true;
       }
       Node const* node = frame.getNode(target);
@@ -220,7 +285,7 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
       }
       target = node->parent;
     }
-    return false;
+    return hoverHandled;
   }
 
   return false;
@@ -228,10 +293,12 @@ bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const&
 
 void EventRouter::clearCapture(int pointerId) {
   captures_.erase(pointerId);
+  hoverTargets_.erase(pointerId);
 }
 
 void EventRouter::clearAllCaptures() {
   captures_.clear();
+  hoverTargets_.clear();
 }
 
 NodeId EventRouter::capturedNode(int pointerId) const {

@@ -183,4 +183,54 @@ TEST_CASE("round rect") {
   CHECK(rect.y1 == 11);
 }
 
+TEST_CASE("round rect respects endpoints flag") {
+  RoundedRect rect = roundRect(0.4f, 1.4f, 10.4f, 11.4f, false);
+  CHECK(rect.x0 == 0);
+  CHECK(rect.y0 == 1);
+  CHECK(rect.x1 == 10);
+  CHECK(rect.y1 == 11);
+}
+
+TEST_CASE("clip disabled when not requested") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 50.0f, 50.0f);
+  Node* rootNode = frame.getNode(root);
+  rootNode->clipChildren = false;
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  LayoutOut const* rootOut = output.get(root);
+  REQUIRE(rootOut);
+  CHECK_FALSE(rootOut->clipEnabled);
+}
+
+TEST_CASE("viewport scroll shifts nested subtree") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 100.0f, 60.0f);
+  Node* rootNode = frame.getNode(root);
+  rootNode->layout = LayoutType::VerticalStack;
+  rootNode->isViewport = true;
+  rootNode->scrollY = 12.0f;
+
+  NodeId child = makeNode(frame, 100.0f, 200.0f);
+  NodeId grand = makeNode(frame, 20.0f, 10.0f);
+  frame.addChild(root, child);
+  frame.addChild(child, grand);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  LayoutOut const* childOut = output.get(child);
+  LayoutOut const* grandOut = output.get(grand);
+  LayoutOut const* rootOut = output.get(root);
+  REQUIRE(childOut);
+  REQUIRE(grandOut);
+  REQUIRE(rootOut);
+  CHECK(near(childOut->absY, rootOut->absY - 12.0f));
+  CHECK(near(grandOut->absY, rootOut->absY - 12.0f));
+}
+
 TEST_SUITE_END();

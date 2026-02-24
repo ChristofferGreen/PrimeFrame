@@ -69,6 +69,7 @@ struct Node {
   float gap = 0.0f;
 
   bool visible = true;
+  bool hitTestVisible = true;
   bool focusable = false;
   bool clipChildren = true;
   bool isViewport = false;

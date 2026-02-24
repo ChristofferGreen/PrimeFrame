@@ -27,6 +27,22 @@ TEST_CASE("resolve rect style") {
   CHECK(std::abs(resolved2.fill.r - 0.5f) < 0.001f);
 }
 
+TEST_CASE("resolve rect style clamps opacity override") {
+  Theme theme;
+  theme.palette.push_back(Color{0.2f, 0.2f, 0.2f, 1.0f});
+  theme.rectStyles.push_back(RectStyle{0, 0.4f});
+
+  RectStyleOverride high;
+  high.opacity = 2.0f;
+  ResolvedRectStyle resolvedHigh = resolveRectStyle(theme, 0, high);
+  CHECK(std::abs(resolvedHigh.opacity - 1.0f) < 0.001f);
+
+  RectStyleOverride low;
+  low.opacity = -1.0f;
+  ResolvedRectStyle resolvedLow = resolveRectStyle(theme, 0, low);
+  CHECK(std::abs(resolvedLow.opacity - 0.0f) < 0.001f);
+}
+
 TEST_CASE("resolve text style") {
   Theme theme;
   theme.palette.push_back(Color{0.2f, 0.3f, 0.4f, 1.0f});

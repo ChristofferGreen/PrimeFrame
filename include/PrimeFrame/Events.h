@@ -14,6 +14,8 @@ enum class EventType : uint8_t {
   PointerMove,
   PointerUp,
   PointerCancel,
+  PointerEnter,
+  PointerLeave,
   PointerScroll,
   PointerDrag,
   KeyDown,
@@ -28,6 +30,11 @@ struct Event {
   float y = 0.0f;
   float scrollX = 0.0f;
   float scrollY = 0.0f;
+  NodeId target{};
+  float localX = 0.0f;
+  float localY = 0.0f;
+  float targetW = 0.0f;
+  float targetH = 0.0f;
   int key = 0;
   uint32_t modifiers = 0;
   std::string text;
@@ -56,6 +63,7 @@ private:
   NodeId rootForNode(Frame const& frame, NodeId node) const;
 
   std::unordered_map<int, CaptureState> captures_;
+  std::unordered_map<int, NodeId> hoverTargets_;
   float dragThresholdPx_ = 4.0f;
 };
 

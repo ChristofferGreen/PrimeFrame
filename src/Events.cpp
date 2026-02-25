@@ -331,4 +331,8 @@ NodeId EventRouter::capturedNode(int pointerId) const {
   return it->second.node;
 }
 
+bool EventRouter::hasCaptures() const {
+  return !captures_.empty();
+}
+
 } // namespace PrimeFrame

@@ -46,6 +46,7 @@ public:
   void clearCapture(int pointerId);
   void clearAllCaptures();
   NodeId capturedNode(int pointerId) const;
+  bool hasCaptures() const;
 
   void setDragThreshold(float thresholdPx) { dragThresholdPx_ = thresholdPx; }
 

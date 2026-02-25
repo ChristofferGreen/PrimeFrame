@@ -145,6 +145,16 @@ bool EventRouter::dispatchToNode(Event const& event, Frame& frame, NodeId node) 
 }
 
 bool EventRouter::dispatch(Event const& event, Frame& frame, LayoutOutput const& layout, FocusManager* focus) {
+  if (event.type == EventType::KeyDown && focus) {
+    constexpr int KeyTab = 0x2B;
+    constexpr uint32_t ShiftMask = 1u << 0u;
+    if (event.key == KeyTab) {
+      bool forward = (event.modifiers & ShiftMask) == 0u;
+      if (focus->handleTab(frame, layout, forward)) {
+        return true;
+      }
+    }
+  }
   if (event.type == EventType::KeyDown || event.type == EventType::KeyUp || event.type == EventType::TextInput) {
     if (!focus) {
       return false;

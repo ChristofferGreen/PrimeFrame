@@ -178,16 +178,51 @@ TEST_CASE("revision reuse") {
 
   RenderBatch batch;
   FlattenOptions options;
-  options.bumpRevision = true;
+  options.bumpRevision = false;
   flattenToRenderBatch(frame, output, batch, options);
   uint64_t firstRevision = batch.revision;
 
-  options.bumpRevision = false;
+  frame.clearNodeDirty(root);
+  frame.clearPrimitiveDirty(pid);
+
+  options.bumpRevision = true;
   options.reuseOptimized = true;
   flattenToRenderBatch(frame, output, batch, options);
 
   CHECK(batch.revision == firstRevision);
   CHECK(batch.reuseOptimized);
+}
+
+TEST_CASE("revision increments from dirty state, not option toggle") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 20.0f, 20.0f);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode);
+
+  Primitive prim;
+  prim.type = PrimitiveType::Rect;
+  PrimitiveId pid = frame.addPrimitive(prim);
+  rootNode->primitives.push_back(pid);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  RenderBatch batch;
+  FlattenOptions options;
+  options.bumpRevision = false;
+  flattenToRenderBatch(frame, output, batch, options);
+  uint64_t revisionBefore = batch.revision;
+
+  frame.clearNodeDirty(root);
+  frame.clearPrimitiveDirty(pid);
+
+  rootNode->localX = 7.0f;
+  frame.markNodeDirty(root, DirtyFlags::Layout);
+  engine.layout(frame, output);
+
+  flattenToRenderBatch(frame, output, batch, options);
+  CHECK(batch.revision == revisionBefore + 1);
 }
 
 TEST_CASE("command range patch updates dirty subtree only") {

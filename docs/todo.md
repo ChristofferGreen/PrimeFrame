@@ -34,7 +34,7 @@ Legend:
 27. ☑ Implement subtree layout invalidation so `LayoutEngine` recomputes only dirty branches.
 28. ☑ Add reusable layout scratch buffers to eliminate per-frame temporary allocations in hot layout paths.
 29. ☑ Add flatten command-range patching so flatten updates only dirty nodes instead of full-tree traversal.
-30. ☐ Derive `RenderBatch::revision` from internal dirty state instead of caller-managed toggles.
+30. ☑ Derive `RenderBatch::revision` from internal dirty state instead of caller-managed toggles.
 31. ☐ Add a first-class PrimeFrame-to-PrimeManifest adapter module and move conversion logic out of `examples/`.
 32. ☐ Add performance benchmarks for static UI, medium dynamic scenes, and a ~250k-item stress scene.
 33. ☐ Add tests proving no-change frames keep revision stable and safely reuse optimized batches.

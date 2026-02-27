@@ -269,7 +269,7 @@ void rebuild_full_batch(Frame const& frame, LayoutOutput const& layout, RenderBa
 }
 
 bool patch_dirty_subtrees(Frame const& frame, LayoutOutput const& layout, RenderBatch& batch,
-                          FlattenOptions const& options) {
+                          FlattenOptions const& options, bool& didChange) {
   if (!batch.hasRangeCache) {
     return false;
   }
@@ -310,6 +310,7 @@ bool patch_dirty_subtrees(Frame const& frame, LayoutOutput const& layout, Render
   if (dirtyRoots.empty()) {
     batch.usedCommandRangePatch = true;
     batch.patchedSubtreeCount = 0;
+    didChange = false;
     return true;
   }
 
@@ -352,6 +353,7 @@ bool patch_dirty_subtrees(Frame const& frame, LayoutOutput const& layout, Render
 
   batch.usedCommandRangePatch = true;
   batch.patchedSubtreeCount = patchedCount;
+  didChange = patchedCount > 0;
   return true;
 }
 
@@ -359,16 +361,18 @@ bool patch_dirty_subtrees(Frame const& frame, LayoutOutput const& layout, Render
 
 void flattenToRenderBatch(Frame const& frame, LayoutOutput const& layout, RenderBatch& batch,
                           FlattenOptions const& options) {
-  if (options.bumpRevision) {
-    batch.revision++;
-  }
-
   batch.reuseOptimized = options.reuseOptimized;
   batch.usedCommandRangePatch = false;
   batch.patchedSubtreeCount = 0;
 
-  if (!patch_dirty_subtrees(frame, layout, batch, options)) {
+  bool didChange = true;
+  if (!patch_dirty_subtrees(frame, layout, batch, options, didChange)) {
     rebuild_full_batch(frame, layout, batch, options);
+    didChange = true;
+  }
+
+  if (didChange) {
+    batch.revision++;
   }
 }
 

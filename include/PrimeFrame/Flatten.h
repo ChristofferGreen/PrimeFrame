@@ -62,6 +62,7 @@ struct RenderBatch {
 
 struct FlattenOptions {
   bool emitImagePlaceholder = false;
+  // Deprecated: revision is derived from internal dirty state.
   bool bumpRevision = true;
   bool reuseOptimized = false;
 };

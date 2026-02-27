@@ -6,13 +6,6 @@
 
 namespace PrimeFrame {
 
-struct MeasureResult {
-  float width = 0.0f;
-  float height = 0.0f;
-  float contentW = 0.0f;
-  float contentH = 0.0f;
-};
-
 constexpr DirtyFlags LayoutDirtyMask = DirtyFlags::Structure | DirtyFlags::Layout | DirtyFlags::Visual;
 
 static float clamp_axis(float value, SizeAxis const& axis) {
@@ -232,29 +225,29 @@ static bool compute_subtree_dirty(Frame const& frame, NodeId id,
   return subtreeDirty;
 }
 
-static MeasureResult measure_node(Frame const& frame, NodeId id,
-                                  std::vector<MeasureResult>& measured,
+static LayoutMeasureResult measure_node(Frame const& frame, NodeId id,
+                                  std::vector<LayoutMeasureResult>& measured,
                                   std::vector<uint8_t>& state,
                                   std::span<int8_t const> subtreeDirtyState,
                                   LayoutOutput const* cachedOutput,
                                   std::span<uint32_t const> cachedGenerations,
                                   bool cacheEnabled) {
   if (!id.isValid() || id.index >= measured.size()) {
-    return MeasureResult{};
+    return LayoutMeasureResult{};
   }
 
   if (state[id.index] == 2) {
     return measured[id.index];
   }
   if (state[id.index] == 1) {
-    return MeasureResult{};
+    return LayoutMeasureResult{};
   }
 
   if (id.index < subtreeDirtyState.size() && subtreeDirtyState[id.index] == 0 &&
       has_cached_node(id, cachedOutput, cachedGenerations, cacheEnabled)) {
     LayoutOut const* cached = cachedOutput->get(id);
     if (cached) {
-      MeasureResult cachedMeasure;
+      LayoutMeasureResult cachedMeasure;
       cachedMeasure.width = cached->absW;
       cachedMeasure.height = cached->absH;
       cachedMeasure.contentW = cached->contentW;
@@ -269,7 +262,7 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
   Node const* node = frame.getNode(id);
   if (!node) {
     state[id.index] = 2;
-    return MeasureResult{};
+    return LayoutMeasureResult{};
   }
 
   float contentW = 0.0f;
@@ -292,7 +285,7 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
       float maxW = 0.0f;
       float maxH = 0.0f;
       for (NodeId child : node->children) {
-        MeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+        LayoutMeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
                                                   cachedOutput, cachedGenerations, cacheEnabled);
         maxW = std::max(maxW, childMeasure.width);
         maxH = std::max(maxH, childMeasure.height);
@@ -306,7 +299,7 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
       float maxW = 0.0f;
       bool first = true;
       for (NodeId child : node->children) {
-        MeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+        LayoutMeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
                                                   cachedOutput, cachedGenerations, cacheEnabled);
         if (!first) {
           totalH += node->gap;
@@ -324,7 +317,7 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
       float maxH = 0.0f;
       bool first = true;
       for (NodeId child : node->children) {
-        MeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+        LayoutMeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
                                                   cachedOutput, cachedGenerations, cacheEnabled);
         if (!first) {
           totalW += node->gap;
@@ -350,7 +343,7 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
   float preferredW = resolve_preferred(contentW, node->sizeHint.width);
   float preferredH = resolve_preferred(contentH, node->sizeHint.height);
 
-  MeasureResult result;
+  LayoutMeasureResult result;
   result.width = clamp_axis(preferredW, node->sizeHint.width);
   result.height = clamp_axis(preferredH, node->sizeHint.height);
   result.contentW = contentW;
@@ -428,7 +421,7 @@ static void shift_subtree(Frame const& frame, NodeId id, LayoutOutput& output, f
 }
 
 static void arrange_node(Frame const& frame, NodeId id,
-                         std::vector<MeasureResult> const& measured,
+                         std::vector<LayoutMeasureResult> const& measured,
                          LayoutOutput& output,
                          std::span<int8_t const> subtreeDirtyState,
                          std::span<uint8_t const> explicitDirty,
@@ -523,7 +516,7 @@ static void arrange_node(Frame const& frame, NodeId id,
       if (!child.isValid() || child.index >= measured.size()) {
         continue;
       }
-      MeasureResult childMeasure = measured[child.index];
+      LayoutMeasureResult childMeasure = measured[child.index];
       arrange_node(frame, child, measured, output,
                    subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    absX, absY,
@@ -535,7 +528,7 @@ static void arrange_node(Frame const& frame, NodeId id,
       if (!child.isValid() || child.index >= measured.size()) {
         continue;
       }
-      MeasureResult childMeasure = measured[child.index];
+      LayoutMeasureResult childMeasure = measured[child.index];
       arrange_node(frame, child, measured, output,
                    subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    innerX, innerY,
@@ -551,13 +544,7 @@ static void arrange_node(Frame const& frame, NodeId id,
     bool vertical = node->layout == LayoutType::VerticalStack;
     size_t count = node->children.size();
 
-    std::vector<float> childPrimary(count, 0.0f);
-    std::vector<float> childCross(count, 0.0f);
-    std::vector<float> childMinPrimary(count, 0.0f);
-    std::vector<float> childStretch(count, 0.0f);
-
     float totalPrimary = 0.0f;
-    float totalMinPrimary = 0.0f;
     float totalStretch = 0.0f;
 
     for (size_t i = 0; i < count; ++i) {
@@ -569,41 +556,23 @@ static void arrange_node(Frame const& frame, NodeId id,
       if (!childNode) {
         continue;
       }
-      MeasureResult childMeasure = measured[childId.index];
+      LayoutMeasureResult childMeasure = measured[childId.index];
 
       SizeAxis const& primaryAxis = vertical ? childNode->sizeHint.height : childNode->sizeHint.width;
       SizeAxis const& crossAxis = vertical ? childNode->sizeHint.width : childNode->sizeHint.height;
 
       float basePrimary = resolve_preferred(vertical ? childMeasure.height : childMeasure.width, primaryAxis);
       basePrimary = clamp_axis(basePrimary, primaryAxis);
-      float minPrimary = primaryAxis.min.value_or(0.0f);
-
-      float baseCross = resolve_preferred(vertical ? childMeasure.width : childMeasure.height, crossAxis);
-      if (!crossAxis.preferred.has_value()) {
-        baseCross = vertical ? innerW : innerH;
-      }
-      baseCross = clamp_axis(baseCross, crossAxis);
-
-      childPrimary[i] = basePrimary;
-      childCross[i] = baseCross;
-      childMinPrimary[i] = minPrimary;
-      childStretch[i] = primaryAxis.stretch;
 
       totalPrimary += basePrimary;
-      totalMinPrimary += minPrimary;
       totalStretch += primaryAxis.stretch;
     }
 
     float totalGap = count > 1 ? node->gap * static_cast<float>(count - 1) : 0.0f;
     float availablePrimary = vertical ? innerH : innerW;
-
+    float extraPrimary = 0.0f;
     if (availablePrimary > totalPrimary + totalGap && totalStretch > 0.0f) {
-      float extra = availablePrimary - totalPrimary - totalGap;
-      for (size_t i = 0; i < count; ++i) {
-        if (childStretch[i] > 0.0f) {
-          childPrimary[i] += extra * (childStretch[i] / totalStretch);
-        }
-      }
+      extraPrimary = availablePrimary - totalPrimary - totalGap;
     }
 
     float cursor = vertical ? innerY : innerX;
@@ -617,15 +586,29 @@ static void arrange_node(Frame const& frame, NodeId id,
         continue;
       }
 
-      float primary = std::max(childPrimary[i], childMinPrimary[i]);
-      float cross = childCross[i];
+      LayoutMeasureResult childMeasure = measured[childId.index];
+
+      SizeAxis const& primaryAxis = vertical ? childNode->sizeHint.height : childNode->sizeHint.width;
+      SizeAxis const& crossAxis = vertical ? childNode->sizeHint.width : childNode->sizeHint.height;
+
+      float primary = resolve_preferred(vertical ? childMeasure.height : childMeasure.width, primaryAxis);
+      primary = clamp_axis(primary, primaryAxis);
+      float minPrimary = primaryAxis.min.value_or(0.0f);
+      if (extraPrimary > 0.0f && primaryAxis.stretch > 0.0f) {
+        primary += extraPrimary * (primaryAxis.stretch / totalStretch);
+      }
+      primary = std::max(primary, minPrimary);
+
+      float cross = resolve_preferred(vertical ? childMeasure.width : childMeasure.height, crossAxis);
+      if (!crossAxis.preferred.has_value()) {
+        cross = vertical ? innerW : innerH;
+      }
+      cross = clamp_axis(cross, crossAxis);
 
       float childX = vertical ? innerX : cursor;
       float childY = vertical ? cursor : innerY;
 
       cursor += primary + node->gap;
-
-      MeasureResult childMeasure = measured[childId.index];
       arrange_node(frame, childId, measured, output,
                    subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    childX, childY,
@@ -721,6 +704,16 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
   size_t nodeCount = frame.nodeCount();
   output.nodes.resize(nodeCount);
 
+  auto resizeAndFill = [nodeCount](auto& buffer, auto value) {
+    buffer.resize(nodeCount);
+    std::fill(buffer.begin(), buffer.end(), value);
+  };
+
+  resizeAndFill(explicitDirtyScratch_, static_cast<uint8_t>(0u));
+  resizeAndFill(subtreeDirtyStateScratch_, static_cast<int8_t>(-1));
+  resizeAndFill(measuredScratch_, LayoutMeasureResult{});
+  resizeAndFill(measureStateScratch_, static_cast<uint8_t>(0u));
+
   bool cacheEnabled = hasCachedLayout_ &&
                       cachedOutput_.nodes.size() == nodeCount &&
                       cachedGenerations_.size() == nodeCount;
@@ -735,23 +728,19 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
     std::fill(output.nodes.begin(), output.nodes.end(), LayoutOut{});
   }
 
-  std::vector<uint8_t> explicitDirty(nodeCount, 0u);
-  std::vector<int8_t> subtreeDirtyState(nodeCount, -1);
   for (NodeId root : frame.roots()) {
     if (!root.isValid()) {
       continue;
     }
-    compute_subtree_dirty(frame, root, explicitDirty, subtreeDirtyState,
+    compute_subtree_dirty(frame, root, explicitDirtyScratch_, subtreeDirtyStateScratch_,
                           &cachedOutput_, cachedGenerations_, cacheEnabledThisRun);
   }
 
-  std::vector<MeasureResult> measured(nodeCount);
-  std::vector<uint8_t> measureState(nodeCount, 0u);
   for (NodeId root : frame.roots()) {
     if (!root.isValid()) {
       continue;
     }
-    measure_node(frame, root, measured, measureState, subtreeDirtyState,
+    measure_node(frame, root, measuredScratch_, measureStateScratch_, subtreeDirtyStateScratch_,
                  &cachedOutput_, cachedGenerations_, cacheEnabledThisRun);
   }
 
@@ -761,16 +750,16 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
 
   for (NodeId root : frame.roots()) {
     Node const* node = frame.getNode(root);
-    if (!node || root.index >= measured.size()) {
+    if (!node || root.index >= measuredScratch_.size()) {
       continue;
     }
 
-    MeasureResult rootMeasure = measured[root.index];
+    LayoutMeasureResult rootMeasure = measuredScratch_[root.index];
     float rootW = options.rootWidth > 0.0f ? options.rootWidth : rootMeasure.width;
     float rootH = options.rootHeight > 0.0f ? options.rootHeight : rootMeasure.height;
 
-    arrange_node(frame, root, measured, output,
-                 subtreeDirtyState, explicitDirty,
+    arrange_node(frame, root, measuredScratch_, output,
+                 subtreeDirtyStateScratch_, explicitDirtyScratch_,
                  &cachedOutput_, cachedGenerations_, cacheEnabledThisRun,
                  0.0f, 0.0f,
                  rootW, rootH,

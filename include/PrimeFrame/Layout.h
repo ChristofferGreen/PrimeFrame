@@ -40,12 +40,23 @@ struct LayoutOptions {
   float rootHeight = 0.0f;
 };
 
+struct LayoutMeasureResult {
+  float width = 0.0f;
+  float height = 0.0f;
+  float contentW = 0.0f;
+  float contentH = 0.0f;
+};
+
 class LayoutEngine {
 public:
   void layout(Frame const& frame, LayoutOutput& output, LayoutOptions const& options = {});
 
 private:
   LayoutOutput cachedOutput_;
+  std::vector<uint8_t> explicitDirtyScratch_;
+  std::vector<int8_t> subtreeDirtyStateScratch_;
+  std::vector<LayoutMeasureResult> measuredScratch_;
+  std::vector<uint8_t> measureStateScratch_;
   std::vector<uint32_t> cachedGenerations_;
   LayoutOptions cachedOptions_{};
   bool hasCachedLayout_ = false;

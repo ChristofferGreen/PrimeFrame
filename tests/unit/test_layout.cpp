@@ -322,4 +322,50 @@ TEST_CASE("stack parents conservatively recompute siblings") {
   CHECK(near(secondOut->absX, 11.0f));
 }
 
+TEST_CASE("vertical stack stretch remains deterministic across frames") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 100.0f, 100.0f);
+  Node* rootNode = frame.getNode(root);
+  rootNode->layout = LayoutType::VerticalStack;
+
+  NodeId first = makeNode(frame, 20.0f, 10.0f);
+  NodeId second = makeNode(frame, 20.0f, 10.0f);
+  frame.addChild(root, first);
+  frame.addChild(root, second);
+
+  Node* firstNode = frame.getNode(first);
+  Node* secondNode = frame.getNode(second);
+  REQUIRE(firstNode);
+  REQUIRE(secondNode);
+  firstNode->sizeHint.height.stretch = 1.0f;
+  secondNode->sizeHint.height.stretch = 3.0f;
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  LayoutOut const* firstOut = output.get(first);
+  LayoutOut const* secondOut = output.get(second);
+  REQUIRE(firstOut);
+  REQUIRE(secondOut);
+  CHECK(near(firstOut->absH, 30.0f));
+  CHECK(near(secondOut->absH, 70.0f));
+  CHECK(near(secondOut->absY, 30.0f));
+
+  frame.clearNodeDirty(root);
+  frame.clearNodeDirty(first);
+  frame.clearNodeDirty(second);
+
+  frame.markNodeDirty(first, DirtyFlags::Layout);
+  engine.layout(frame, output);
+
+  firstOut = output.get(first);
+  secondOut = output.get(second);
+  REQUIRE(firstOut);
+  REQUIRE(secondOut);
+  CHECK(near(firstOut->absH, 30.0f));
+  CHECK(near(secondOut->absH, 70.0f));
+  CHECK(near(secondOut->absY, 30.0f));
+}
+
 TEST_SUITE_END();

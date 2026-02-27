@@ -78,8 +78,22 @@ if(PRIMEFRAME_BUILD_EXAMPLES)
   )
   FetchContent_MakeAvailable(PrimeManifest)
 
+  add_library(PrimeFramePrimeManifestAdapter src/PrimeManifestAdapter.cpp)
+  target_include_directories(PrimeFramePrimeManifestAdapter
+    PUBLIC
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+      $<INSTALL_INTERFACE:include>
+  )
+  target_link_libraries(PrimeFramePrimeManifestAdapter PUBLIC PrimeFrame PrimeManifest)
+  pf_require_cxx23(PrimeFramePrimeManifestAdapter)
+
+  if(PRIMEFRAME_BUILD_TESTS)
+    target_sources(PrimeFrame_tests PRIVATE tests/unit/test_primemanifest_adapter.cpp)
+    target_link_libraries(PrimeFrame_tests PRIVATE PrimeFramePrimeManifestAdapter)
+  endif()
+
   add_executable(primeframe_render_demo examples/primeframe_render_demo.cpp)
-  target_link_libraries(primeframe_render_demo PRIVATE PrimeFrame PrimeManifest)
+  target_link_libraries(primeframe_render_demo PRIVATE PrimeFramePrimeManifestAdapter PrimeManifest)
   if(DEFINED primemanifest_SOURCE_DIR)
     file(GLOB_RECURSE PRIMEFRAME_PM_FONTS
       "${primemanifest_SOURCE_DIR}/*.ttf"

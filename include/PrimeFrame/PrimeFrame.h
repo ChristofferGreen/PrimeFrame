@@ -7,6 +7,7 @@
 #include "PrimeFrame/Focus.h"
 #include "PrimeFrame/Frame.h"
 #include "PrimeFrame/Layout.h"
+#include "PrimeFrame/PrimeManifestAdapter.h"
 #include "PrimeFrame/Theme.h"
 #include "PrimeFrame/Types.h"
 

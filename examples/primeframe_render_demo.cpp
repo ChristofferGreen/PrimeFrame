@@ -1,6 +1,7 @@
 #include "PrimeFrame/Flatten.h"
 #include "PrimeFrame/Frame.h"
 #include "PrimeFrame/Layout.h"
+#include "PrimeFrame/PrimeManifestAdapter.h"
 
 #include "PrimeManifest/renderer/Optimizer2D.hpp"
 #include "PrimeManifest/renderer/Renderer2D.hpp"
@@ -26,12 +27,6 @@ uint8_t to_u8(float value) {
   return static_cast<uint8_t>(std::lround(clamped * 255.0f));
 }
 
-uint32_t pack_color(PrimeFrame::Color const& color, float opacity) {
-  float alpha = color.a * opacity;
-  PrimeManifest::Color pmColor{to_u8(color.r), to_u8(color.g), to_u8(color.b), to_u8(alpha)};
-  return PrimeManifest::PackRGBA8(pmColor);
-}
-
 uint8_t palette_index(PrimeManifest::RenderBatch& batch, uint32_t color) {
   if (!batch.palette.enabled) {
     batch.palette.enabled = true;
@@ -49,53 +44,6 @@ uint8_t palette_index(PrimeManifest::RenderBatch& batch, uint32_t color) {
   uint8_t idx = static_cast<uint8_t>(batch.palette.size++);
   batch.palette.colorRGBA8[idx] = color;
   return idx;
-}
-
-void add_clear(PrimeManifest::RenderBatch& batch, uint32_t color) {
-  uint32_t idx = static_cast<uint32_t>(batch.clear.colorIndex.size());
-  batch.clear.colorIndex.push_back(palette_index(batch, color));
-  batch.commands.push_back(PrimeManifest::RenderCommand{PrimeManifest::CommandType::Clear, idx});
-}
-
-void add_rect(PrimeManifest::RenderBatch& batch, DrawCommand const& cmd, float radiusPx) {
-  uint32_t idx = static_cast<uint32_t>(batch.rects.x0.size());
-  batch.rects.x0.push_back(cmd.x0);
-  batch.rects.y0.push_back(cmd.y0);
-  batch.rects.x1.push_back(cmd.x1);
-  batch.rects.y1.push_back(cmd.y1);
-
-  uint32_t color = pack_color(cmd.rectStyle.fill, cmd.rectStyle.opacity);
-  uint8_t colorIndex = palette_index(batch, color);
-  batch.rects.colorIndex.push_back(colorIndex);
-  float clamped = std::clamp(radiusPx, 0.0f, 255.0f);
-  uint16_t radiusQ8_8 = static_cast<uint16_t>(std::lround(clamped * 256.0f));
-  batch.rects.radiusQ8_8.push_back(radiusQ8_8);
-  batch.rects.rotationQ8_8.push_back(0);
-  batch.rects.zQ8_8.push_back(0);
-  batch.rects.opacity.push_back(255);
-
-  uint8_t flags = 0;
-  if (cmd.clipEnabled) {
-    flags |= PrimeManifest::RectFlagClip;
-  }
-  batch.rects.flags.push_back(flags);
-  batch.rects.gradientColor1Index.push_back(colorIndex);
-  batch.rects.gradientDirX.push_back(0);
-  batch.rects.gradientDirY.push_back(0);
-
-  if (cmd.clipEnabled) {
-    batch.rects.clipX0.push_back(cmd.clip.x0);
-    batch.rects.clipY0.push_back(cmd.clip.y0);
-    batch.rects.clipX1.push_back(cmd.clip.x1);
-    batch.rects.clipY1.push_back(cmd.clip.y1);
-  } else {
-    batch.rects.clipX0.push_back(0);
-    batch.rects.clipY0.push_back(0);
-    batch.rects.clipX1.push_back(0);
-    batch.rects.clipY1.push_back(0);
-  }
-
-  batch.commands.push_back(PrimeManifest::RenderCommand{PrimeManifest::CommandType::Rect, idx});
 }
 
 void add_rect_raw(PrimeManifest::RenderBatch& batch,
@@ -556,7 +504,6 @@ int main(int argc, char** argv) {
 
   PrimeManifest::RenderBatch batch;
   batch.assumeFrontToBack = false;
-  add_clear(batch, PrimeManifest::PackRGBA8(PrimeManifest::Color{10, 14, 20, 255}));
 
   auto colors_close = [](Color const& a, Color const& b) -> bool {
     float eps = 0.02f;
@@ -571,34 +518,40 @@ int main(int argc, char** argv) {
     return defaultTheme->palette[static_cast<size_t>(token)];
   };
 
-  for (DrawCommand const& cmd : pfBatch.commands) {
-    if (cmd.type == PrimeFrame::CommandType::Rect ||
-        cmd.type == PrimeFrame::CommandType::ImagePlaceholder) {
-      float rectW = static_cast<float>(cmd.x1 - cmd.x0);
-      float rectH = static_cast<float>(cmd.y1 - cmd.y0);
-      float radius = 0.0f;
-      if (rectH <= 6.0f && colors_close(cmd.rectStyle.fill, theme_color_pf(ColorScrollThumb))) {
-        radius = 4.0f;
-      } else if (rectH <= 6.0f && colors_close(cmd.rectStyle.fill, theme_color_pf(ColorScrollTrack))) {
-        radius = 3.0f;
-      } else if (rectW <= 12.0f && rectH <= 12.0f &&
-                 colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanelStrong))) {
-        radius = 2.0f;
-      } else if (rectH >= 30.0f && rectH <= 34.0f) {
-        if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorAccent))) {
-          radius = 6.0f;
-        } else if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanel))) {
-          if (rectW <= 140.0f || rectW >= 300.0f) {
-            radius = 6.0f;
-          }
-        }
-      } else if (rectH >= 110.0f && rectH <= 130.0f &&
-                 colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanelAlt))) {
-        radius = 4.0f;
-      }
-      add_rect(batch, cmd, radius);
+  PrimeManifestAdapterOptions adapterOptions;
+  adapterOptions.addClearCommand = true;
+  adapterOptions.clearColorRgba8 = PrimeManifest::PackRGBA8(PrimeManifest::Color{10, 14, 20, 255});
+  adapterOptions.rectRadiusResolver = [&](DrawCommand const& cmd) -> float {
+    if (cmd.type != PrimeFrame::CommandType::Rect &&
+        cmd.type != PrimeFrame::CommandType::ImagePlaceholder) {
+      return 0.0f;
     }
-  }
+    float rectW = static_cast<float>(cmd.x1 - cmd.x0);
+    float rectH = static_cast<float>(cmd.y1 - cmd.y0);
+    float radius = 0.0f;
+    if (rectH <= 6.0f && colors_close(cmd.rectStyle.fill, theme_color_pf(ColorScrollThumb))) {
+      radius = 4.0f;
+    } else if (rectH <= 6.0f && colors_close(cmd.rectStyle.fill, theme_color_pf(ColorScrollTrack))) {
+      radius = 3.0f;
+    } else if (rectW <= 12.0f && rectH <= 12.0f &&
+               colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanelStrong))) {
+      radius = 2.0f;
+    } else if (rectH >= 30.0f && rectH <= 34.0f) {
+      if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorAccent))) {
+        radius = 6.0f;
+      } else if (colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanel))) {
+        if (rectW <= 140.0f || rectW >= 300.0f) {
+          radius = 6.0f;
+        }
+      }
+    } else if (rectH >= 110.0f && rectH <= 130.0f &&
+               colors_close(cmd.rectStyle.fill, theme_color_pf(ColorPanelAlt))) {
+      radius = 4.0f;
+    }
+    return radius;
+  };
+  [[maybe_unused]] PrimeManifestAdapterStats adapterStats =
+      appendPrimeFrameRenderBatchToPrimeManifest(pfBatch, batch, adapterOptions);
 
   auto& registry = PrimeManifest::GetFontRegistry();
 #if defined(PRIMEFRAME_HAS_BUNDLED_FONT) && PRIMEFRAME_HAS_BUNDLED_FONT

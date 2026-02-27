@@ -6,6 +6,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <unordered_map>
 
 namespace PrimeManifest {
 struct RenderBatch;
@@ -15,10 +16,16 @@ struct Typography;
 
 namespace PrimeFrame {
 
+struct FontFamilyMappingPolicy {
+  std::string defaultFamily = "default";
+  std::unordered_map<FontId, std::string> familyByFontId;
+};
+
 struct PrimeManifestAdapterOptions {
   bool addClearCommand = false;
   uint32_t clearColorRgba8 = 0u;
   float textDeviceScale = 1.0f;
+  FontFamilyMappingPolicy fontFamilyMapping{};
   std::function<float(DrawCommand const& command)> rectRadiusResolver;
   std::function<std::string(FontId)> fontFamilyResolver;
   std::function<std::shared_ptr<PrimeManifest::TextRun>(

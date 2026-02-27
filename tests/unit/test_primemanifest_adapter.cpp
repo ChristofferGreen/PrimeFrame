@@ -2,6 +2,7 @@
 
 #include "PrimeManifest/renderer/Renderer2D.hpp"
 #include "PrimeManifest/text/TextLayout.hpp"
+#include "PrimeManifest/text/Typography.hpp"
 
 #include "third_party/doctest.h"
 
@@ -127,6 +128,93 @@ TEST_CASE("adapter converts text through cache-keyed resolver") {
   CHECK(destination.text.clipY0[0] == 2);
   CHECK(destination.text.clipX1[0] == 20);
   CHECK(destination.text.clipY1[0] == 21);
+}
+
+TEST_CASE("adapter applies explicit font-id mapping policy") {
+  RenderBatch source;
+
+  DrawCommand text;
+  text.type = CommandType::Text;
+  text.text = "mapped";
+  text.textStyle.font = 7;
+  source.commands.push_back(text);
+
+  std::string seenFamily;
+  PrimeManifestAdapterOptions options;
+  options.fontFamilyMapping.defaultFamily = "fallback-family";
+  options.fontFamilyMapping.familyByFontId.emplace(7u, "headline-family");
+  options.textLayoutResolver = [&](DrawCommand const&, PrimeManifest::Typography const& typography, float) {
+    seenFamily = typography.family;
+    auto run = std::make_shared<PrimeManifest::TextRun>();
+    run->width = 8.0f;
+    run->height = 8.0f;
+    return run;
+  };
+
+  PrimeManifest::RenderBatch destination;
+  PrimeManifestAdapterStats stats = appendPrimeFrameRenderBatchToPrimeManifest(source, destination, options);
+
+  CHECK(stats.textCommandsConverted == 1);
+  CHECK(stats.textCommandsSkipped == 0);
+  CHECK(seenFamily == "headline-family");
+}
+
+TEST_CASE("adapter uses policy default family for unmapped font id") {
+  RenderBatch source;
+
+  DrawCommand text;
+  text.type = CommandType::Text;
+  text.text = "fallback";
+  text.textStyle.font = 99;
+  source.commands.push_back(text);
+
+  std::string seenFamily;
+  PrimeManifestAdapterOptions options;
+  options.fontFamilyMapping.defaultFamily = "ui-sans";
+  options.textLayoutResolver = [&](DrawCommand const&, PrimeManifest::Typography const& typography, float) {
+    seenFamily = typography.family;
+    auto run = std::make_shared<PrimeManifest::TextRun>();
+    run->width = 8.0f;
+    run->height = 8.0f;
+    return run;
+  };
+
+  PrimeManifest::RenderBatch destination;
+  PrimeManifestAdapterStats stats = appendPrimeFrameRenderBatchToPrimeManifest(source, destination, options);
+
+  CHECK(stats.textCommandsConverted == 1);
+  CHECK(stats.textCommandsSkipped == 0);
+  CHECK(seenFamily == "ui-sans");
+}
+
+TEST_CASE("font family resolver overrides mapping policy") {
+  RenderBatch source;
+
+  DrawCommand text;
+  text.type = CommandType::Text;
+  text.text = "override";
+  text.textStyle.font = 11;
+  source.commands.push_back(text);
+
+  std::string seenFamily;
+  PrimeManifestAdapterOptions options;
+  options.fontFamilyMapping.defaultFamily = "ui-default";
+  options.fontFamilyMapping.familyByFontId.emplace(11u, "mapped-family");
+  options.fontFamilyResolver = [](FontId) { return std::string{"resolver-family"}; };
+  options.textLayoutResolver = [&](DrawCommand const&, PrimeManifest::Typography const& typography, float) {
+    seenFamily = typography.family;
+    auto run = std::make_shared<PrimeManifest::TextRun>();
+    run->width = 8.0f;
+    run->height = 8.0f;
+    return run;
+  };
+
+  PrimeManifest::RenderBatch destination;
+  PrimeManifestAdapterStats stats = appendPrimeFrameRenderBatchToPrimeManifest(source, destination, options);
+
+  CHECK(stats.textCommandsConverted == 1);
+  CHECK(stats.textCommandsSkipped == 0);
+  CHECK(seenFamily == "resolver-family");
 }
 
 TEST_SUITE_END();

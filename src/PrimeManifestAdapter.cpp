@@ -103,7 +103,19 @@ PrimeManifest::FontSlant map_slant(float slant) {
 PrimeManifest::Typography typography_from_command(DrawCommand const& command,
                                                   PrimeManifestAdapterOptions const& options) {
   PrimeManifest::Typography typography;
-  typography.family = options.fontFamilyResolver ? options.fontFamilyResolver(command.textStyle.font) : "default";
+  std::string resolvedFamily;
+  if (options.fontFamilyResolver) {
+    resolvedFamily = options.fontFamilyResolver(command.textStyle.font);
+  }
+  if (resolvedFamily.empty()) {
+    auto policyIt = options.fontFamilyMapping.familyByFontId.find(command.textStyle.font);
+    if (policyIt != options.fontFamilyMapping.familyByFontId.end() && !policyIt->second.empty()) {
+      resolvedFamily = policyIt->second;
+    } else {
+      resolvedFamily = options.fontFamilyMapping.defaultFamily;
+    }
+  }
+  typography.family = std::move(resolvedFamily);
   typography.size = command.textStyle.size;
   typography.weight = static_cast<uint16_t>(std::clamp(std::lround(command.textStyle.weight), 1l, 1000l));
   typography.slant = map_slant(command.textStyle.slant);

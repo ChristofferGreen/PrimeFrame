@@ -40,9 +40,8 @@ Legend:
 33. ☑ Add tests proving no-change frames keep revision stable and safely reuse optimized batches.
 34. ☑ Add runtime diagnostics counters for layout visits, flattened command updates, optimized reuse hit rate, and event hit-test cost.
 35. ☑ Reconcile this plan with implemented reality by marking completed items and re-prioritizing remaining architecture work.
-36. ☐ Add explicit FontId-to-family mapping policy for PrimeManifest text shaping to avoid relying on default family fallback.
+36. ☑ Add explicit FontId-to-family mapping policy for PrimeManifest text shaping to avoid relying on default family fallback.
 
 ## Remaining Architecture Priorities
 
-1. P2: Add explicit FontId-to-family mapping policy for PrimeManifest text shaping.
-2. P2: Complete final API docs and naming conformance audit once text pipeline work lands.
+1. P2: Complete final API docs and naming conformance audit once text pipeline work lands.

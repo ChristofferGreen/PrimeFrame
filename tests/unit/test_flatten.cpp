@@ -225,6 +225,84 @@ TEST_CASE("revision increments from dirty state, not option toggle") {
   CHECK(batch.revision == revisionBefore + 1);
 }
 
+TEST_CASE("no-change frame keeps revision stable with reuse optimized") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 30.0f, 30.0f);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode);
+
+  Primitive prim;
+  prim.type = PrimitiveType::Rect;
+  prim.width = 12.0f;
+  prim.height = 12.0f;
+  PrimitiveId pid = frame.addPrimitive(prim);
+  rootNode->primitives.push_back(pid);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  RenderBatch batch;
+  FlattenOptions options;
+  options.reuseOptimized = true;
+
+  flattenToRenderBatch(frame, output, batch, options);
+  uint64_t stableRevision = batch.revision;
+  REQUIRE(batch.commands.size() == 1);
+  DrawCommand stableCommand = batch.commands[0];
+
+  frame.clearNodeDirty(root);
+  frame.clearPrimitiveDirty(pid);
+
+  flattenToRenderBatch(frame, output, batch, options);
+
+  CHECK(batch.reuseOptimized);
+  CHECK(batch.usedCommandRangePatch);
+  CHECK(batch.patchedSubtreeCount == 0);
+  CHECK(batch.revision == stableRevision);
+  REQUIRE(batch.commands.size() == 1);
+  CHECK(batch.commands[0].x0 == stableCommand.x0);
+  CHECK(batch.commands[0].y0 == stableCommand.y0);
+  CHECK(batch.commands[0].x1 == stableCommand.x1);
+  CHECK(batch.commands[0].y1 == stableCommand.y1);
+}
+
+TEST_CASE("reuse optimized remains safe when frame becomes dirty") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 30.0f, 30.0f);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode);
+
+  Primitive prim;
+  prim.type = PrimitiveType::Rect;
+  PrimitiveId pid = frame.addPrimitive(prim);
+  rootNode->primitives.push_back(pid);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  RenderBatch batch;
+  FlattenOptions options;
+  options.reuseOptimized = true;
+
+  flattenToRenderBatch(frame, output, batch, options);
+  uint64_t firstRevision = batch.revision;
+
+  frame.clearNodeDirty(root);
+  frame.clearPrimitiveDirty(pid);
+  rootNode->localX = 9.0f;
+  frame.markNodeDirty(root, DirtyFlags::Layout);
+  engine.layout(frame, output);
+
+  flattenToRenderBatch(frame, output, batch, options);
+
+  CHECK(batch.reuseOptimized);
+  CHECK(batch.revision == firstRevision + 1);
+  CHECK(batch.usedCommandRangePatch);
+  CHECK(batch.patchedSubtreeCount == 1);
+}
+
 TEST_CASE("command range patch updates dirty subtree only") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);

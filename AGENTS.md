@@ -8,7 +8,7 @@ Defines naming and coding rules plus build/test entrypoints for contributors wor
 - **Types/structs/classes/enums/aliases:** PascalCase.
 - **Functions (free/member/static):** lowerCamelCase.
 - **Struct/class fields:** lowerCamelCase.
-- **Local/file-only helpers:** lower_snake_case is acceptable when marked `static` in a `.cpp`.
+- **Local/file-only helpers:** lower_snake_case is acceptable in `.cpp` files (for example in anonymous namespaces or `static` helpers).
 - **Constants (`constexpr`/`static`):** PascalCase; avoid `k`-prefixes.
 - **Macros:** avoid new ones; if unavoidable, use `PF_` prefix and ALL_CAPS.
 

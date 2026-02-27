@@ -33,6 +33,12 @@ Or run the test binary directly:
 ./PrimeFrame_tests
 ```
 
+Run naming policy checks:
+
+```sh
+./scripts/check_naming.sh
+```
+
 ## Docs
 - `docs/ui-render-plan.md`
 

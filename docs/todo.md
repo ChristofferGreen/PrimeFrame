@@ -41,8 +41,9 @@ Legend:
 34. ☑ Add runtime diagnostics counters for layout visits, flattened command updates, optimized reuse hit rate, and event hit-test cost.
 35. ☑ Reconcile this plan with implemented reality by marking completed items and re-prioritizing remaining architecture work.
 36. ☑ Add explicit FontId-to-family mapping policy for PrimeManifest text shaping to avoid relying on default family fallback.
-37. ☐ Add an automated naming-policy check (constants/functions/types) to CI so style conformance is enforced without manual audits.
+37. ☑ Add an automated naming-policy check (constants/functions/types) to CI so style conformance is enforced without manual audits.
+38. ☐ Harden naming-policy enforcement with an AST-backed checker (or stricter parser) to reduce regex false positives/negatives.
 
 ## Remaining Architecture Priorities
 
-1. P3: Add an automated naming-policy check (constants/functions/types) to CI so style conformance is enforced without manual audits.
+1. P4: Harden naming-policy enforcement with an AST-backed checker (or stricter parser) to reduce regex false positives/negatives.

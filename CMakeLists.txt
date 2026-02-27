@@ -62,6 +62,11 @@ if(PRIMEFRAME_BUILD_TESTS)
   target_include_directories(PrimeFrame_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
   pf_require_cxx23(PrimeFrame_tests)
   add_test(NAME PrimeFrame_tests COMMAND $<TARGET_FILE:PrimeFrame_tests>)
+  add_test(NAME PrimeFrame_naming_policy
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh ${CMAKE_CURRENT_SOURCE_DIR})
+  add_test(NAME PrimeFrame_naming_policy_bad_fixture
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_bad)
+  set_tests_properties(PrimeFrame_naming_policy_bad_fixture PROPERTIES WILL_FAIL TRUE)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

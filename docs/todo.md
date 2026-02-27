@@ -23,7 +23,7 @@ Legend:
 16. ☑ Implement `Flatten` to emit `RenderBatch` for rect and text primitives.
 17. ☑ Add clip flag emission and rounded int rect conversion for flattening.
 18. ☑ Implement theme resolution for `RectStyle` and `TextStyle` tokens during flattening.
-19. ◐ Implement text shaping interface stubs and caching keys; wire to PrimeManifest shaping API (text measurement and emit path exist, shaping/cache integration is still pending).
+19. ☑ Implement text shaping interface stubs and caching keys; wire to PrimeManifest shaping API.
 20. ☐ Add text layout tests: wrapping, newline handling, cache hit/miss rules.
 21. ☑ Add image primitive behavior: skip or placeholder rect (debug flag), document limitation.
 22. ☑ Implement `RenderBatch` reuse rules and revision tracking.
@@ -40,9 +40,10 @@ Legend:
 33. ☑ Add tests proving no-change frames keep revision stable and safely reuse optimized batches.
 34. ☑ Add runtime diagnostics counters for layout visits, flattened command updates, optimized reuse hit rate, and event hit-test cost.
 35. ☑ Reconcile this plan with implemented reality by marking completed items and re-prioritizing remaining architecture work.
+36. ☐ Add explicit FontId-to-family mapping policy for PrimeManifest text shaping to avoid relying on default family fallback.
 
 ## Remaining Architecture Priorities
 
-1. P1: Implement text shaping interface/cache key pipeline and adapter wiring to PrimeManifest text APIs.
-2. P1: Expand text tests for wrapping/newlines/cache hit/miss/invalidation behavior.
+1. P1: Expand text tests for wrapping/newlines/cache hit/miss/invalidation behavior.
+2. P2: Add explicit FontId-to-family mapping policy for PrimeManifest text shaping.
 3. P2: Complete final API docs and naming conformance audit once text pipeline work lands.

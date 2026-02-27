@@ -31,6 +31,8 @@ struct DrawCommand {
   ResolvedRectStyle rectStyle;
   ResolvedTextStyle textStyle;
   std::string text;
+  WrapMode textWrap = WrapMode::Word;
+  float textMaxWidth = 0.0f;
 };
 
 struct FlattenDiagnostics {

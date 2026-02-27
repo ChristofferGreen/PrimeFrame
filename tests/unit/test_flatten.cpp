@@ -146,6 +146,8 @@ TEST_CASE("theme resolution") {
   Primitive prim;
   prim.type = PrimitiveType::Text;
   prim.textBlock.text = "Hello";
+  prim.textBlock.wrap = WrapMode::Character;
+  prim.textBlock.maxWidth = 48.0f;
   prim.textStyle.token = 0;
   prim.textStyle.overrideStyle.size = 24.0f;
   PrimitiveId pid = frame.addPrimitive(prim);
@@ -160,6 +162,8 @@ TEST_CASE("theme resolution") {
 
   REQUIRE(batch.commands.size() == 1);
   CHECK(std::abs(batch.commands[0].textStyle.size - 24.0f) < 0.001f);
+  CHECK(batch.commands[0].textWrap == WrapMode::Character);
+  CHECK(std::abs(batch.commands[0].textMaxWidth - 48.0f) < 0.001f);
 }
 
 TEST_CASE("revision reuse") {

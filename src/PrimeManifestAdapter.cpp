@@ -1,9 +1,13 @@
 #include "PrimeFrame/PrimeManifestAdapter.h"
+#include "PrimeFrame/TextShaping.h"
 
 #include "PrimeManifest/renderer/Renderer2D.hpp"
+#include "PrimeManifest/text/TextBake.hpp"
+#include "PrimeManifest/text/Typography.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 
 namespace PrimeFrame {
 
@@ -86,6 +90,39 @@ void add_rect(PrimeManifest::RenderBatch& batch, DrawCommand const& cmd, float r
   batch.commands.push_back(PrimeManifest::RenderCommand{PrimeManifest::CommandType::Rect, idx});
 }
 
+PrimeManifest::FontSlant map_slant(float slant) {
+  if (slant >= 0.5f) {
+    return PrimeManifest::FontSlant::Italic;
+  }
+  if (slant <= -0.5f) {
+    return PrimeManifest::FontSlant::Oblique;
+  }
+  return PrimeManifest::FontSlant::Upright;
+}
+
+PrimeManifest::Typography typography_from_command(DrawCommand const& command,
+                                                  PrimeManifestAdapterOptions const& options) {
+  PrimeManifest::Typography typography;
+  typography.family = options.fontFamilyResolver ? options.fontFamilyResolver(command.textStyle.font) : "default";
+  typography.size = command.textStyle.size;
+  typography.weight = static_cast<uint16_t>(std::clamp(std::lround(command.textStyle.weight), 1l, 1000l));
+  typography.slant = map_slant(command.textStyle.slant);
+  typography.lineHeight = command.textStyle.lineHeight;
+  typography.letterSpacing = command.textStyle.tracking;
+  return typography;
+}
+
+void apply_text_clip(PrimeManifest::RenderBatch& batch, uint32_t textIndex, DrawCommand const& command) {
+  if (textIndex >= batch.text.flags.size()) {
+    return;
+  }
+  batch.text.flags[textIndex] |= PrimeManifest::TextFlagClip;
+  batch.text.clipX0[textIndex] = static_cast<int16_t>(command.clip.x0);
+  batch.text.clipY0[textIndex] = static_cast<int16_t>(command.clip.y0);
+  batch.text.clipX1[textIndex] = static_cast<int16_t>(command.clip.x1);
+  batch.text.clipY1[textIndex] = static_cast<int16_t>(command.clip.y1);
+}
+
 } // namespace
 
 PrimeManifestAdapterStats appendPrimeFrameRenderBatchToPrimeManifest(
@@ -93,6 +130,7 @@ PrimeManifestAdapterStats appendPrimeFrameRenderBatchToPrimeManifest(
     PrimeManifest::RenderBatch& destination,
     PrimeManifestAdapterOptions const& options) {
   PrimeManifestAdapterStats stats;
+  std::unordered_map<TextShapeCacheKey, std::shared_ptr<PrimeManifest::TextRun>, TextShapeCacheKeyHash> textRunCache;
 
   if (options.addClearCommand) {
     add_clear(destination, options.clearColorRgba8);
@@ -119,7 +157,50 @@ PrimeManifestAdapterStats appendPrimeFrameRenderBatchToPrimeManifest(
         break;
       }
       case CommandType::Text:
-        stats.textCommandsSkipped++;
+        {
+          TextShapeRequest request;
+          request.text = command.text;
+          request.style = command.textStyle;
+          request.wrap = command.textWrap;
+          request.maxWidth = command.textMaxWidth;
+          TextShapeCacheKey key = makeTextShapeCacheKey(request);
+
+          std::shared_ptr<PrimeManifest::TextRun> run;
+          auto cacheIt = textRunCache.find(key);
+          if (cacheIt != textRunCache.end()) {
+            run = cacheIt->second;
+            stats.textCacheHits++;
+          } else {
+            PrimeManifest::Typography typography = typography_from_command(command, options);
+            if (options.textLayoutResolver) {
+              run = options.textLayoutResolver(command, typography, options.textDeviceScale);
+            } else {
+              run = PrimeManifest::LayoutText(command.text, typography, options.textDeviceScale, true);
+            }
+            textRunCache.emplace(std::move(key), run);
+            stats.textCacheMisses++;
+          }
+
+          if (!run) {
+            stats.textCommandsSkipped++;
+            break;
+          }
+
+          uint32_t color = pack_color(command.textStyle.color, 1.0f);
+          uint8_t colorIndex = palette_index(destination, color);
+          uint8_t textFlags = command.clipEnabled ? PrimeManifest::TextFlagClip : 0u;
+          auto baked = PrimeManifest::AppendTextRun(destination, *run,
+                                                    command.x0, command.y0,
+                                                    colorIndex, 255u, textFlags);
+          if (!baked.has_value()) {
+            stats.textCommandsSkipped++;
+            break;
+          }
+          if (command.clipEnabled) {
+            apply_text_clip(destination, baked->textIndex, command);
+          }
+          stats.textCommandsConverted++;
+        }
         break;
     }
   }

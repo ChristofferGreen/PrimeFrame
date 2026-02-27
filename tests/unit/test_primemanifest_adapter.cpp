@@ -1,6 +1,7 @@
 #include "PrimeFrame/PrimeManifestAdapter.h"
 
 #include "PrimeManifest/renderer/Renderer2D.hpp"
+#include "PrimeManifest/text/TextLayout.hpp"
 
 #include "third_party/doctest.h"
 
@@ -44,6 +45,7 @@ TEST_CASE("adapter converts rect and image commands") {
 
   CHECK(stats.rectCommandsConverted == 1);
   CHECK(stats.imageCommandsConverted == 1);
+  CHECK(stats.textCommandsConverted == 0);
   CHECK(stats.textCommandsSkipped == 0);
   CHECK(destination.commands.size() == 3);
   CHECK(destination.commands[0].type == PrimeManifest::CommandType::Clear);
@@ -64,12 +66,67 @@ TEST_CASE("adapter tracks skipped text commands") {
   source.commands.push_back(text);
 
   PrimeManifest::RenderBatch destination;
-  PrimeManifestAdapterStats stats = appendPrimeFrameRenderBatchToPrimeManifest(source, destination);
+  PrimeManifestAdapterOptions options;
+  options.textLayoutResolver = [](DrawCommand const&, PrimeManifest::Typography const&, float) {
+    return std::shared_ptr<PrimeManifest::TextRun>{};
+  };
+  PrimeManifestAdapterStats stats = appendPrimeFrameRenderBatchToPrimeManifest(source, destination, options);
 
   CHECK(stats.rectCommandsConverted == 0);
   CHECK(stats.imageCommandsConverted == 0);
+  CHECK(stats.textCommandsConverted == 0);
   CHECK(stats.textCommandsSkipped == 1);
+  CHECK(stats.textCacheMisses == 1);
+  CHECK(stats.textCacheHits == 0);
   CHECK(destination.commands.empty());
+}
+
+TEST_CASE("adapter converts text through cache-keyed resolver") {
+  RenderBatch source;
+
+  DrawCommand text;
+  text.type = CommandType::Text;
+  text.text = "Hello";
+  text.textStyle.font = 2;
+  text.textStyle.size = 15.0f;
+  text.textStyle.weight = 500.0f;
+  text.textStyle.tracking = 0.15f;
+  text.textStyle.color = Color{0.2f, 0.8f, 0.1f, 1.0f};
+  text.textWrap = WrapMode::Word;
+  text.textMaxWidth = 64.0f;
+  text.clipEnabled = true;
+  text.clip = RoundedRect{1, 2, 20, 21};
+  source.commands.push_back(text);
+  source.commands.push_back(text);
+
+  uint32_t resolveCalls = 0;
+  PrimeManifestAdapterOptions options;
+  options.textLayoutResolver = [&](DrawCommand const&, PrimeManifest::Typography const&, float) {
+    resolveCalls++;
+    auto run = std::make_shared<PrimeManifest::TextRun>();
+    run->width = 24.0f;
+    run->height = 8.0f;
+    run->baseline = 6.0f;
+    return run;
+  };
+
+  PrimeManifest::RenderBatch destination;
+  PrimeManifestAdapterStats stats = appendPrimeFrameRenderBatchToPrimeManifest(source, destination, options);
+
+  CHECK(resolveCalls == 1);
+  CHECK(stats.textCommandsConverted == 2);
+  CHECK(stats.textCommandsSkipped == 0);
+  CHECK(stats.textCacheMisses == 1);
+  CHECK(stats.textCacheHits == 1);
+  REQUIRE(destination.commands.size() == 2);
+  CHECK(destination.commands[0].type == PrimeManifest::CommandType::Text);
+  CHECK(destination.commands[1].type == PrimeManifest::CommandType::Text);
+  REQUIRE(destination.text.flags.size() == 2);
+  CHECK((destination.text.flags[0] & PrimeManifest::TextFlagClip) != 0u);
+  CHECK(destination.text.clipX0[0] == 1);
+  CHECK(destination.text.clipY0[0] == 2);
+  CHECK(destination.text.clipX1[0] == 20);
+  CHECK(destination.text.clipY1[0] == 21);
 }
 
 TEST_SUITE_END();

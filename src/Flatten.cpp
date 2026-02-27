@@ -83,6 +83,8 @@ void push_text(std::vector<DrawCommand>& commands, LayoutOut const& out, Primiti
   }
   cmd.text = prim.textBlock.text;
   cmd.textStyle = resolveTextStyle(theme, prim.textStyle.token, prim.textStyle.overrideStyle);
+  cmd.textWrap = prim.textBlock.wrap;
+  cmd.textMaxWidth = prim.textBlock.maxWidth;
   commands.push_back(std::move(cmd));
 }
 

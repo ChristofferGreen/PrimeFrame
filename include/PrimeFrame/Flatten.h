@@ -12,6 +12,14 @@ namespace PrimeFrame {
 
 enum class CommandType : uint8_t { Rect, Text, ImagePlaceholder };
 
+struct NodeCommandRange {
+  uint32_t generation = 0;
+  uint32_t start = 0;
+  uint32_t count = 0;
+  uint32_t imagesSkipped = 0;
+  bool valid = false;
+};
+
 struct DrawCommand {
   CommandType type = CommandType::Rect;
   int x0 = 0;
@@ -27,8 +35,14 @@ struct DrawCommand {
 
 struct RenderBatch {
   std::vector<DrawCommand> commands;
+  std::vector<NodeCommandRange> nodeRanges;
+  std::vector<NodeId> cachedRoots;
   uint64_t revision = 0;
   bool reuseOptimized = false;
+  bool emitImagePlaceholder = false;
+  bool hasRangeCache = false;
+  bool usedCommandRangePatch = false;
+  uint32_t patchedSubtreeCount = 0;
   uint16_t tileSize = 32;
   uint32_t targetWidth = 0;
   uint32_t targetHeight = 0;
@@ -36,6 +50,12 @@ struct RenderBatch {
 
   void clear() {
     commands.clear();
+    nodeRanges.clear();
+    cachedRoots.clear();
+    emitImagePlaceholder = false;
+    hasRangeCache = false;
+    usedCommandRangePatch = false;
+    patchedSubtreeCount = 0;
     imagesSkipped = 0;
   }
 };

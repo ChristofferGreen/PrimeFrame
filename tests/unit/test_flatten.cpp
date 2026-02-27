@@ -190,4 +190,81 @@ TEST_CASE("revision reuse") {
   CHECK(batch.reuseOptimized);
 }
 
+TEST_CASE("command range patch updates dirty subtree only") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 100.0f, 100.0f);
+  NodeId childA = makeNode(frame, 20.0f, 20.0f);
+  NodeId childB = makeNode(frame, 20.0f, 20.0f);
+  frame.addChild(root, childA);
+  frame.addChild(root, childB);
+
+  frame.getNode(childA)->localX = 5.0f;
+  frame.getNode(childB)->localX = 25.0f;
+
+  Primitive prim;
+  prim.type = PrimitiveType::Rect;
+  PrimitiveId pidA = frame.addPrimitive(prim);
+  PrimitiveId pidB = frame.addPrimitive(prim);
+  frame.getNode(childA)->primitives.push_back(pidA);
+  frame.getNode(childB)->primitives.push_back(pidB);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  RenderBatch batch;
+  flattenToRenderBatch(frame, output, batch);
+  REQUIRE(batch.commands.size() == 2);
+  int childBX0Before = batch.commands[1].x0;
+
+  frame.clearNodeDirty(root);
+  frame.clearNodeDirty(childA);
+  frame.clearNodeDirty(childB);
+  frame.clearPrimitiveDirty(pidA);
+  frame.clearPrimitiveDirty(pidB);
+
+  frame.getNode(childA)->localX = 11.0f;
+  frame.markNodeDirty(childA, DirtyFlags::Layout);
+  frame.getNode(childB)->localX = 44.0f;
+
+  engine.layout(frame, output);
+  flattenToRenderBatch(frame, output, batch);
+
+  CHECK(batch.usedCommandRangePatch);
+  CHECK(batch.patchedSubtreeCount == 1);
+  REQUIRE(batch.commands.size() == 2);
+  CHECK(batch.commands[0].x0 == 11);
+  CHECK(batch.commands[1].x0 == childBX0Before);
+}
+
+TEST_CASE("root list change falls back to full flatten rebuild") {
+  Frame frame;
+  NodeId rootA = makeRoot(frame, 40.0f, 40.0f);
+  Primitive prim;
+  prim.type = PrimitiveType::Rect;
+  PrimitiveId pidA = frame.addPrimitive(prim);
+  frame.getNode(rootA)->primitives.push_back(pidA);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  RenderBatch batch;
+  flattenToRenderBatch(frame, output, batch);
+  REQUIRE(batch.commands.size() == 1);
+
+  frame.clearNodeDirty(rootA);
+  frame.clearPrimitiveDirty(pidA);
+
+  NodeId rootB = makeRoot(frame, 40.0f, 40.0f);
+  PrimitiveId pidB = frame.addPrimitive(prim);
+  frame.getNode(rootB)->primitives.push_back(pidB);
+
+  engine.layout(frame, output);
+  flattenToRenderBatch(frame, output, batch);
+
+  CHECK_FALSE(batch.usedCommandRangePatch);
+  CHECK(batch.commands.size() == 2);
+}
+
 TEST_SUITE_END();

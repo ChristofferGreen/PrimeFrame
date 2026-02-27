@@ -13,6 +13,8 @@ struct MeasureResult {
   float contentH = 0.0f;
 };
 
+constexpr DirtyFlags LayoutDirtyMask = DirtyFlags::Structure | DirtyFlags::Layout | DirtyFlags::Visual;
+
 static float clamp_axis(float value, SizeAxis const& axis) {
   if (axis.min.has_value()) {
     value = std::max(value, *axis.min);
@@ -185,9 +187,58 @@ static void primitive_extents(Frame const& frame, Node const& node, float& outW,
   }
 }
 
+static bool has_cached_node(NodeId id, LayoutOutput const* cachedOutput, std::span<uint32_t const> cachedGenerations,
+                            bool cacheEnabled) {
+  if (!cacheEnabled || !cachedOutput || !id.isValid() || id.index >= cachedGenerations.size()) {
+    return false;
+  }
+  if (cachedGenerations[id.index] != id.generation) {
+    return false;
+  }
+  return cachedOutput->get(id) != nullptr;
+}
+
+static bool compute_subtree_dirty(Frame const& frame, NodeId id,
+                                  std::vector<uint8_t>& explicitDirty,
+                                  std::vector<int8_t>& subtreeDirtyState,
+                                  LayoutOutput const* cachedOutput,
+                                  std::span<uint32_t const> cachedGenerations,
+                                  bool cacheEnabled) {
+  if (!id.isValid() || id.index >= subtreeDirtyState.size()) {
+    return false;
+  }
+
+  if (subtreeDirtyState[id.index] >= 0) {
+    return subtreeDirtyState[id.index] != 0;
+  }
+
+  Node const* node = frame.getNode(id);
+  if (!node) {
+    subtreeDirtyState[id.index] = 0;
+    return false;
+  }
+
+  bool selfDirty = anyDirty(frame.nodeDirtyFlags(id), LayoutDirtyMask) ||
+                   !has_cached_node(id, cachedOutput, cachedGenerations, cacheEnabled);
+  explicitDirty[id.index] = selfDirty ? 1u : 0u;
+
+  bool subtreeDirty = selfDirty;
+  for (NodeId child : node->children) {
+    subtreeDirty |= compute_subtree_dirty(frame, child, explicitDirty, subtreeDirtyState,
+                                          cachedOutput, cachedGenerations, cacheEnabled);
+  }
+
+  subtreeDirtyState[id.index] = subtreeDirty ? 1 : 0;
+  return subtreeDirty;
+}
+
 static MeasureResult measure_node(Frame const& frame, NodeId id,
                                   std::vector<MeasureResult>& measured,
-                                  std::vector<uint8_t>& state) {
+                                  std::vector<uint8_t>& state,
+                                  std::span<int8_t const> subtreeDirtyState,
+                                  LayoutOutput const* cachedOutput,
+                                  std::span<uint32_t const> cachedGenerations,
+                                  bool cacheEnabled) {
   if (!id.isValid() || id.index >= measured.size()) {
     return MeasureResult{};
   }
@@ -197,6 +248,21 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
   }
   if (state[id.index] == 1) {
     return MeasureResult{};
+  }
+
+  if (id.index < subtreeDirtyState.size() && subtreeDirtyState[id.index] == 0 &&
+      has_cached_node(id, cachedOutput, cachedGenerations, cacheEnabled)) {
+    LayoutOut const* cached = cachedOutput->get(id);
+    if (cached) {
+      MeasureResult cachedMeasure;
+      cachedMeasure.width = cached->absW;
+      cachedMeasure.height = cached->absH;
+      cachedMeasure.contentW = cached->contentW;
+      cachedMeasure.contentH = cached->contentH;
+      measured[id.index] = cachedMeasure;
+      state[id.index] = 2;
+      return cachedMeasure;
+    }
   }
 
   state[id.index] = 1;
@@ -212,7 +278,8 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
   switch (node->layout) {
     case LayoutType::None: {
       for (NodeId child : node->children) {
-        measure_node(frame, child, measured, state);
+        measure_node(frame, child, measured, state, subtreeDirtyState,
+                     cachedOutput, cachedGenerations, cacheEnabled);
       }
       float primW = 0.0f;
       float primH = 0.0f;
@@ -225,7 +292,8 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
       float maxW = 0.0f;
       float maxH = 0.0f;
       for (NodeId child : node->children) {
-        MeasureResult childMeasure = measure_node(frame, child, measured, state);
+        MeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+                                                  cachedOutput, cachedGenerations, cacheEnabled);
         maxW = std::max(maxW, childMeasure.width);
         maxH = std::max(maxH, childMeasure.height);
       }
@@ -238,7 +306,8 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
       float maxW = 0.0f;
       bool first = true;
       for (NodeId child : node->children) {
-        MeasureResult childMeasure = measure_node(frame, child, measured, state);
+        MeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+                                                  cachedOutput, cachedGenerations, cacheEnabled);
         if (!first) {
           totalH += node->gap;
         }
@@ -255,7 +324,8 @@ static MeasureResult measure_node(Frame const& frame, NodeId id,
       float maxH = 0.0f;
       bool first = true;
       for (NodeId child : node->children) {
-        MeasureResult childMeasure = measure_node(frame, child, measured, state);
+        MeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+                                                  cachedOutput, cachedGenerations, cacheEnabled);
         if (!first) {
           totalW += node->gap;
         }
@@ -360,11 +430,17 @@ static void shift_subtree(Frame const& frame, NodeId id, LayoutOutput& output, f
 static void arrange_node(Frame const& frame, NodeId id,
                          std::vector<MeasureResult> const& measured,
                          LayoutOutput& output,
+                         std::span<int8_t const> subtreeDirtyState,
+                         std::span<uint8_t const> explicitDirty,
+                         LayoutOutput const* cachedOutput,
+                         std::span<uint32_t const> cachedGenerations,
+                         bool cacheEnabled,
                          float parentX, float parentY,
                          float allocatedW, float allocatedH,
                          ClipRectF const& parentClip,
                          bool parentVisible,
                          ThemeId parentTheme,
+                         bool forceRecompute,
                          uint32_t& orderCounter) {
   Node const* node = frame.getNode(id);
   if (!node) {
@@ -375,6 +451,15 @@ static void arrange_node(Frame const& frame, NodeId id,
   if (!out) {
     return;
   }
+
+  bool subtreeDirty = id.index < subtreeDirtyState.size() && subtreeDirtyState[id.index] != 0;
+  if (!forceRecompute && !subtreeDirty &&
+      has_cached_node(id, cachedOutput, cachedGenerations, cacheEnabled)) {
+    return;
+  }
+
+  LayoutOut previous = *out;
+  bool hadCachedOutput = has_cached_node(id, cachedOutput, cachedGenerations, cacheEnabled);
 
   float absX = parentX + node->localX;
   float absY = parentY + node->localY;
@@ -404,6 +489,21 @@ static void arrange_node(Frame const& frame, NodeId id,
   out->theme = resolvedTheme;
   out->localOrder = orderCounter++;
 
+  bool contextChanged = !hadCachedOutput ||
+                        previous.absX != out->absX || previous.absY != out->absY ||
+                        previous.absW != out->absW || previous.absH != out->absH ||
+                        previous.visible != out->visible ||
+                        previous.clipEnabled != out->clipEnabled ||
+                        previous.clipX0 != out->clipX0 || previous.clipY0 != out->clipY0 ||
+                        previous.clipX1 != out->clipX1 || previous.clipY1 != out->clipY1 ||
+                        previous.theme != out->theme;
+
+  bool selfExplicitDirty = id.index < explicitDirty.size() && explicitDirty[id.index] != 0;
+  bool layoutCouplesSiblings = node->layout == LayoutType::VerticalStack ||
+                               node->layout == LayoutType::HorizontalStack;
+  bool forceChildren = forceRecompute || contextChanged || selfExplicitDirty ||
+                       layoutCouplesSiblings || node->isViewport;
+
   if (!visible) {
     return;
   }
@@ -425,9 +525,10 @@ static void arrange_node(Frame const& frame, NodeId id,
       }
       MeasureResult childMeasure = measured[child.index];
       arrange_node(frame, child, measured, output,
+                   subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    absX, absY,
                    childMeasure.width, childMeasure.height,
-                   effectiveClip, visible, resolvedTheme, orderCounter);
+                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter);
     }
   } else if (node->layout == LayoutType::Overlay) {
     for (NodeId child : node->children) {
@@ -436,9 +537,10 @@ static void arrange_node(Frame const& frame, NodeId id,
       }
       MeasureResult childMeasure = measured[child.index];
       arrange_node(frame, child, measured, output,
+                   subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    innerX, innerY,
                    childMeasure.width, childMeasure.height,
-                   effectiveClip, visible, resolvedTheme, orderCounter);
+                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter);
       LayoutOut const* childOut = output.get(child);
       if (childOut) {
         contentW = std::max(contentW, childOut->absX + childOut->absW - innerX);
@@ -525,10 +627,11 @@ static void arrange_node(Frame const& frame, NodeId id,
 
       MeasureResult childMeasure = measured[childId.index];
       arrange_node(frame, childId, measured, output,
+                   subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    childX, childY,
                    vertical ? cross : primary,
                    vertical ? primary : cross,
-                   effectiveClip, visible, resolvedTheme, orderCounter);
+                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter);
 
       LayoutOut const* childOut = output.get(childId);
       if (childOut) {
@@ -563,6 +666,43 @@ static void arrange_node(Frame const& frame, NodeId id,
   }
 }
 
+static void assign_local_order(Frame const& frame, NodeId id, LayoutOutput& output, uint32_t& orderCounter) {
+  LayoutOut* out = output.get(id);
+  if (!out) {
+    return;
+  }
+  out->localOrder = orderCounter++;
+
+  Node const* node = frame.getNode(id);
+  if (!node) {
+    return;
+  }
+  for (NodeId child : node->children) {
+    if (!child.isValid()) {
+      continue;
+    }
+    assign_local_order(frame, child, output, orderCounter);
+  }
+}
+
+static void capture_generations(Frame const& frame, NodeId id, std::vector<uint32_t>& generations) {
+  if (!id.isValid() || id.index >= generations.size()) {
+    return;
+  }
+  generations[id.index] = id.generation;
+
+  Node const* node = frame.getNode(id);
+  if (!node) {
+    return;
+  }
+  for (NodeId child : node->children) {
+    if (!child.isValid()) {
+      continue;
+    }
+    capture_generations(frame, child, generations);
+  }
+}
+
 LayoutOut const* LayoutOutput::get(NodeId id) const {
   if (!id.isValid() || id.index >= nodes.size()) {
     return nullptr;
@@ -578,25 +718,50 @@ LayoutOut* LayoutOutput::get(NodeId id) {
 }
 
 void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOptions const& options) {
-  output.nodes.clear();
-  output.nodes.resize(frame.nodeCount());
+  size_t nodeCount = frame.nodeCount();
+  output.nodes.resize(nodeCount);
 
-  std::vector<MeasureResult> measured(frame.nodeCount());
-  std::vector<uint8_t> state(frame.nodeCount(), 0);
+  bool cacheEnabled = hasCachedLayout_ &&
+                      cachedOutput_.nodes.size() == nodeCount &&
+                      cachedGenerations_.size() == nodeCount;
+  bool optionsChanged = !cacheEnabled ||
+                        options.rootWidth != cachedOptions_.rootWidth ||
+                        options.rootHeight != cachedOptions_.rootHeight;
+  bool cacheEnabledThisRun = cacheEnabled && !optionsChanged;
 
-  for (NodeId root : frame.roots()) {
-    if (root.isValid()) {
-      measure_node(frame, root, measured, state);
-    }
+  if (cacheEnabledThisRun) {
+    output.nodes = cachedOutput_.nodes;
+  } else {
+    std::fill(output.nodes.begin(), output.nodes.end(), LayoutOut{});
   }
 
-  uint32_t orderCounter = 0;
+  std::vector<uint8_t> explicitDirty(nodeCount, 0u);
+  std::vector<int8_t> subtreeDirtyState(nodeCount, -1);
+  for (NodeId root : frame.roots()) {
+    if (!root.isValid()) {
+      continue;
+    }
+    compute_subtree_dirty(frame, root, explicitDirty, subtreeDirtyState,
+                          &cachedOutput_, cachedGenerations_, cacheEnabledThisRun);
+  }
+
+  std::vector<MeasureResult> measured(nodeCount);
+  std::vector<uint8_t> measureState(nodeCount, 0u);
+  for (NodeId root : frame.roots()) {
+    if (!root.isValid()) {
+      continue;
+    }
+    measure_node(frame, root, measured, measureState, subtreeDirtyState,
+                 &cachedOutput_, cachedGenerations_, cacheEnabledThisRun);
+  }
+
   ClipRectF noClip;
   ThemeId rootTheme = DefaultThemeId;
+  uint32_t arrangeCounter = 0;
 
   for (NodeId root : frame.roots()) {
     Node const* node = frame.getNode(root);
-    if (!node) {
+    if (!node || root.index >= measured.size()) {
       continue;
     }
 
@@ -605,10 +770,31 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
     float rootH = options.rootHeight > 0.0f ? options.rootHeight : rootMeasure.height;
 
     arrange_node(frame, root, measured, output,
+                 subtreeDirtyState, explicitDirty,
+                 &cachedOutput_, cachedGenerations_, cacheEnabledThisRun,
                  0.0f, 0.0f,
                  rootW, rootH,
-                 noClip, true, rootTheme, orderCounter);
+                 noClip, true, rootTheme, optionsChanged, arrangeCounter);
   }
+
+  uint32_t orderCounter = 0;
+  for (NodeId root : frame.roots()) {
+    if (!root.isValid()) {
+      continue;
+    }
+    assign_local_order(frame, root, output, orderCounter);
+  }
+
+  cachedOutput_ = output;
+  cachedGenerations_.assign(nodeCount, 0u);
+  for (NodeId root : frame.roots()) {
+    if (!root.isValid()) {
+      continue;
+    }
+    capture_generations(frame, root, cachedGenerations_);
+  }
+  cachedOptions_ = options;
+  hasCachedLayout_ = true;
 }
 
 RoundedRect roundRect(float x, float y, float w, float h) {

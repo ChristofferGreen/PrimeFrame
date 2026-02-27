@@ -233,4 +233,93 @@ TEST_CASE("viewport scroll shifts nested subtree") {
   CHECK(near(grandOut->absY, rootOut->absY - 12.0f));
 }
 
+TEST_CASE("clean none-layout subtrees are reused until dirtied") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 200.0f, 120.0f);
+
+  NodeId dirtyChild = makeNode(frame, 20.0f, 20.0f);
+  NodeId cleanChild = makeNode(frame, 20.0f, 20.0f);
+  NodeId cleanGrandchild = makeNode(frame, 10.0f, 10.0f);
+  frame.addChild(root, dirtyChild);
+  frame.addChild(root, cleanChild);
+  frame.addChild(cleanChild, cleanGrandchild);
+
+  frame.getNode(dirtyChild)->localX = 10.0f;
+  frame.getNode(cleanChild)->localX = 60.0f;
+  frame.getNode(cleanGrandchild)->localX = 5.0f;
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  LayoutOut const* cleanChildOut = output.get(cleanChild);
+  LayoutOut const* cleanGrandchildOut = output.get(cleanGrandchild);
+  REQUIRE(cleanChildOut);
+  REQUIRE(cleanGrandchildOut);
+  float cleanChildBefore = cleanChildOut->absX;
+  float cleanGrandchildBefore = cleanGrandchildOut->absX;
+
+  frame.clearNodeDirty(root);
+  frame.clearNodeDirty(dirtyChild);
+  frame.clearNodeDirty(cleanChild);
+  frame.clearNodeDirty(cleanGrandchild);
+
+  frame.getNode(dirtyChild)->localX = 18.0f;
+  frame.markNodeDirty(dirtyChild, DirtyFlags::Layout);
+  frame.getNode(cleanChild)->localX = 90.0f;
+  frame.getNode(cleanGrandchild)->localX = 9.0f;
+
+  engine.layout(frame, output);
+
+  LayoutOut const* dirtyAfter = output.get(dirtyChild);
+  LayoutOut const* cleanAfter = output.get(cleanChild);
+  LayoutOut const* cleanGrandAfter = output.get(cleanGrandchild);
+  REQUIRE(dirtyAfter);
+  REQUIRE(cleanAfter);
+  REQUIRE(cleanGrandAfter);
+  CHECK(near(dirtyAfter->absX, 18.0f));
+  CHECK(near(cleanAfter->absX, cleanChildBefore));
+  CHECK(near(cleanGrandAfter->absX, cleanGrandchildBefore));
+
+  frame.markNodeDirty(cleanChild, DirtyFlags::Layout);
+  engine.layout(frame, output);
+
+  cleanAfter = output.get(cleanChild);
+  cleanGrandAfter = output.get(cleanGrandchild);
+  REQUIRE(cleanAfter);
+  REQUIRE(cleanGrandAfter);
+  CHECK(near(cleanAfter->absX, 90.0f));
+  CHECK(near(cleanGrandAfter->absX, 99.0f));
+}
+
+TEST_CASE("stack parents conservatively recompute siblings") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 100.0f, 100.0f);
+  Node* rootNode = frame.getNode(root);
+  rootNode->layout = LayoutType::VerticalStack;
+
+  NodeId first = makeNode(frame, 20.0f, 10.0f);
+  NodeId second = makeNode(frame, 20.0f, 10.0f);
+  frame.addChild(root, first);
+  frame.addChild(root, second);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  frame.clearNodeDirty(root);
+  frame.clearNodeDirty(first);
+  frame.clearNodeDirty(second);
+
+  frame.getNode(first)->sizeHint.height.preferred = 30.0f;
+  frame.markNodeDirty(first, DirtyFlags::Layout);
+  frame.getNode(second)->localX = 11.0f;
+
+  engine.layout(frame, output);
+
+  LayoutOut const* secondOut = output.get(second);
+  REQUIRE(secondOut);
+  CHECK(near(secondOut->absX, 11.0f));
+}
+
 TEST_SUITE_END();

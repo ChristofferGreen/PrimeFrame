@@ -43,6 +43,12 @@ struct LayoutOptions {
 class LayoutEngine {
 public:
   void layout(Frame const& frame, LayoutOutput& output, LayoutOptions const& options = {});
+
+private:
+  LayoutOutput cachedOutput_;
+  std::vector<uint32_t> cachedGenerations_;
+  LayoutOptions cachedOptions_{};
+  bool hasCachedLayout_ = false;
 };
 
 struct RoundedRect {

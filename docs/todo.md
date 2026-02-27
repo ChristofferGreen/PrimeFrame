@@ -31,7 +31,7 @@ Legend:
 24. ☐ Add example usage in `examples/` to build a small UI tree and render output.
 25. ☐ Final pass: validate naming rules, add minimal API docs, and run tests.
 26. ☑ Add node and primitive dirty flags (`Structure`, `Layout`, `Visual`, `Input`) and propagate them in all `Frame` mutation paths.
-27. ☐ Implement subtree layout invalidation so `LayoutEngine` recomputes only dirty branches.
+27. ☑ Implement subtree layout invalidation so `LayoutEngine` recomputes only dirty branches.
 28. ☐ Add reusable layout scratch buffers to eliminate per-frame temporary allocations in hot layout paths.
 29. ☐ Add flatten command-range patching so flatten updates only dirty nodes instead of full-tree traversal.
 30. ☐ Derive `RenderBatch::revision` from internal dirty state instead of caller-managed toggles.

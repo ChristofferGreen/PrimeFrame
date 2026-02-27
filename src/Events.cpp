@@ -48,6 +48,12 @@ NodeId EventRouter::rootForNode(Frame const& frame, NodeId node) const {
 NodeId EventRouter::hitTest(Frame const& frame, LayoutOutput const& layout, float x, float y) const {
   NodeId best{};
   uint32_t bestOrder = 0;
+  uint32_t hitTestCost = 0;
+
+  auto contains = [&](LayoutOut const& out) {
+    hitTestCost++;
+    return point_in_layout(out, x, y);
+  };
 
   for (NodeId root : frame.roots()) {
     Node const* rootNode = frame.getNode(root);
@@ -55,7 +61,7 @@ NodeId EventRouter::hitTest(Frame const& frame, LayoutOutput const& layout, floa
     if (!rootNode || !rootOut) {
       continue;
     }
-    if (!point_in_layout(*rootOut, x, y)) {
+    if (!contains(*rootOut)) {
       continue;
     }
 
@@ -65,7 +71,7 @@ NodeId EventRouter::hitTest(Frame const& frame, LayoutOutput const& layout, floa
       NodeId current = stack.back();
       stack.pop_back();
       LayoutOut const* out = layout.get(current);
-      if (!out || !point_in_layout(*out, x, y)) {
+      if (!out || !contains(*out)) {
         continue;
       }
       Node const* node = frame.getNode(current);
@@ -86,16 +92,23 @@ NodeId EventRouter::hitTest(Frame const& frame, LayoutOutput const& layout, floa
     }
   }
 
+  recordHitTestCost(hitTestCost);
   return best;
 }
 
 NodeId EventRouter::hitTestViewport(Frame const& frame, LayoutOutput const& layout, float x, float y) const {
   NodeId best{};
   uint32_t bestOrder = 0;
+  uint32_t hitTestCost = 0;
+
+  auto contains = [&](LayoutOut const& out) {
+    hitTestCost++;
+    return point_in_layout(out, x, y);
+  };
 
   for (NodeId root : frame.roots()) {
     LayoutOut const* rootOut = layout.get(root);
-    if (!rootOut || !point_in_layout(*rootOut, x, y)) {
+    if (!rootOut || !contains(*rootOut)) {
       continue;
     }
 
@@ -109,7 +122,7 @@ NodeId EventRouter::hitTestViewport(Frame const& frame, LayoutOutput const& layo
       if (!out || !node) {
         continue;
       }
-      if (!point_in_layout(*out, x, y)) {
+      if (!contains(*out)) {
         continue;
       }
       if (node->isViewport && node->hitTestVisible) {
@@ -126,6 +139,7 @@ NodeId EventRouter::hitTestViewport(Frame const& frame, LayoutOutput const& layo
     }
   }
 
+  recordHitTestCost(hitTestCost);
   return best;
 }
 
@@ -333,6 +347,20 @@ NodeId EventRouter::capturedNode(int pointerId) const {
 
 bool EventRouter::hasCaptures() const {
   return !captures_.empty();
+}
+
+EventDiagnostics EventRouter::diagnostics() const {
+  return diagnostics_;
+}
+
+void EventRouter::resetDiagnostics() {
+  diagnostics_ = {};
+}
+
+void EventRouter::recordHitTestCost(uint32_t cost) const {
+  diagnostics_.hitTestQueries++;
+  diagnostics_.hitTestCost += cost;
+  diagnostics_.lastHitTestCost = cost;
 }
 
 } // namespace PrimeFrame

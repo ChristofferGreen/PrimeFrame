@@ -505,4 +505,35 @@ TEST_CASE("scroll routes to topmost viewport") {
   CHECK(frontScroll);
 }
 
+TEST_CASE("event diagnostics track hit-test cost") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 100.0f, 100.0f);
+  NodeId child = makeNode(frame, 20.0f, 20.0f);
+  frame.addChild(root, child);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  EventRouter router;
+  Event scroll;
+  scroll.type = EventType::PointerScroll;
+  scroll.x = 2.0f;
+  scroll.y = 2.0f;
+  scroll.scrollY = 1.0f;
+  router.dispatch(scroll, frame, output, nullptr);
+
+  EventDiagnostics diagnostics = router.diagnostics();
+  CHECK(diagnostics.hitTestQueries == 2);
+  CHECK(diagnostics.hitTestCost >= diagnostics.lastHitTestCost);
+  CHECK(diagnostics.lastHitTestCost > 0);
+  CHECK(diagnostics.averageHitTestCost() >= 1.0);
+
+  router.resetDiagnostics();
+  diagnostics = router.diagnostics();
+  CHECK(diagnostics.hitTestQueries == 0);
+  CHECK(diagnostics.hitTestCost == 0);
+  CHECK(diagnostics.lastHitTestCost == 0);
+}
+
 TEST_SUITE_END();

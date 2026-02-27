@@ -303,6 +303,59 @@ TEST_CASE("reuse optimized remains safe when frame becomes dirty") {
   CHECK(batch.patchedSubtreeCount == 1);
 }
 
+TEST_CASE("flatten diagnostics track updates and optimized reuse hit rate") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 30.0f, 30.0f);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode != nullptr);
+
+  Primitive prim;
+  prim.type = PrimitiveType::Rect;
+  PrimitiveId pid = frame.addPrimitive(prim);
+  rootNode->primitives.push_back(pid);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  RenderBatch batch;
+  FlattenOptions options;
+  options.reuseOptimized = true;
+
+  flattenToRenderBatch(frame, output, batch, options);
+  CHECK(batch.diagnostics.lastCommandUpdates == 1);
+  CHECK(batch.diagnostics.commandUpdates == 1);
+  CHECK(batch.diagnostics.optimizedReuseAttempts == 1);
+  CHECK(batch.diagnostics.optimizedReuseHits == 0);
+  CHECK(batch.diagnostics.optimizedReuseHitRate() == doctest::Approx(0.0));
+
+  frame.clearNodeDirty(root);
+  frame.clearPrimitiveDirty(pid);
+
+  flattenToRenderBatch(frame, output, batch, options);
+  CHECK(batch.diagnostics.lastCommandUpdates == 0);
+  CHECK(batch.diagnostics.commandUpdates == 1);
+  CHECK(batch.diagnostics.optimizedReuseAttempts == 2);
+  CHECK(batch.diagnostics.optimizedReuseHits == 1);
+  CHECK(batch.diagnostics.optimizedReuseHitRate() == doctest::Approx(0.5));
+
+  rootNode->localX = 6.0f;
+  frame.markNodeDirty(root, DirtyFlags::Layout);
+  engine.layout(frame, output);
+
+  flattenToRenderBatch(frame, output, batch, options);
+  CHECK(batch.diagnostics.lastCommandUpdates == 1);
+  CHECK(batch.diagnostics.commandUpdates == 2);
+  CHECK(batch.diagnostics.optimizedReuseAttempts == 3);
+  CHECK(batch.diagnostics.optimizedReuseHits == 2);
+  CHECK(batch.diagnostics.optimizedReuseHitRate() == doctest::Approx(2.0 / 3.0));
+
+  batch.clear();
+  CHECK(batch.diagnostics.commandUpdates == 0);
+  CHECK(batch.diagnostics.optimizedReuseAttempts == 0);
+  CHECK(batch.diagnostics.optimizedReuseHits == 0);
+}
+
 TEST_CASE("command range patch updates dirty subtree only") {
   Frame frame;
   NodeId root = makeRoot(frame, 100.0f, 100.0f);

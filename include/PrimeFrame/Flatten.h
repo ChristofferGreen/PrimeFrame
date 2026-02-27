@@ -33,10 +33,27 @@ struct DrawCommand {
   std::string text;
 };
 
+struct FlattenDiagnostics {
+  uint64_t commandUpdates = 0;
+  uint32_t lastCommandUpdates = 0;
+  uint64_t optimizedReuseAttempts = 0;
+  uint64_t optimizedReuseHits = 0;
+
+  double optimizedReuseHitRate() const {
+    if (optimizedReuseAttempts == 0) {
+      return 0.0;
+    }
+    return static_cast<double>(optimizedReuseHits) / static_cast<double>(optimizedReuseAttempts);
+  }
+
+  void reset() { *this = {}; }
+};
+
 struct RenderBatch {
   std::vector<DrawCommand> commands;
   std::vector<NodeCommandRange> nodeRanges;
   std::vector<NodeId> cachedRoots;
+  FlattenDiagnostics diagnostics;
   uint64_t revision = 0;
   bool reuseOptimized = false;
   bool emitImagePlaceholder = false;
@@ -57,6 +74,7 @@ struct RenderBatch {
     usedCommandRangePatch = false;
     patchedSubtreeCount = 0;
     imagesSkipped = 0;
+    diagnostics.reset();
   }
 };
 

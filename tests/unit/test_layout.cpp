@@ -368,4 +368,41 @@ TEST_CASE("vertical stack stretch remains deterministic across frames") {
   CHECK(near(secondOut->absY, 30.0f));
 }
 
+TEST_CASE("layout diagnostics count recomputed visits") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 120.0f, 80.0f);
+  NodeId childA = makeNode(frame, 20.0f, 20.0f);
+  NodeId childB = makeNode(frame, 20.0f, 20.0f);
+  frame.addChild(root, childA);
+  frame.addChild(root, childB);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+  LayoutDiagnostics first = engine.diagnostics();
+  CHECK(first.lastLayoutVisits >= 3);
+  CHECK(first.totalLayoutVisits == first.lastLayoutVisits);
+
+  frame.clearNodeDirty(root);
+  frame.clearNodeDirty(childA);
+  frame.clearNodeDirty(childB);
+
+  engine.layout(frame, output);
+  LayoutDiagnostics second = engine.diagnostics();
+  CHECK(second.lastLayoutVisits == 0);
+  CHECK(second.totalLayoutVisits == first.totalLayoutVisits);
+
+  Node* childANode = frame.getNode(childA);
+  REQUIRE(childANode != nullptr);
+  childANode->localX = 9.0f;
+  frame.markNodeDirty(childA, DirtyFlags::Layout);
+  engine.layout(frame, output);
+
+  LayoutDiagnostics third = engine.diagnostics();
+  CHECK(third.lastLayoutVisits >= 1);
+  CHECK(third.lastLayoutVisits < first.lastLayoutVisits);
+  CHECK(third.totalLayoutVisits ==
+        first.totalLayoutVisits + static_cast<uint64_t>(third.lastLayoutVisits));
+}
+
 TEST_SUITE_END();

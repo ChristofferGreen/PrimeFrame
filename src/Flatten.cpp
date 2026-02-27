@@ -269,7 +269,8 @@ void rebuild_full_batch(Frame const& frame, LayoutOutput const& layout, RenderBa
 }
 
 bool patch_dirty_subtrees(Frame const& frame, LayoutOutput const& layout, RenderBatch& batch,
-                          FlattenOptions const& options, bool& didChange) {
+                          FlattenOptions const& options, bool& didChange, uint32_t& commandUpdates) {
+  commandUpdates = 0;
   if (!batch.hasRangeCache) {
     return false;
   }
@@ -348,6 +349,8 @@ bool patch_dirty_subtrees(Frame const& frame, LayoutOutput const& layout, Render
                          static_cast<int64_t>(oldRange.imagesSkipped) +
                          static_cast<int64_t>(patch.imagesSkipped);
     batch.imagesSkipped = imageDelta > 0 ? static_cast<uint32_t>(imageDelta) : 0u;
+    uint32_t updatedCount = std::max(oldRange.count, static_cast<uint32_t>(patch.commands.size()));
+    commandUpdates += updatedCount;
     patchedCount++;
   }
 
@@ -364,12 +367,23 @@ void flattenToRenderBatch(Frame const& frame, LayoutOutput const& layout, Render
   batch.reuseOptimized = options.reuseOptimized;
   batch.usedCommandRangePatch = false;
   batch.patchedSubtreeCount = 0;
+  uint32_t commandUpdatesThisRun = 0;
+  if (options.reuseOptimized) {
+    batch.diagnostics.optimizedReuseAttempts++;
+  }
 
   bool didChange = true;
-  if (!patch_dirty_subtrees(frame, layout, batch, options, didChange)) {
+  if (!patch_dirty_subtrees(frame, layout, batch, options, didChange, commandUpdatesThisRun)) {
+    uint32_t previousCommands = static_cast<uint32_t>(batch.commands.size());
     rebuild_full_batch(frame, layout, batch, options);
+    commandUpdatesThisRun = std::max(previousCommands, static_cast<uint32_t>(batch.commands.size()));
     didChange = true;
+  } else if (options.reuseOptimized) {
+    batch.diagnostics.optimizedReuseHits++;
   }
+
+  batch.diagnostics.lastCommandUpdates = commandUpdatesThisRun;
+  batch.diagnostics.commandUpdates += commandUpdatesThisRun;
 
   if (didChange) {
     batch.revision++;

@@ -3,6 +3,7 @@
 #include "PrimeFrame/Frame.h"
 #include "PrimeFrame/Types.h"
 
+#include <cstdint>
 #include <span>
 #include <vector>
 
@@ -47,9 +48,16 @@ struct LayoutMeasureResult {
   float contentH = 0.0f;
 };
 
+struct LayoutDiagnostics {
+  uint64_t totalLayoutVisits = 0;
+  uint32_t lastLayoutVisits = 0;
+};
+
 class LayoutEngine {
 public:
   void layout(Frame const& frame, LayoutOutput& output, LayoutOptions const& options = {});
+  LayoutDiagnostics diagnostics() const { return diagnostics_; }
+  void resetDiagnostics() { diagnostics_ = {}; }
 
 private:
   LayoutOutput cachedOutput_;
@@ -58,6 +66,7 @@ private:
   std::vector<LayoutMeasureResult> measuredScratch_;
   std::vector<uint8_t> measureStateScratch_;
   std::vector<uint32_t> cachedGenerations_;
+  LayoutDiagnostics diagnostics_{};
   LayoutOptions cachedOptions_{};
   bool hasCachedLayout_ = false;
 };

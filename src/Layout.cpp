@@ -434,7 +434,8 @@ static void arrange_node(Frame const& frame, NodeId id,
                          bool parentVisible,
                          ThemeId parentTheme,
                          bool forceRecompute,
-                         uint32_t& orderCounter) {
+                         uint32_t& orderCounter,
+                         uint32_t& layoutVisits) {
   Node const* node = frame.getNode(id);
   if (!node) {
     return;
@@ -450,6 +451,7 @@ static void arrange_node(Frame const& frame, NodeId id,
       has_cached_node(id, cachedOutput, cachedGenerations, cacheEnabled)) {
     return;
   }
+  layoutVisits++;
 
   LayoutOut previous = *out;
   bool hadCachedOutput = has_cached_node(id, cachedOutput, cachedGenerations, cacheEnabled);
@@ -521,7 +523,7 @@ static void arrange_node(Frame const& frame, NodeId id,
                    subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    absX, absY,
                    childMeasure.width, childMeasure.height,
-                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter);
+                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter, layoutVisits);
     }
   } else if (node->layout == LayoutType::Overlay) {
     for (NodeId child : node->children) {
@@ -533,7 +535,7 @@ static void arrange_node(Frame const& frame, NodeId id,
                    subtreeDirtyState, explicitDirty, cachedOutput, cachedGenerations, cacheEnabled,
                    innerX, innerY,
                    childMeasure.width, childMeasure.height,
-                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter);
+                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter, layoutVisits);
       LayoutOut const* childOut = output.get(child);
       if (childOut) {
         contentW = std::max(contentW, childOut->absX + childOut->absW - innerX);
@@ -614,7 +616,7 @@ static void arrange_node(Frame const& frame, NodeId id,
                    childX, childY,
                    vertical ? cross : primary,
                    vertical ? primary : cross,
-                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter);
+                   effectiveClip, visible, resolvedTheme, forceChildren, orderCounter, layoutVisits);
 
       LayoutOut const* childOut = output.get(childId);
       if (childOut) {
@@ -747,6 +749,7 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
   ClipRectF noClip;
   ThemeId rootTheme = DefaultThemeId;
   uint32_t arrangeCounter = 0;
+  uint32_t layoutVisitsThisRun = 0;
 
   for (NodeId root : frame.roots()) {
     Node const* node = frame.getNode(root);
@@ -763,7 +766,7 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
                  &cachedOutput_, cachedGenerations_, cacheEnabledThisRun,
                  0.0f, 0.0f,
                  rootW, rootH,
-                 noClip, true, rootTheme, optionsChanged, arrangeCounter);
+                 noClip, true, rootTheme, optionsChanged, arrangeCounter, layoutVisitsThisRun);
   }
 
   uint32_t orderCounter = 0;
@@ -784,6 +787,8 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
   }
   cachedOptions_ = options;
   hasCachedLayout_ = true;
+  diagnostics_.lastLayoutVisits = layoutVisitsThisRun;
+  diagnostics_.totalLayoutVisits += layoutVisitsThisRun;
 }
 
 RoundedRect roundRect(float x, float y, float w, float h) {

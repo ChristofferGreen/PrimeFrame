@@ -536,4 +536,90 @@ TEST_CASE("event diagnostics track hit-test cost") {
   CHECK(diagnostics.lastHitTestCost == 0);
 }
 
+TEST_CASE("hit test uses rounded node endpoints") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 20.0f, 20.0f);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode != nullptr);
+  rootNode->hitTestVisible = false;
+
+  NodeId child = makeNode(frame, 1.0f, 1.0f);
+  Node* childNode = frame.getNode(child);
+  REQUIRE(childNode != nullptr);
+  childNode->localX = 0.51f;
+  childNode->localY = 0.51f;
+
+  bool called = false;
+  Callback cb;
+  cb.onEvent = [&](Event const& event) {
+    called = event.type == EventType::PointerDown;
+    return called;
+  };
+  childNode->callbacks = frame.addCallback(cb);
+  frame.addChild(root, child);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  EventRouter router;
+  Event down;
+  down.type = EventType::PointerDown;
+  down.x = 0.75f;
+  down.y = 0.75f;
+  CHECK_FALSE(router.dispatch(down, frame, output, nullptr));
+  CHECK_FALSE(called);
+
+  down.x = 1.1f;
+  down.y = 1.1f;
+  CHECK(router.dispatch(down, frame, output, nullptr));
+  CHECK(called);
+}
+
+TEST_CASE("hit test uses rounded clip endpoints") {
+  Frame frame;
+  NodeId root = makeRoot(frame, 1.0f, 1.0f);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode != nullptr);
+  rootNode->localX = 0.51f;
+  rootNode->localY = 0.51f;
+  rootNode->clipChildren = true;
+  rootNode->hitTestVisible = false;
+
+  NodeId child = makeNode(frame, 5.0f, 5.0f);
+  Node* childNode = frame.getNode(child);
+  REQUIRE(childNode != nullptr);
+  childNode->localX = -0.4f;
+  childNode->localY = -0.4f;
+
+  int hitCount = 0;
+  Callback cb;
+  cb.onEvent = [&](Event const& event) {
+    if (event.type == EventType::PointerDown) {
+      hitCount++;
+      return true;
+    }
+    return false;
+  };
+  childNode->callbacks = frame.addCallback(cb);
+  frame.addChild(root, child);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  EventRouter router;
+  Event down;
+  down.type = EventType::PointerDown;
+  down.x = 0.9f;
+  down.y = 0.9f;
+  CHECK_FALSE(router.dispatch(down, frame, output, nullptr));
+  CHECK(hitCount == 0);
+
+  down.x = 1.1f;
+  down.y = 1.1f;
+  CHECK(router.dispatch(down, frame, output, nullptr));
+  CHECK(hitCount == 1);
+}
+
 TEST_SUITE_END();

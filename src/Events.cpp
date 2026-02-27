@@ -9,13 +9,21 @@ static bool point_in_layout(LayoutOut const& out, float x, float y) {
   if (!out.visible || out.absW <= 0.0f || out.absH <= 0.0f) {
     return false;
   }
-  float x1 = out.absX + out.absW;
-  float y1 = out.absY + out.absH;
-  if (x < out.absX || x >= x1 || y < out.absY || y >= y1) {
+  RoundedRect bounds = roundRect(out.absX, out.absY, out.absW, out.absH);
+  if (bounds.x0 >= bounds.x1 || bounds.y0 >= bounds.y1) {
+    return false;
+  }
+  if (x < static_cast<float>(bounds.x0) || x >= static_cast<float>(bounds.x1) ||
+      y < static_cast<float>(bounds.y0) || y >= static_cast<float>(bounds.y1)) {
     return false;
   }
   if (out.clipEnabled) {
-    if (x < out.clipX0 || x >= out.clipX1 || y < out.clipY0 || y >= out.clipY1) {
+    RoundedRect clip = roundRect(out.clipX0, out.clipY0, out.clipX1, out.clipY1, true);
+    if (clip.x0 >= clip.x1 || clip.y0 >= clip.y1) {
+      return false;
+    }
+    if (x < static_cast<float>(clip.x0) || x >= static_cast<float>(clip.x1) ||
+        y < static_cast<float>(clip.y0) || y >= static_cast<float>(clip.y1)) {
       return false;
     }
   }

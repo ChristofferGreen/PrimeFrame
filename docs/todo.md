@@ -16,7 +16,7 @@ Legend:
 9. ☑ Add viewport handling: content size computation, scroll offsets, clip rect emission.
 10. ☑ Implement layout traversal, local order assignment, and visibility propagation.
 11. ☑ Add layout unit tests for all layout types and constraint cases in `tests/unit`.
-12. ◐ Implement hit-test rect building using rounded endpoints and clipping rules (clipping and ordering are implemented; rounded-endpoint parity with flatten remains).
+12. ☑ Implement hit-test rect building using rounded endpoints and clipping rules.
 13. ☑ Implement `EventRouter` with capture, bubbling, pointer id isolation, and scroll routing.
 14. ☑ Add focus manager: focusable nodes, tab order, active root policy, and focus retention.
 15. ☑ Add event routing unit tests: capture, bubbling stop, clipping exclusion, and focus routing.
@@ -43,7 +43,6 @@ Legend:
 
 ## Remaining Architecture Priorities
 
-1. P0: Finish rounded-endpoint hit-test parity with flatten output and add regression tests.
-2. P1: Implement text shaping interface/cache key pipeline and adapter wiring to PrimeManifest text APIs.
-3. P1: Expand text tests for wrapping/newlines/cache hit/miss/invalidation behavior.
-4. P2: Complete final API docs and naming conformance audit once text pipeline work lands.
+1. P1: Implement text shaping interface/cache key pipeline and adapter wiring to PrimeManifest text APIs.
+2. P1: Expand text tests for wrapping/newlines/cache hit/miss/invalidation behavior.
+3. P2: Complete final API docs and naming conformance audit once text pipeline work lands.

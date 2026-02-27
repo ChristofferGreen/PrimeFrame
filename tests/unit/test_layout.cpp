@@ -175,6 +175,61 @@ TEST_CASE("text measure") {
   CHECK(out->absW < 19.0f);
 }
 
+TEST_CASE("text measure wraps when max width is constrained") {
+  Frame frame;
+  NodeId root = frame.createNode();
+  frame.addRoot(root);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode != nullptr);
+  rootNode->layout = LayoutType::None;
+  rootNode->theme = addTestTheme(frame, 10.0f);
+
+  Primitive prim;
+  prim.type = PrimitiveType::Text;
+  prim.textBlock.text = "AAAAA";
+  prim.textBlock.wrap = WrapMode::Character;
+  prim.textBlock.maxWidth = 12.0f;
+  prim.textStyle.token = 0;
+  PrimitiveId pid = frame.addPrimitive(prim);
+  rootNode->primitives.push_back(pid);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  LayoutOut const* out = output.get(root);
+  REQUIRE(out != nullptr);
+  CHECK(near(out->absW, 12.0f));
+  CHECK(near(out->absH, 36.0f));
+}
+
+TEST_CASE("text measure handles explicit newline breaks") {
+  Frame frame;
+  NodeId root = frame.createNode();
+  frame.addRoot(root);
+  Node* rootNode = frame.getNode(root);
+  REQUIRE(rootNode != nullptr);
+  rootNode->layout = LayoutType::None;
+  rootNode->theme = addTestTheme(frame, 10.0f);
+
+  Primitive prim;
+  prim.type = PrimitiveType::Text;
+  prim.textBlock.text = "AA\nA";
+  prim.textBlock.wrap = WrapMode::None;
+  prim.textStyle.token = 0;
+  PrimitiveId pid = frame.addPrimitive(prim);
+  rootNode->primitives.push_back(pid);
+
+  LayoutEngine engine;
+  LayoutOutput output;
+  engine.layout(frame, output);
+
+  LayoutOut const* out = output.get(root);
+  REQUIRE(out != nullptr);
+  CHECK(near(out->absW, 12.0f));
+  CHECK(near(out->absH, 24.0f));
+}
+
 TEST_CASE("round rect") {
   RoundedRect rect = roundRect(0.4f, 1.4f, 10.4f, 11.4f, true);
   CHECK(rect.x0 == 0);

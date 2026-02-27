@@ -17,6 +17,7 @@ cmake --build build-release
 Optional configuration:
 - `-DPRIMEFRAME_BUILD_TESTS=ON/OFF` toggles tests.
 - `-DPRIMEFRAME_BUILD_EXAMPLES=ON/OFF` toggles example binaries.
+- `-DPRIMEFRAME_BUILD_BENCHMARKS=ON/OFF` toggles benchmark binaries.
 
 ## Tests
 
@@ -34,3 +35,18 @@ Or run the test binary directly:
 
 ## Docs
 - `docs/ui-render-plan.md`
+
+## Benchmarks
+
+Run the benchmark binary from a build directory:
+
+```sh
+./primeframe_bench
+```
+
+Optional flags:
+- `--warmup N`
+- `--frames N`
+- `--static N`
+- `--medium N`
+- `--stress N`

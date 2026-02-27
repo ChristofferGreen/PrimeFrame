@@ -15,7 +15,7 @@ Defines naming and coding rules plus build/test entrypoints for contributors wor
 ## Build/test workflow
 - Debug: `cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug` then `cmake --build build-debug`.
 - Release: `cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release` then `cmake --build build-release`.
-- Options: `-DPRIMEFRAME_BUILD_TESTS=ON/OFF`, `-DPRIMEFRAME_BUILD_EXAMPLES=ON/OFF`.
+- Options: `-DPRIMEFRAME_BUILD_TESTS=ON/OFF`, `-DPRIMEFRAME_BUILD_EXAMPLES=ON/OFF`, `-DPRIMEFRAME_BUILD_BENCHMARKS=ON/OFF`.
 - Tests: from a build dir, run `ctest --output-on-failure` or execute `./PrimeFrame_tests` directly.
 
 ## Tests

@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "PrimeFrame/Events.h"
+#include "PrimeFrame/Benchmark.h"
 #include "PrimeFrame/Flatten.h"
 #include "PrimeFrame/Focus.h"
 #include "PrimeFrame/Frame.h"

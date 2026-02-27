@@ -23,6 +23,7 @@ endfunction()
 
 set(PRIMEFRAME_SOURCES
   src/PrimeFrame.cpp
+  src/Benchmark.cpp
   src/Frame.cpp
   src/Layout.cpp
   src/Theme.cpp
@@ -53,11 +54,20 @@ if(PRIMEFRAME_BUILD_TESTS)
     tests/unit/test_events.cpp
     tests/unit/test_focus.cpp
     tests/unit/test_flatten.cpp
+    tests/unit/test_benchmark.cpp
   )
   target_link_libraries(PrimeFrame_tests PRIVATE PrimeFrame)
   target_include_directories(PrimeFrame_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
   pf_require_cxx23(PrimeFrame_tests)
   add_test(NAME PrimeFrame_tests COMMAND $<TARGET_FILE:PrimeFrame_tests>)
+endif()
+
+option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)
+if(PRIMEFRAME_BUILD_BENCHMARKS)
+  add_executable(primeframe_bench benchmarks/primeframe_bench.cpp)
+  target_link_libraries(primeframe_bench PRIVATE PrimeFrame)
+  target_include_directories(primeframe_bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  pf_require_cxx23(primeframe_bench)
 endif()
 
 option(PRIMEFRAME_BUILD_EXAMPLES "Build PrimeFrame example apps" OFF)

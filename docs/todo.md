@@ -36,7 +36,7 @@ Legend:
 29. ☑ Add flatten command-range patching so flatten updates only dirty nodes instead of full-tree traversal.
 30. ☑ Derive `RenderBatch::revision` from internal dirty state instead of caller-managed toggles.
 31. ☑ Add a first-class PrimeFrame-to-PrimeManifest adapter module and move conversion logic out of `examples/`.
-32. ☐ Add performance benchmarks for static UI, medium dynamic scenes, and a ~250k-item stress scene.
+32. ☑ Add performance benchmarks for static UI, medium dynamic scenes, and a ~250k-item stress scene.
 33. ☐ Add tests proving no-change frames keep revision stable and safely reuse optimized batches.
 34. ☐ Add runtime diagnostics counters for layout visits, flattened command updates, optimized reuse hit rate, and event hit-test cost.
 35. ☐ Reconcile this plan with implemented reality by marking completed items and re-prioritizing remaining architecture work.

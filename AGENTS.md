@@ -19,8 +19,8 @@ Defines naming and coding rules plus build/test entrypoints for contributors wor
 - Tests: from a build dir, run `ctest --output-on-failure` or execute `./PrimeFrame_tests` directly.
 
 ## Tests
-- Unit tests live in `tests/unit` and use `PF_TEST(group, name)` plus `PF_CHECK`.
-- Keep test groups under 100 cases (enforced in `tests/unit/test_main.cpp`).
+- Unit tests live in `tests/unit` and use doctest macros (`TEST_CASE`, `CHECK`, `REQUIRE`).
+- Keep test files focused and avoid large, catch-all suites.
 
 ## Code guidelines
 - Target C++23; prefer value semantics, RAII, `std::span`, and `std::optional`/`std::expected`.

@@ -44,6 +44,41 @@ enum class LayoutType : uint8_t {
   Overlay
 };
 
+enum class DirtyFlags : uint8_t {
+  None = 0,
+  Structure = 1u << 0u,
+  Layout = 1u << 1u,
+  Visual = 1u << 2u,
+  Input = 1u << 3u,
+  All = 0x0Fu
+};
+
+constexpr DirtyFlags operator|(DirtyFlags lhs, DirtyFlags rhs) {
+  return static_cast<DirtyFlags>(static_cast<uint8_t>(lhs) | static_cast<uint8_t>(rhs));
+}
+
+constexpr DirtyFlags operator&(DirtyFlags lhs, DirtyFlags rhs) {
+  return static_cast<DirtyFlags>(static_cast<uint8_t>(lhs) & static_cast<uint8_t>(rhs));
+}
+
+constexpr DirtyFlags operator~(DirtyFlags value) {
+  return static_cast<DirtyFlags>(~static_cast<uint8_t>(value));
+}
+
+inline DirtyFlags& operator|=(DirtyFlags& lhs, DirtyFlags rhs) {
+  lhs = lhs | rhs;
+  return lhs;
+}
+
+inline DirtyFlags& operator&=(DirtyFlags& lhs, DirtyFlags rhs) {
+  lhs = lhs & rhs;
+  return lhs;
+}
+
+constexpr bool anyDirty(DirtyFlags value, DirtyFlags mask = DirtyFlags::All) {
+  return static_cast<uint8_t>(value & mask) != 0u;
+}
+
 struct Insets {
   float left = 0.0f;
   float top = 0.0f;

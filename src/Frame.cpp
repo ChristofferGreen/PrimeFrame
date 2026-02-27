@@ -4,6 +4,26 @@
 
 namespace PrimeFrame {
 
+namespace {
+
+void applyNodeDirty(Node& node, DirtyFlags flags) {
+  node.dirtyFlags |= flags;
+}
+
+void clearNodeDirtyFlags(Node& node, DirtyFlags flags) {
+  node.dirtyFlags &= ~flags;
+}
+
+void applyPrimitiveDirty(Primitive& primitive, DirtyFlags flags) {
+  primitive.dirtyFlags |= flags;
+}
+
+void clearPrimitiveDirtyFlags(Primitive& primitive, DirtyFlags flags) {
+  primitive.dirtyFlags &= ~flags;
+}
+
+} // namespace
+
 Frame::Frame() {
   Theme defaultTheme;
   defaultTheme.name = "Default";
@@ -62,6 +82,7 @@ bool Frame::destroyNode(NodeId id) {
     if (isAlive(child)) {
       NodeSlot& childSlot = nodes_[child.index];
       childSlot.node.parent = NodeId{};
+      applyNodeDirty(childSlot.node, DirtyFlags::All);
     }
   }
 
@@ -100,7 +121,7 @@ bool Frame::addChild(NodeId parent, NodeId child) {
     if (cursor == child) {
       return false;
     }
-    Node const* cursorNode = getNode(cursor);
+    Node const* cursorNode = static_cast<Frame const&>(*this).getNode(cursor);
     if (!cursorNode) {
       break;
     }
@@ -118,6 +139,8 @@ bool Frame::addChild(NodeId parent, NodeId child) {
   parentNode.children.push_back(child);
   childNode.parent = parent;
   removeRoot(child);
+  applyNodeDirty(parentNode, DirtyFlags::All);
+  applyNodeDirty(childNode, DirtyFlags::All);
   return true;
 }
 
@@ -137,6 +160,8 @@ bool Frame::removeChild(NodeId parent, NodeId child) {
   if (childNode.parent == parent) {
     childNode.parent = NodeId{};
   }
+  applyNodeDirty(parentNode, DirtyFlags::All);
+  applyNodeDirty(childNode, DirtyFlags::All);
   return true;
 }
 
@@ -166,6 +191,7 @@ void Frame::addRoot(NodeId node) {
   removeRoot(node);
   nodeRef.parent = NodeId{};
   roots_.push_back(node);
+  applyNodeDirty(nodeRef, DirtyFlags::All);
 }
 
 bool Frame::removeRoot(NodeId node) {
@@ -174,6 +200,9 @@ bool Frame::removeRoot(NodeId node) {
     return false;
   }
   roots_.erase(it, roots_.end());
+  if (isAlive(node)) {
+    applyNodeDirty(nodes_[node.index].node, DirtyFlags::All);
+  }
   return true;
 }
 
@@ -188,10 +217,12 @@ bool Frame::moveRootToFront(NodeId node) {
   NodeId value = *it;
   roots_.erase(it);
   roots_.push_back(value);
+  applyNodeDirty(nodes_[node.index].node, DirtyFlags::All);
   return true;
 }
 
 PrimitiveId Frame::addPrimitive(Primitive primitive) {
+  applyPrimitiveDirty(primitive, DirtyFlags::All);
   primitives_.push_back(std::move(primitive));
   return static_cast<PrimitiveId>(primitives_.size() - 1);
 }
@@ -208,6 +239,27 @@ Primitive const* Frame::getPrimitive(PrimitiveId id) const {
     return nullptr;
   }
   return &primitives_[id];
+}
+
+void Frame::markPrimitiveDirty(PrimitiveId id, DirtyFlags flags) {
+  if (id >= primitives_.size()) {
+    return;
+  }
+  applyPrimitiveDirty(primitives_[id], flags);
+}
+
+void Frame::clearPrimitiveDirty(PrimitiveId id, DirtyFlags flags) {
+  if (id >= primitives_.size()) {
+    return;
+  }
+  clearPrimitiveDirtyFlags(primitives_[id], flags);
+}
+
+DirtyFlags Frame::primitiveDirtyFlags(PrimitiveId id) const {
+  if (id >= primitives_.size()) {
+    return DirtyFlags::None;
+  }
+  return primitives_[id].dirtyFlags;
 }
 
 CallbackId Frame::addCallback(Callback callback) {
@@ -246,6 +298,27 @@ Theme const* Frame::getTheme(ThemeId id) const {
     return nullptr;
   }
   return &themes_[id];
+}
+
+void Frame::markNodeDirty(NodeId id, DirtyFlags flags) {
+  if (!isAlive(id)) {
+    return;
+  }
+  applyNodeDirty(nodes_[id.index].node, flags);
+}
+
+void Frame::clearNodeDirty(NodeId id, DirtyFlags flags) {
+  if (!isAlive(id)) {
+    return;
+  }
+  clearNodeDirtyFlags(nodes_[id.index].node, flags);
+}
+
+DirtyFlags Frame::nodeDirtyFlags(NodeId id) const {
+  if (!isAlive(id)) {
+    return DirtyFlags::None;
+  }
+  return nodes_[id.index].node.dirtyFlags;
 }
 
 } // namespace PrimeFrame

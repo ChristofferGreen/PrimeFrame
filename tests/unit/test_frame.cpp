@@ -195,4 +195,90 @@ TEST_CASE("add child is no-op when already attached") {
   CHECK(parentNode->children.size() == 1);
 }
 
+TEST_CASE("node dirty flags propagate across hierarchy mutations") {
+  Frame frame;
+  NodeId parent = frame.createNode();
+  NodeId child = frame.createNode();
+
+  CHECK(frame.nodeDirtyFlags(parent) == DirtyFlags::All);
+  CHECK(frame.nodeDirtyFlags(child) == DirtyFlags::All);
+
+  frame.clearNodeDirty(parent);
+  frame.clearNodeDirty(child);
+
+  CHECK(frame.addChild(parent, child));
+  CHECK(frame.nodeDirtyFlags(parent) == DirtyFlags::All);
+  CHECK(frame.nodeDirtyFlags(child) == DirtyFlags::All);
+
+  frame.clearNodeDirty(parent);
+  frame.clearNodeDirty(child);
+
+  CHECK(frame.removeChild(parent, child));
+  CHECK(frame.nodeDirtyFlags(parent) == DirtyFlags::All);
+  CHECK(frame.nodeDirtyFlags(child) == DirtyFlags::All);
+}
+
+TEST_CASE("invalid hierarchy mutations do not set dirty flags") {
+  Frame frame;
+  NodeId parent = frame.createNode();
+  NodeId child = frame.createNode();
+  NodeId invalid{1234u, 1u};
+
+  frame.clearNodeDirty(parent);
+  frame.clearNodeDirty(child);
+
+  CHECK_FALSE(frame.removeChild(parent, child));
+  CHECK_FALSE(frame.addChild(parent, invalid));
+  CHECK_FALSE(frame.setParent(invalid, parent));
+
+  CHECK(frame.nodeDirtyFlags(parent) == DirtyFlags::None);
+  CHECK(frame.nodeDirtyFlags(child) == DirtyFlags::None);
+}
+
+TEST_CASE("root mutations mark node dirty") {
+  Frame frame;
+  NodeId rootA = frame.createNode();
+  NodeId rootB = frame.createNode();
+
+  frame.clearNodeDirty(rootA);
+  frame.clearNodeDirty(rootB);
+
+  frame.addRoot(rootA);
+  CHECK(frame.nodeDirtyFlags(rootA) == DirtyFlags::All);
+
+  frame.clearNodeDirty(rootA);
+  frame.addRoot(rootB);
+  frame.clearNodeDirty(rootA);
+  frame.clearNodeDirty(rootB);
+
+  CHECK(frame.moveRootToFront(rootA));
+  CHECK(frame.nodeDirtyFlags(rootA) == DirtyFlags::All);
+  CHECK(frame.nodeDirtyFlags(rootB) == DirtyFlags::None);
+
+  frame.clearNodeDirty(rootA);
+  CHECK(frame.removeRoot(rootA));
+  CHECK(frame.nodeDirtyFlags(rootA) == DirtyFlags::All);
+}
+
+TEST_CASE("manual mark and clear helpers update dirty flags") {
+  Frame frame;
+  NodeId node = frame.createNode();
+  frame.clearNodeDirty(node);
+  CHECK(frame.nodeDirtyFlags(node) == DirtyFlags::None);
+
+  frame.markNodeDirty(node, DirtyFlags::Layout);
+  CHECK(frame.nodeDirtyFlags(node) == DirtyFlags::Layout);
+
+  Primitive primitive;
+  primitive.dirtyFlags = DirtyFlags::None;
+  PrimitiveId primitiveId = frame.addPrimitive(primitive);
+  CHECK(frame.primitiveDirtyFlags(primitiveId) == DirtyFlags::All);
+
+  frame.clearPrimitiveDirty(primitiveId);
+  CHECK(frame.primitiveDirtyFlags(primitiveId) == DirtyFlags::None);
+
+  frame.markPrimitiveDirty(primitiveId, DirtyFlags::Visual | DirtyFlags::Input);
+  CHECK(frame.primitiveDirtyFlags(primitiveId) == (DirtyFlags::Visual | DirtyFlags::Input));
+}
+
 TEST_SUITE_END();

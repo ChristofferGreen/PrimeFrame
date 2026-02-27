@@ -50,6 +50,7 @@ struct Primitive {
   float offsetY = 0.0f;
   float width = 0.0f;
   float height = 0.0f;
+  DirtyFlags dirtyFlags = DirtyFlags::All;
 
   RectStyleRef rect;
   TextBlock textBlock;
@@ -62,6 +63,7 @@ struct Node {
   NodeId id{};
   NodeId parent{};
   std::vector<NodeId> children;
+  DirtyFlags dirtyFlags = DirtyFlags::All;
 
   LayoutType layout = LayoutType::None;
   SizeHint sizeHint;
@@ -112,6 +114,9 @@ public:
   PrimitiveId addPrimitive(Primitive primitive);
   Primitive* getPrimitive(PrimitiveId id);
   Primitive const* getPrimitive(PrimitiveId id) const;
+  void markPrimitiveDirty(PrimitiveId id, DirtyFlags flags = DirtyFlags::All);
+  void clearPrimitiveDirty(PrimitiveId id, DirtyFlags flags = DirtyFlags::All);
+  DirtyFlags primitiveDirtyFlags(PrimitiveId id) const;
 
   CallbackId addCallback(Callback callback);
   Callback* getCallback(CallbackId id);
@@ -127,6 +132,9 @@ public:
   std::span<Primitive const> primitives() const { return primitives_; }
   std::span<Callback const> callbacks() const { return callbacks_; }
   std::span<Theme const> themes() const { return themes_; }
+  void markNodeDirty(NodeId id, DirtyFlags flags = DirtyFlags::All);
+  void clearNodeDirty(NodeId id, DirtyFlags flags = DirtyFlags::All);
+  DirtyFlags nodeDirtyFlags(NodeId id) const;
 
   size_t nodeCount() const { return nodes_.size(); }
 

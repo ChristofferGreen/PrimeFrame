@@ -229,19 +229,19 @@ NodeId add_rect_node(Frame& frame, NodeId parent, float x, float y, float w, flo
 int main(int argc, char** argv) {
   std::string outPath = argc > 1 ? argv[1] : "primeframe_ui.ppm";
 
-  constexpr float kWidth = 1100.0f;
-  constexpr float kHeight = 700.0f;
-  constexpr float topbarH = 56.0f;
-  constexpr float statusH = 24.0f;
-  constexpr float sidebarW = 240.0f;
-  constexpr float inspectorW = 260.0f;
-  constexpr float opacityBarH = 22.0f;
-  constexpr float opacityBarInset = 24.0f;
-  constexpr float opacityBarW = inspectorW - (opacityBarInset * 2.0f);
-  constexpr float contentX = sidebarW;
-  constexpr float contentY = topbarH;
-  constexpr float contentW = kWidth - sidebarW - inspectorW;
-  constexpr float contentH = kHeight - topbarH - statusH;
+  constexpr float Width = 1100.0f;
+  constexpr float Height = 700.0f;
+  constexpr float TopbarH = 56.0f;
+  constexpr float StatusH = 24.0f;
+  constexpr float SidebarW = 240.0f;
+  constexpr float InspectorW = 260.0f;
+  constexpr float OpacityBarH = 22.0f;
+  constexpr float OpacityBarInset = 24.0f;
+  constexpr float OpacityBarW = InspectorW - (OpacityBarInset * 2.0f);
+  constexpr float ContentX = SidebarW;
+  constexpr float ContentY = TopbarH;
+  constexpr float ContentW = Width - SidebarW - InspectorW;
+  constexpr float ContentH = Height - TopbarH - StatusH;
 
   Frame frame;
   Theme* defaultTheme = frame.getTheme(DefaultThemeId);
@@ -291,8 +291,8 @@ int main(int argc, char** argv) {
   frame.addRoot(root);
   Node* rootNode = frame.getNode(root);
   rootNode->layout = LayoutType::None;
-  rootNode->sizeHint.width.preferred = kWidth;
-  rootNode->sizeHint.height.preferred = kHeight;
+  rootNode->sizeHint.width.preferred = Width;
+  rootNode->sizeHint.height.preferred = Height;
 
   Primitive background = make_rect(RectBackground);
   Primitive topbar = make_rect(RectTopbar);
@@ -311,29 +311,29 @@ int main(int argc, char** argv) {
 
   rootNode->primitives.push_back(frame.addPrimitive(background));
 
-  NodeId topbarNode = add_rect_node(frame, root, 0.0f, 0.0f, kWidth, topbarH, topbar);
-  NodeId sidebarNode = add_rect_node(frame, root, 0.0f, topbarH, sidebarW, contentH, sidebar);
-  NodeId contentNode = add_rect_node(frame, root, contentX, contentY, contentW, contentH, content);
-  NodeId inspectorNode = add_rect_node(frame, root, kWidth - inspectorW, topbarH, inspectorW, contentH, inspector);
-  add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, statusH, statusbar);
-  add_rect_node(frame, root, 0.0f, topbarH, kWidth, 1.0f, divider);
-  add_rect_node(frame, root, sidebarW - 1.0f, topbarH, 1.0f, contentH, divider);
-  add_rect_node(frame, root, kWidth - inspectorW, topbarH, 1.0f, contentH, divider);
-  add_rect_node(frame, root, 0.0f, kHeight - statusH, kWidth, 1.0f, divider);
+  NodeId topbarNode = add_rect_node(frame, root, 0.0f, 0.0f, Width, TopbarH, topbar);
+  NodeId sidebarNode = add_rect_node(frame, root, 0.0f, TopbarH, SidebarW, ContentH, sidebar);
+  NodeId contentNode = add_rect_node(frame, root, ContentX, ContentY, ContentW, ContentH, content);
+  NodeId inspectorNode = add_rect_node(frame, root, Width - InspectorW, TopbarH, InspectorW, ContentH, inspector);
+  add_rect_node(frame, root, 0.0f, Height - StatusH, Width, StatusH, statusbar);
+  add_rect_node(frame, root, 0.0f, TopbarH, Width, 1.0f, divider);
+  add_rect_node(frame, root, SidebarW - 1.0f, TopbarH, 1.0f, ContentH, divider);
+  add_rect_node(frame, root, Width - InspectorW, TopbarH, 1.0f, ContentH, divider);
+  add_rect_node(frame, root, 0.0f, Height - StatusH, Width, 1.0f, divider);
 
   add_rect_node(frame, topbarNode, 232.0f, 12.0f, 1.0f, 32.0f, divider);
   add_rect_node(frame, topbarNode, 248.0f, 12.0f, 360.0f, 32.0f, panel);
-  add_rect_node(frame, topbarNode, kWidth - 220.0f, 12.0f, 88.0f, 32.0f, accentBlue);
-  add_rect_node(frame, topbarNode, kWidth - 120.0f, 12.0f, 88.0f, 32.0f, panel);
+  add_rect_node(frame, topbarNode, Width - 220.0f, 12.0f, 88.0f, 32.0f, accentBlue);
+  add_rect_node(frame, topbarNode, Width - 120.0f, 12.0f, 88.0f, 32.0f, panel);
 
-  NodeId treePanel = add_rect_node(frame, sidebarNode, 12.0f, 44.0f, sidebarW - 24.0f, contentH - 64.0f, panel);
-  add_rect_node(frame, sidebarNode, 12.0f, 12.0f, sidebarW - 24.0f, 20.0f, panelStrong);
+  NodeId treePanel = add_rect_node(frame, sidebarNode, 12.0f, 44.0f, SidebarW - 24.0f, ContentH - 64.0f, panel);
+  add_rect_node(frame, sidebarNode, 12.0f, 12.0f, SidebarW - 24.0f, 20.0f, panelStrong);
   add_rect_node(frame, sidebarNode, 12.0f, 12.0f, 3.0f, 20.0f, accentBlue);
 
   float rowY = 36.0f;
   float rowH = 22.0f;
   float rowStep = rowH;
-  float rowW = (sidebarW - 24.0f) - 20.0f;
+  float rowW = (SidebarW - 24.0f) - 20.0f;
   int indentLevels[] = {0, 1, 2, 2, 2, 1, 2, 2, 2, 3, 3};
   bool hasChildren[] = {true, true, false, false, false, true, false, true, true, false, false};
   bool expanded[] = {true, true, false, false, false, true, false, false, true, false, false};
@@ -431,24 +431,24 @@ int main(int argc, char** argv) {
     }
   }
 
-  float treeTrackX = (sidebarW - 24.0f) - 10.0f;
+  float treeTrackX = (SidebarW - 24.0f) - 10.0f;
   add_rect_node(frame, treePanel, 8.0f, 30.0f, rowW, 1.0f, divider);
-  add_rect_node(frame, treePanel, treeTrackX, 8.0f, 6.0f, contentH - 80.0f, scrollTrack);
+  add_rect_node(frame, treePanel, treeTrackX, 8.0f, 6.0f, ContentH - 80.0f, scrollTrack);
   add_rect_node(frame, treePanel, treeTrackX, 60.0f, 6.0f, 90.0f, scrollThumb);
 
-  add_rect_node(frame, contentNode, 16.0f, 14.0f, contentW - 32.0f, 32.0f, panelStrong);
+  add_rect_node(frame, contentNode, 16.0f, 14.0f, ContentW - 32.0f, 32.0f, panelStrong);
   add_rect_node(frame, contentNode, 16.0f, 14.0f, 3.0f, 32.0f, accentBlue);
-  add_rect_node(frame, contentNode, 16.0f, 60.0f, contentW - 32.0f, 110.0f, panel);
+  add_rect_node(frame, contentNode, 16.0f, 60.0f, ContentW - 32.0f, 110.0f, panel);
   float boardButtonW = 120.0f;
   float boardButtonH = 32.0f;
-  float boardButtonX = contentW - 148.0f;
+  float boardButtonX = ContentW - 148.0f;
   float boardButtonY = 60.0f + 110.0f - boardButtonH - 12.0f;
   add_rect_node(frame, contentNode, boardButtonX, boardButtonY, boardButtonW, boardButtonH, accentBlue);
   float highlightHeaderY = 170.0f;
   float highlightHeaderH = 20.0f;
-  add_rect_node(frame, contentNode, 16.0f, highlightHeaderY, contentW - 32.0f, highlightHeaderH, panelStrong);
+  add_rect_node(frame, contentNode, 16.0f, highlightHeaderY, ContentW - 32.0f, highlightHeaderH, panelStrong);
   add_rect_node(frame, contentNode, 16.0f, highlightHeaderY, 3.0f, highlightHeaderH, accentBlue);
-  add_rect_node(frame, contentNode, 16.0f, highlightHeaderY + highlightHeaderH + 2.0f, contentW - 32.0f, 1.0f, divider);
+  add_rect_node(frame, contentNode, 16.0f, highlightHeaderY + highlightHeaderH + 2.0f, ContentW - 32.0f, 1.0f, divider);
 
   float cardY = 196.0f;
   float cardW = 180.0f;
@@ -459,41 +459,41 @@ int main(int argc, char** argv) {
 
   float listY = 340.0f;
   float listHeaderY = listY - 20.0f;
-  add_rect_node(frame, contentNode, 16.0f, listHeaderY - 6.0f, contentW - 64.0f, 1.0f, divider);
-  add_rect_node(frame, contentNode, 16.0f, listHeaderY, contentW - 64.0f, 20.0f, panelStrong);
-  add_rect_node(frame, contentNode, 16.0f, listHeaderY + 20.0f, contentW - 64.0f, 1.0f, divider);
-  float listDividerX = contentW - 200.0f;
+  add_rect_node(frame, contentNode, 16.0f, listHeaderY - 6.0f, ContentW - 64.0f, 1.0f, divider);
+  add_rect_node(frame, contentNode, 16.0f, listHeaderY, ContentW - 64.0f, 20.0f, panelStrong);
+  add_rect_node(frame, contentNode, 16.0f, listHeaderY + 20.0f, ContentW - 64.0f, 1.0f, divider);
+  float listDividerX = ContentW - 200.0f;
   add_rect_node(frame, contentNode, listDividerX, listHeaderY, 1.0f, 20.0f, divider);
   float statusCellX = listDividerX + 16.0f;
   float statusCellW = 120.0f;
   float listRowH = 28.0f;
   for (int i = 0; i < 6; ++i) {
     Primitive rowPrim = (i % 2 == 0) ? panelAlt : panel;
-    add_rect_node(frame, contentNode, 16.0f, listY + i * listRowH, contentW - 64.0f, listRowH, rowPrim);
+    add_rect_node(frame, contentNode, 16.0f, listY + i * listRowH, ContentW - 64.0f, listRowH, rowPrim);
   }
   add_rect_node(frame, contentNode, listDividerX, listY, 1.0f, listRowH * 6.0f, divider);
 
-  float contentTrackX = contentW - 12.0f;
-  add_rect_node(frame, contentNode, contentTrackX, 12.0f, 6.0f, contentH - 24.0f, scrollTrack);
+  float contentTrackX = ContentW - 12.0f;
+  add_rect_node(frame, contentNode, contentTrackX, 12.0f, 6.0f, ContentH - 24.0f, scrollTrack);
   add_rect_node(frame, contentNode, contentTrackX, 120.0f, 6.0f, 120.0f, scrollThumb);
-  add_rect_node(frame, contentNode, 16.0f, contentH - 12.0f, contentW - 64.0f, 6.0f, scrollTrack);
-  add_rect_node(frame, contentNode, 140.0f, contentH - 12.0f, 120.0f, 6.0f, scrollThumb);
+  add_rect_node(frame, contentNode, 16.0f, ContentH - 12.0f, ContentW - 64.0f, 6.0f, scrollTrack);
+  add_rect_node(frame, contentNode, 140.0f, ContentH - 12.0f, 120.0f, 6.0f, scrollThumb);
 
-  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, inspectorW - 32.0f, 32.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 16.0f, 14.0f, InspectorW - 32.0f, 32.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 16.0f, 14.0f, 3.0f, 32.0f, accentBlue);
-  add_rect_node(frame, inspectorNode, 16.0f, 56.0f, inspectorW - 32.0f, 90.0f, panelAlt);
-  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, inspectorW - 64.0f, 22.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 16.0f, 56.0f, InspectorW - 32.0f, 90.0f, panelAlt);
+  add_rect_node(frame, inspectorNode, 24.0f, 68.0f, InspectorW - 64.0f, 22.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 24.0f, 68.0f, 3.0f, 22.0f, accentBlue);
-  add_rect_node(frame, inspectorNode, 16.0f, 164.0f, inspectorW - 32.0f, 140.0f, panelAlt);
-  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, inspectorW - 64.0f, 22.0f, panelStrong);
+  add_rect_node(frame, inspectorNode, 16.0f, 164.0f, InspectorW - 32.0f, 140.0f, panelAlt);
+  add_rect_node(frame, inspectorNode, 24.0f, 176.0f, InspectorW - 64.0f, 22.0f, panelStrong);
   add_rect_node(frame, inspectorNode, 24.0f, 176.0f, 3.0f, 22.0f, accentBlue);
   float opacityRowY = 254.0f;
-  float opacityBarX = opacityBarInset;
-  float opacityFillW = opacityBarW * 0.85f;
-  add_rect_node(frame, inspectorNode, opacityBarX, opacityRowY, opacityBarW, opacityBarH, panelStrong);
-  add_rect_node(frame, inspectorNode, opacityBarX, opacityRowY, opacityFillW, opacityBarH, accentBlue);
+  float opacityBarX = OpacityBarInset;
+  float opacityFillW = OpacityBarW * 0.85f;
+  add_rect_node(frame, inspectorNode, opacityBarX, opacityRowY, OpacityBarW, OpacityBarH, panelStrong);
+  add_rect_node(frame, inspectorNode, opacityBarX, opacityRowY, opacityFillW, OpacityBarH, accentBlue);
 
-  add_rect_node(frame, inspectorNode, 16.0f, contentH - 56.0f, inspectorW - 32.0f, 32.0f, accentBlue);
+  add_rect_node(frame, inspectorNode, 16.0f, ContentH - 56.0f, InspectorW - 32.0f, 32.0f, accentBlue);
 
   LayoutEngine engine;
   LayoutOutput layout;
@@ -617,20 +617,20 @@ int main(int argc, char** argv) {
     }
   };
 
-  ClipRect topbarClip = make_clip(0.0f, 0.0f, kWidth, topbarH);
-  ClipRect sidebarClip = make_clip(0.0f, topbarH, sidebarW, contentH);
-  ClipRect contentClip = make_clip(contentX, contentY, contentW, contentH);
-  ClipRect inspectorClip = make_clip(kWidth - inspectorW, topbarH, inspectorW, contentH);
-  ClipRect statusClip = make_clip(0.0f, kHeight - statusH, kWidth, statusH);
+  ClipRect topbarClip = make_clip(0.0f, 0.0f, Width, TopbarH);
+  ClipRect sidebarClip = make_clip(0.0f, TopbarH, SidebarW, ContentH);
+  ClipRect contentClip = make_clip(ContentX, ContentY, ContentW, ContentH);
+  ClipRect inspectorClip = make_clip(Width - InspectorW, TopbarH, InspectorW, ContentH);
+  ClipRect statusClip = make_clip(0.0f, Height - StatusH, Width, StatusH);
 
   ClipRect logoClip = topbarClip;
   ClipRect searchClip = make_clip(248.0f, 12.0f, 360.0f, 32.0f);
-  ClipRect runClip = make_clip(kWidth - 220.0f, 12.0f, 88.0f, 32.0f);
-  ClipRect shareClip = make_clip(kWidth - 120.0f, 12.0f, 88.0f, 32.0f);
+  ClipRect runClip = make_clip(Width - 220.0f, 12.0f, 88.0f, 32.0f);
+  ClipRect shareClip = make_clip(Width - 120.0f, 12.0f, 88.0f, 32.0f);
 
-  ClipRect sceneClip = make_clip(12.0f, topbarH + 12.0f, sidebarW - 24.0f, 20.0f);
-  ClipRect hierarchyClip = make_clip(12.0f + 8.0f, topbarH + 44.0f + 8.0f, sidebarW - 24.0f - 20.0f, 20.0f);
-  ClipRect treeClip = make_clip(12.0f, topbarH + 44.0f, sidebarW - 24.0f, contentH - 64.0f);
+  ClipRect sceneClip = make_clip(12.0f, TopbarH + 12.0f, SidebarW - 24.0f, 20.0f);
+  ClipRect hierarchyClip = make_clip(12.0f + 8.0f, TopbarH + 44.0f + 8.0f, SidebarW - 24.0f - 20.0f, 20.0f);
+  ClipRect treeClip = make_clip(12.0f, TopbarH + 44.0f, SidebarW - 24.0f, ContentH - 64.0f);
 
   std::string_view titleLabel = "PrimeFrame Studio";
   int32_t titleW = measure_text_width(titleLabel, title);
@@ -643,27 +643,27 @@ int main(int argc, char** argv) {
   int32_t shareW = measure_text_width(shareLabel, body);
   add_text(body,
            runLabel,
-           static_cast<int32_t>(kWidth - 220.0f) + (88 - runW) / 2,
+           static_cast<int32_t>(Width - 220.0f) + (88 - runW) / 2,
            centered_text_y(12.0f, 32.0f, body),
            textBright,
            runClip);
   add_text(body,
            shareLabel,
-           static_cast<int32_t>(kWidth - 120.0f) + (88 - shareW) / 2,
+           static_cast<int32_t>(Width - 120.0f) + (88 - shareW) / 2,
            centered_text_y(12.0f, 32.0f, body),
            textBright,
            shareClip);
 
-  add_text(body, "Scene", 40, centered_text_y(topbarH + 12.0f, 20.0f, body), textBright, sceneClip);
+  add_text(body, "Scene", 40, centered_text_y(TopbarH + 12.0f, 20.0f, body), textBright, sceneClip);
   add_text(small,
            "Hierarchy",
            static_cast<int32_t>(40.0f),
-           centered_text_y(topbarH + 44.0f + 8.0f, 20.0f, small),
+           centered_text_y(TopbarH + 44.0f + 8.0f, 20.0f, small),
            textMuted,
            hierarchyClip);
 
   float treePanelX = 12.0f;
-  float treePanelY = topbarH + 44.0f;
+  float treePanelY = TopbarH + 44.0f;
   const char* treeItems[] = {
       "Root", "World", "Camera", "Lights", "Environment", "UI", "Sidebar", "Toolbar", "Panels", "TreeView", "Rows"};
 
@@ -675,111 +675,111 @@ int main(int argc, char** argv) {
     add_text(small, treeItems[i], tx, ty, (i == 9) ? textBright : textMuted, treeClip);
   }
 
-  ClipRect contentHeaderClip = make_clip(contentX + 16.0f, contentY + 14.0f, contentW - 32.0f, 32.0f);
-  ClipRect activeBoardClip = make_clip(contentX + 24.0f, contentY + 72.0f, 200.0f, 30.0f);
+  ClipRect contentHeaderClip = make_clip(ContentX + 16.0f, ContentY + 14.0f, ContentW - 32.0f, 32.0f);
+  ClipRect activeBoardClip = make_clip(ContentX + 24.0f, ContentY + 72.0f, 200.0f, 30.0f);
   float boardTextRight = boardButtonX - 16.0f;
   float boardTextClipW = boardTextRight - 24.0f;
-  ClipRect activeBoardBodyClip = make_clip(contentX + 24.0f, contentY + 96.0f, boardTextClipW, 56.0f);
-  ClipRect primaryActionClip = make_clip(contentX + boardButtonX, contentY + boardButtonY, boardButtonW, boardButtonH);
-  ClipRect highlightClip = make_clip(contentX + 16.0f, contentY + highlightHeaderY, contentW - 32.0f, highlightHeaderH);
+  ClipRect activeBoardBodyClip = make_clip(ContentX + 24.0f, ContentY + 96.0f, boardTextClipW, 56.0f);
+  ClipRect primaryActionClip = make_clip(ContentX + boardButtonX, ContentY + boardButtonY, boardButtonW, boardButtonH);
+  ClipRect highlightClip = make_clip(ContentX + 16.0f, ContentY + highlightHeaderY, ContentW - 32.0f, highlightHeaderH);
 
   add_text(title,
            "Overview",
-           static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + 14.0f, 32.0f, title),
+           static_cast<int32_t>(ContentX + 32.0f),
+           centered_text_y(ContentY + 14.0f, 32.0f, title),
            textBright,
            contentHeaderClip);
   add_text(small,
            "Active Board",
-           static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + 72.0f, 30.0f, small),
+           static_cast<int32_t>(ContentX + 32.0f),
+           centered_text_y(ContentY + 72.0f, 30.0f, small),
            textMuted,
            activeBoardClip);
   add_text(small,
            "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-           static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + 96.0f, 16.0f, small),
+           static_cast<int32_t>(ContentX + 32.0f),
+           centered_text_y(ContentY + 96.0f, 16.0f, small),
            textMuted,
            activeBoardBodyClip);
   add_text(small,
            "Sed do eiusmod tempor incididunt ut labore et dolore.",
-           static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + 114.0f, 16.0f, small),
+           static_cast<int32_t>(ContentX + 32.0f),
+           centered_text_y(ContentY + 114.0f, 16.0f, small),
            textMuted,
            activeBoardBodyClip);
   add_text(small,
            "Ut enim ad minim veniam, quis nostrud exercitation.",
-           static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + 132.0f, 16.0f, small),
+           static_cast<int32_t>(ContentX + 32.0f),
+           centered_text_y(ContentY + 132.0f, 16.0f, small),
            textMuted,
            activeBoardBodyClip);
   std::string_view primaryLabel = "Primary Action";
   int32_t primaryW = measure_text_width(primaryLabel, body);
   add_text(body,
            primaryLabel,
-           static_cast<int32_t>(contentX + boardButtonX) + (static_cast<int32_t>(boardButtonW) - primaryW) / 2,
-           centered_text_y(contentY + boardButtonY, boardButtonH, body),
+           static_cast<int32_t>(ContentX + boardButtonX) + (static_cast<int32_t>(boardButtonW) - primaryW) / 2,
+           centered_text_y(ContentY + boardButtonY, boardButtonH, body),
            textBright,
            primaryActionClip);
   add_text(small,
            "Highlights",
-           static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + highlightHeaderY, highlightHeaderH, small),
+           static_cast<int32_t>(ContentX + 32.0f),
+           centered_text_y(ContentY + highlightHeaderY, highlightHeaderH, small),
            textBright,
            highlightClip);
 
   for (int i = 0; i < 3; ++i) {
-    int32_t tx = static_cast<int32_t>(contentX + 32.0f + i * 196.0f);
-    int32_t ty = centered_text_y(contentY + cardY + 16.0f, 18.0f, small);
-    ClipRect cardClip = make_clip(contentX + 16.0f + i * (cardW + 16.0f), contentY + cardY, cardW, cardH);
+    int32_t tx = static_cast<int32_t>(ContentX + 32.0f + i * 196.0f);
+    int32_t ty = centered_text_y(ContentY + cardY + 16.0f, 18.0f, small);
+    ClipRect cardClip = make_clip(ContentX + 16.0f + i * (cardW + 16.0f), ContentY + cardY, cardW, cardH);
     add_text(small, "Card", tx, ty, textBright, cardClip);
-    add_text(small, "Detail", tx, centered_text_y(contentY + cardY + 44.0f, 14.0f, small), textMuted, cardClip);
+    add_text(small, "Detail", tx, centered_text_y(ContentY + cardY + 44.0f, 14.0f, small), textMuted, cardClip);
   }
 
-  ClipRect listHeaderClip = make_clip(contentX + 16.0f, contentY + listHeaderY, contentW - 64.0f, 20.0f);
+  ClipRect listHeaderClip = make_clip(ContentX + 16.0f, ContentY + listHeaderY, ContentW - 64.0f, 20.0f);
   std::string_view listLabel = "Item";
   std::string_view statusLabel = "Status";
   add_text(small,
            listLabel,
-           static_cast<int32_t>(contentX + 32.0f),
-           centered_text_y(contentY + listHeaderY, 20.0f, small),
+           static_cast<int32_t>(ContentX + 32.0f),
+           centered_text_y(ContentY + listHeaderY, 20.0f, small),
            textBright,
            listHeaderClip);
   add_text(small,
            statusLabel,
-           static_cast<int32_t>(contentX + statusCellX),
-           centered_text_y(contentY + listHeaderY, 20.0f, small),
+           static_cast<int32_t>(ContentX + statusCellX),
+           centered_text_y(ContentY + listHeaderY, 20.0f, small),
            textBright,
-           make_clip(contentX + statusCellX, contentY + listHeaderY, statusCellW, 20.0f));
+           make_clip(ContentX + statusCellX, ContentY + listHeaderY, statusCellW, 20.0f));
 
   for (int i = 0; i < 6; ++i) {
-    float rowY0 = contentY + listY + i * listRowH;
+    float rowY0 = ContentY + listY + i * listRowH;
     int32_t ty = centered_text_y(rowY0, listRowH, small);
-    ClipRect rowClip = make_clip(contentX + 16.0f, contentY + listY + i * listRowH, contentW - 64.0f, listRowH);
-    add_text(small, "Item Row", static_cast<int32_t>(contentX + 32.0f), ty, textBright, rowClip);
+    ClipRect rowClip = make_clip(ContentX + 16.0f, ContentY + listY + i * listRowH, ContentW - 64.0f, listRowH);
+    add_text(small, "Item Row", static_cast<int32_t>(ContentX + 32.0f), ty, textBright, rowClip);
     add_text(small,
              "Ready",
-             static_cast<int32_t>(contentX + statusCellX),
+             static_cast<int32_t>(ContentX + statusCellX),
              ty,
              textMuted,
              rowClip);
   }
 
-  ClipRect inspectorHeaderClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 14.0f, inspectorW - 32.0f, 32.0f);
-  ClipRect inspectorPropsClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 56.0f, inspectorW - 32.0f, 90.0f);
-  ClipRect inspectorTransformClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + 164.0f, inspectorW - 32.0f, 140.0f);
-  ClipRect publishClip = make_clip(kWidth - inspectorW + 16.0f, topbarH + contentH - 56.0f, inspectorW - 32.0f, 32.0f);
+  ClipRect inspectorHeaderClip = make_clip(Width - InspectorW + 16.0f, TopbarH + 14.0f, InspectorW - 32.0f, 32.0f);
+  ClipRect inspectorPropsClip = make_clip(Width - InspectorW + 16.0f, TopbarH + 56.0f, InspectorW - 32.0f, 90.0f);
+  ClipRect inspectorTransformClip = make_clip(Width - InspectorW + 16.0f, TopbarH + 164.0f, InspectorW - 32.0f, 140.0f);
+  ClipRect publishClip = make_clip(Width - InspectorW + 16.0f, TopbarH + ContentH - 56.0f, InspectorW - 32.0f, 32.0f);
 
   add_text(body,
            "Inspector",
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 14.0f, 32.0f, body),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
+           centered_text_y(TopbarH + 14.0f, 32.0f, body),
            textBright,
            inspectorHeaderClip);
   add_text(small,
            "Properties",
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 68.0f, 22.0f, small),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
+           centered_text_y(TopbarH + 68.0f, 22.0f, small),
            textBright,
            inspectorPropsClip);
   std::string_view nameLabel = "Name";
@@ -789,36 +789,36 @@ int main(int argc, char** argv) {
   int32_t nameValueW = measure_text_width(nameValue, small);
   int32_t tagValueW = measure_text_width(tagValue, small);
   float propsRowH = 12.0f;
-  float propsNameY = topbarH + 102.0f;
-  float propsTagY = topbarH + 126.0f;
+  float propsNameY = TopbarH + 102.0f;
+  float propsTagY = TopbarH + 126.0f;
   add_text(small,
            nameLabel,
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
            centered_text_y(propsNameY, propsRowH, small),
            textMuted,
            inspectorPropsClip);
   add_text(small,
            nameValue,
-           static_cast<int32_t>(kWidth - 32.0f) - nameValueW,
+           static_cast<int32_t>(Width - 32.0f) - nameValueW,
            centered_text_y(propsNameY, propsRowH, small),
            textBright,
            inspectorPropsClip);
   add_text(small,
            tagLabel,
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
            centered_text_y(propsTagY, propsRowH, small),
            textMuted,
            inspectorPropsClip);
   add_text(small,
            tagValue,
-           static_cast<int32_t>(kWidth - 32.0f) - tagValueW,
+           static_cast<int32_t>(Width - 32.0f) - tagValueW,
            centered_text_y(propsTagY, propsRowH, small),
            textBright,
            inspectorPropsClip);
   add_text(small,
            "Transform",
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 176.0f, 22.0f, small),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
+           centered_text_y(TopbarH + 176.0f, 22.0f, small),
            textBright,
            inspectorTransformClip);
   std::string_view positionLabel = "Position";
@@ -829,50 +829,50 @@ int main(int argc, char** argv) {
   int32_t scaleValueW = measure_text_width(scaleValue, small);
   add_text(small,
            positionLabel,
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 210.0f, 12.0f, small),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
+           centered_text_y(TopbarH + 210.0f, 12.0f, small),
            textMuted,
            inspectorTransformClip);
   add_text(small,
            positionValue,
-           static_cast<int32_t>(kWidth - 32.0f) - positionValueW,
-           centered_text_y(topbarH + 210.0f, 12.0f, small),
+           static_cast<int32_t>(Width - 32.0f) - positionValueW,
+           centered_text_y(TopbarH + 210.0f, 12.0f, small),
            textBright,
            inspectorTransformClip);
   add_text(small,
            scaleLabel,
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(topbarH + 234.0f, 12.0f, small),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
+           centered_text_y(TopbarH + 234.0f, 12.0f, small),
            textMuted,
            inspectorTransformClip);
   add_text(small,
            scaleValue,
-           static_cast<int32_t>(kWidth - 32.0f) - scaleValueW,
-           centered_text_y(topbarH + 234.0f, 12.0f, small),
+           static_cast<int32_t>(Width - 32.0f) - scaleValueW,
+           centered_text_y(TopbarH + 234.0f, 12.0f, small),
            textBright,
            inspectorTransformClip);
   std::string_view opacityLabel = "Opacity";
   std::string_view opacityValue = "85%";
   int32_t opacityValueW = measure_text_width(opacityValue, small);
-  float opacityBarY = topbarH + opacityRowY;
+  float opacityBarY = TopbarH + opacityRowY;
   add_text(small,
            opacityLabel,
-           static_cast<int32_t>(kWidth - inspectorW + 32.0f),
-           centered_text_y(opacityBarY, opacityBarH, small),
+           static_cast<int32_t>(Width - InspectorW + 32.0f),
+           centered_text_y(opacityBarY, OpacityBarH, small),
            textBright,
            inspectorTransformClip);
   add_text(small,
            opacityValue,
-           static_cast<int32_t>(kWidth - 32.0f) - opacityValueW,
-           centered_text_y(opacityBarY, opacityBarH, small),
+           static_cast<int32_t>(Width - 32.0f) - opacityValueW,
+           centered_text_y(opacityBarY, OpacityBarH, small),
            textBright,
            inspectorTransformClip);
   std::string_view publishLabel = "Publish";
   int32_t publishW = measure_text_width(publishLabel, body);
   add_text(body,
            publishLabel,
-           static_cast<int32_t>(kWidth - inspectorW + 16.0f) + (static_cast<int32_t>(inspectorW - 32.0f) - publishW) / 2,
-           centered_text_y(topbarH + contentH - 56.0f, 32.0f, body),
+           static_cast<int32_t>(Width - InspectorW + 16.0f) + (static_cast<int32_t>(InspectorW - 32.0f) - publishW) / 2,
+           centered_text_y(TopbarH + ContentH - 56.0f, 32.0f, body),
            textBright,
            publishClip);
 
@@ -881,19 +881,19 @@ int main(int argc, char** argv) {
   add_text(small,
            statusLeft,
            16,
-           centered_text_y(kHeight - statusH, statusH, small),
+           centered_text_y(Height - StatusH, StatusH, small),
            textMuted,
            statusClip);
   int32_t statusRightW = measure_text_width(statusRight, small);
   add_text(small,
            statusRight,
-           static_cast<int32_t>(kWidth - 16.0f) - statusRightW,
-           centered_text_y(kHeight - statusH, statusH, small),
+           static_cast<int32_t>(Width - 16.0f) - statusRightW,
+           centered_text_y(Height - StatusH, StatusH, small),
            textMuted,
            statusClip);
 
-  uint32_t widthPx = static_cast<uint32_t>(kWidth);
-  uint32_t heightPx = static_cast<uint32_t>(kHeight);
+  uint32_t widthPx = static_cast<uint32_t>(Width);
+  uint32_t heightPx = static_cast<uint32_t>(Height);
   std::vector<uint8_t> buffer(widthPx * heightPx * 4, 0);
   PrimeManifest::RenderTarget target{std::span<uint8_t>(buffer), widthPx, heightPx, widthPx * 4};
 

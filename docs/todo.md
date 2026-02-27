@@ -29,7 +29,7 @@ Legend:
 22. ☑ Implement `RenderBatch` reuse rules and revision tracking.
 23. ☑ Add integration tests for traversal order, visibility skipping, and clip emission.
 24. ☑ Add example usage in `examples/` to build a small UI tree and render output.
-25. ◐ Final pass: validate naming rules, add minimal API docs, and run tests (test/build loop is in place; API docs/naming audit remains).
+25. ☑ Final pass: validate naming rules, add minimal API docs, and run tests.
 26. ☑ Add node and primitive dirty flags (`Structure`, `Layout`, `Visual`, `Input`) and propagate them in all `Frame` mutation paths.
 27. ☑ Implement subtree layout invalidation so `LayoutEngine` recomputes only dirty branches.
 28. ☑ Add reusable layout scratch buffers to eliminate per-frame temporary allocations in hot layout paths.
@@ -41,7 +41,8 @@ Legend:
 34. ☑ Add runtime diagnostics counters for layout visits, flattened command updates, optimized reuse hit rate, and event hit-test cost.
 35. ☑ Reconcile this plan with implemented reality by marking completed items and re-prioritizing remaining architecture work.
 36. ☑ Add explicit FontId-to-family mapping policy for PrimeManifest text shaping to avoid relying on default family fallback.
+37. ☐ Add an automated naming-policy check (constants/functions/types) to CI so style conformance is enforced without manual audits.
 
 ## Remaining Architecture Priorities
 
-1. P2: Complete final API docs and naming conformance audit once text pipeline work lands.
+1. P3: Add an automated naming-policy check (constants/functions/types) to CI so style conformance is enforced without manual audits.

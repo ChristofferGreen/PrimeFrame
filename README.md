@@ -36,6 +36,21 @@ Or run the test binary directly:
 ## Docs
 - `docs/ui-render-plan.md`
 
+## API Overview
+
+Primary public headers:
+- `PrimeFrame/Frame.h`: tree, primitive, callback, and theme authoring APIs.
+- `PrimeFrame/Layout.h`: `LayoutEngine` and `LayoutOutput`.
+- `PrimeFrame/Flatten.h`: flattening into `RenderBatch`.
+- `PrimeFrame/Events.h` and `PrimeFrame/Focus.h`: input routing and focus handling.
+- `PrimeFrame/PrimeManifestAdapter.h`: conversion from PrimeFrame batches to PrimeManifest batches.
+
+Typical frame flow:
+1. Build/update a `PrimeFrame::Frame`.
+2. Run `PrimeFrame::LayoutEngine::layout`.
+3. Run `PrimeFrame::flattenToRenderBatch`.
+4. Optionally convert with `appendPrimeFrameRenderBatchToPrimeManifest`.
+
 ## Benchmarks
 
 Run the benchmark binary from a build directory:

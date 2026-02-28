@@ -1,0 +1,660 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import pathlib
+import subprocess
+import sys
+from dataclasses import dataclass
+
+
+SCAN_DIRS = ("include", "src", "examples", "benchmarks")
+SCAN_GLOBS = ("*.h", "*.hpp", "*.cpp", "*.cc", "*.cxx")
+KEYWORDS = {
+    "alignas",
+    "alignof",
+    "and",
+    "and_eq",
+    "asm",
+    "auto",
+    "bitand",
+    "bitor",
+    "bool",
+    "break",
+    "case",
+    "catch",
+    "char",
+    "char8_t",
+    "char16_t",
+    "char32_t",
+    "class",
+    "compl",
+    "concept",
+    "const",
+    "consteval",
+    "constexpr",
+    "constinit",
+    "const_cast",
+    "continue",
+    "co_await",
+    "co_return",
+    "co_yield",
+    "decltype",
+    "default",
+    "delete",
+    "do",
+    "double",
+    "dynamic_cast",
+    "else",
+    "enum",
+    "explicit",
+    "export",
+    "extern",
+    "false",
+    "float",
+    "for",
+    "friend",
+    "goto",
+    "if",
+    "inline",
+    "int",
+    "long",
+    "mutable",
+    "namespace",
+    "new",
+    "noexcept",
+    "not",
+    "not_eq",
+    "nullptr",
+    "operator",
+    "or",
+    "or_eq",
+    "private",
+    "protected",
+    "public",
+    "register",
+    "reinterpret_cast",
+    "requires",
+    "return",
+    "short",
+    "signed",
+    "sizeof",
+    "static",
+    "static_assert",
+    "static_cast",
+    "struct",
+    "switch",
+    "template",
+    "this",
+    "thread_local",
+    "throw",
+    "true",
+    "try",
+    "typedef",
+    "typeid",
+    "typename",
+    "union",
+    "unsigned",
+    "using",
+    "virtual",
+    "void",
+    "volatile",
+    "wchar_t",
+    "while",
+    "xor",
+    "xor_eq",
+}
+FUNCTION_DISALLOWED_NAMES = {
+    "if",
+    "for",
+    "while",
+    "switch",
+    "return",
+    "catch",
+    "sizeof",
+    "alignof",
+    "decltype",
+    "requires",
+}
+TRAILING_FUNCTION_QUALIFIERS = {
+    "const",
+    "constexpr",
+    "consteval",
+    "volatile",
+    "noexcept",
+    "override",
+    "final",
+    "&",
+    "&&",
+}
+
+
+@dataclass(frozen=True)
+class Token:
+    text: str
+    line: int
+
+
+@dataclass(frozen=True)
+class Scope:
+    kind: str
+    name: str | None = None
+    anonymous: bool = False
+
+
+def is_pascal_case(name: str) -> bool:
+    return bool(name) and name[0].isupper() and "_" not in name and name.replace("_", "").isalnum()
+
+
+def is_lower_camel_case(name: str) -> bool:
+    return bool(name) and name[0].islower() and "_" not in name and name.isalnum()
+
+
+def is_lower_snake_case(name: str) -> bool:
+    if not name or not name[0].islower():
+        return False
+    return all(ch.islower() or ch.isdigit() or ch == "_" for ch in name)
+
+
+def is_identifier(text: str) -> bool:
+    if not text:
+        return False
+    if not (text[0].isalpha() or text[0] == "_"):
+        return False
+    return all(ch.isalnum() or ch == "_" for ch in text)
+
+
+def strip_comments_strings_and_directives(source: str) -> str:
+    out: list[str] = []
+    i = 0
+    line_start = True
+    in_block_comment = False
+    in_line_comment = False
+    in_string: str | None = None
+    in_preprocessor = False
+    preprocessor_escaped = False
+
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+                line_start = True
+                out.append(ch)
+            else:
+                out.append(" ")
+            i += 1
+            continue
+
+        if in_block_comment:
+            if ch == "*" and nxt == "/":
+                out.append(" ")
+                out.append(" ")
+                i += 2
+                in_block_comment = False
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                line_start = ch == "\n"
+                i += 1
+            continue
+
+        if in_string:
+            if ch == "\\":
+                out.append(" ")
+                if nxt:
+                    out.append(" " if nxt != "\n" else "\n")
+                    if nxt == "\n":
+                        line_start = True
+                    i += 2
+                else:
+                    i += 1
+                continue
+            if ch == in_string:
+                in_string = None
+                out.append(" ")
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                line_start = ch == "\n"
+            i += 1
+            continue
+
+        if in_preprocessor:
+            if ch == "\n":
+                out.append(ch)
+                line_start = True
+                if not preprocessor_escaped:
+                    in_preprocessor = False
+                preprocessor_escaped = False
+            else:
+                preprocessor_escaped = ch == "\\"
+                out.append(" ")
+            i += 1
+            continue
+
+        if line_start and ch in " \t\r":
+            out.append(ch)
+            i += 1
+            continue
+        if line_start and ch == "#":
+            in_preprocessor = True
+            preprocessor_escaped = False
+            out.append(" ")
+            i += 1
+            continue
+
+        line_start = ch == "\n"
+
+        if ch == "/" and nxt == "/":
+            in_line_comment = True
+            out.append(" ")
+            out.append(" ")
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block_comment = True
+            out.append(" ")
+            out.append(" ")
+            i += 2
+            continue
+        if ch == '"' or ch == "'":
+            in_string = ch
+            out.append(" ")
+            i += 1
+            continue
+
+        out.append(ch)
+        i += 1
+
+    return "".join(out)
+
+
+def tokenize(source: str) -> list[Token]:
+    tokens: list[Token] = []
+    line = 1
+    i = 0
+    multi = {"::", "->", "<=", ">=", "==", "!=", "&&", "||", "<<", ">>"}
+
+    while i < len(source):
+        ch = source[i]
+        if ch == "\n":
+            line += 1
+            i += 1
+            continue
+        if ch.isspace():
+            i += 1
+            continue
+        pair = source[i : i + 2]
+        if pair in multi:
+            tokens.append(Token(pair, line))
+            i += 2
+            continue
+        if ch.isalpha() or ch == "_":
+            start = i
+            i += 1
+            while i < len(source) and (source[i].isalnum() or source[i] == "_"):
+                i += 1
+            tokens.append(Token(source[start:i], line))
+            continue
+        if ch.isdigit():
+            start = i
+            i += 1
+            while i < len(source) and (source[i].isalnum() or source[i] in "._'"):
+                i += 1
+            tokens.append(Token(source[start:i], line))
+            continue
+        tokens.append(Token(ch, line))
+        i += 1
+
+    return tokens
+
+
+def classify_scope_open(chunk: list[Token]) -> Scope:
+    if not chunk:
+        return Scope("block")
+
+    texts = [token.text for token in chunk]
+    last_namespace = -1
+    for i, text in enumerate(texts):
+        if text == "namespace":
+            last_namespace = i
+    if last_namespace >= 0:
+        j = last_namespace + 1
+        while j < len(texts) and texts[j] in {"inline", "::"}:
+            j += 1
+        if j < len(texts) and is_identifier(texts[j]):
+            return Scope("namespace", name=texts[j], anonymous=False)
+        return Scope("namespace", name=None, anonymous=True)
+
+    for keyword in ("class", "struct", "union"):
+        last = -1
+        for i, text in enumerate(texts):
+            if text == keyword:
+                last = i
+        if last >= 0 and last + 1 < len(texts) and is_identifier(texts[last + 1]):
+            return Scope(keyword, name=texts[last + 1], anonymous=False)
+
+    last_enum = -1
+    for i, text in enumerate(texts):
+        if text == "enum":
+            last_enum = i
+    if last_enum >= 0:
+        j = last_enum + 1
+        if j < len(texts) and texts[j] in {"class", "struct"}:
+            j += 1
+        if j < len(texts) and is_identifier(texts[j]):
+            return Scope("enum", name=texts[j], anonymous=False)
+        return Scope("enum", name=None, anonymous=False)
+
+    return Scope("block")
+
+
+def find_function_candidate(chunk: list[Token]) -> tuple[str, int, int, int] | None:
+    if not chunk:
+        return None
+
+    open_indices: list[int] = []
+    depth = 0
+    for idx, token in enumerate(chunk):
+        if token.text == "(":
+            if depth == 0:
+                open_indices.append(idx)
+            depth += 1
+        elif token.text == ")" and depth > 0:
+            depth -= 1
+    if not open_indices:
+        return None
+
+    for open_idx in reversed(open_indices):
+        if open_idx == 0:
+            continue
+
+        name_idx = open_idx - 1
+        if chunk[name_idx].text == "~" and name_idx > 0 and is_identifier(chunk[name_idx - 1].text):
+            name_idx -= 1
+        name_token = chunk[name_idx]
+        name = name_token.text
+
+        if not is_identifier(name):
+            continue
+        if name in FUNCTION_DISALLOWED_NAMES:
+            continue
+        if name in KEYWORDS:
+            continue
+
+        close_idx = -1
+        depth = 0
+        for idx in range(open_idx, len(chunk)):
+            if chunk[idx].text == "(":
+                depth += 1
+            elif chunk[idx].text == ")":
+                depth -= 1
+                if depth == 0:
+                    close_idx = idx
+                    break
+        if close_idx < 0:
+            continue
+
+        if any(token.text in {"=", ","} for token in chunk[:name_idx] if token.text not in {"::"}):
+            continue
+        if any(token.text in {"->", "."} for token in chunk[:name_idx]):
+            continue
+
+        idx = close_idx + 1
+        while idx < len(chunk) and chunk[idx].text in TRAILING_FUNCTION_QUALIFIERS:
+            idx += 1
+        if idx < len(chunk) and chunk[idx].text == "->":
+            idx += 1
+            while idx < len(chunk) and chunk[idx].text not in {"requires", "=", ":"}:
+                idx += 1
+        if idx < len(chunk) and chunk[idx].text == "requires":
+            idx += 1
+            while idx < len(chunk):
+                idx += 1
+        if idx < len(chunk) and chunk[idx].text == "=":
+            if idx + 1 < len(chunk) and chunk[idx + 1].text in {"default", "delete"}:
+                return name, name_token.line, open_idx, name_idx
+            continue
+        if idx < len(chunk) and chunk[idx].text == ":":
+            return name, name_token.line, open_idx, name_idx
+        if idx != len(chunk):
+            continue
+        return name, name_token.line, open_idx, name_idx
+
+    return None
+
+
+def check_type_name(chunk: list[Token], violations: list[str], file_path: pathlib.Path) -> None:
+    if not chunk:
+        return
+    texts = [token.text for token in chunk]
+    for keyword in ("class", "struct", "union"):
+        last = -1
+        for i, text in enumerate(texts):
+            if text == keyword:
+                last = i
+        if last >= 0 and last + 1 < len(chunk) and is_identifier(chunk[last + 1].text):
+            name = chunk[last + 1].text
+            if not is_pascal_case(name):
+                violations.append(
+                    f"{file_path}:{chunk[last + 1].line}: type should be PascalCase: {name}"
+                )
+            return
+
+    last_enum = -1
+    for i, text in enumerate(texts):
+        if text == "enum":
+            last_enum = i
+    if last_enum >= 0:
+        j = last_enum + 1
+        if j < len(chunk) and chunk[j].text in {"class", "struct"}:
+            j += 1
+        if j < len(chunk) and is_identifier(chunk[j].text):
+            name = chunk[j].text
+            if not is_pascal_case(name):
+                violations.append(f"{file_path}:{chunk[j].line}: type should be PascalCase: {name}")
+
+
+def check_alias_name(chunk: list[Token], violations: list[str], file_path: pathlib.Path) -> None:
+    for i, token in enumerate(chunk):
+        if token.text == "using" and i + 2 < len(chunk) and is_identifier(chunk[i + 1].text):
+            if chunk[i + 2].text == "=":
+                name = chunk[i + 1].text
+                if not is_pascal_case(name):
+                    violations.append(f"{file_path}:{chunk[i + 1].line}: alias should be PascalCase: {name}")
+                return
+        if token.text == "typedef":
+            for j in range(len(chunk) - 1, i, -1):
+                if is_identifier(chunk[j].text):
+                    name = chunk[j].text
+                    if not is_pascal_case(name):
+                        violations.append(f"{file_path}:{chunk[j].line}: alias should be PascalCase: {name}")
+                    return
+
+
+def check_constant_names(chunk: list[Token], violations: list[str], file_path: pathlib.Path) -> None:
+    texts = [token.text for token in chunk]
+    has_const_keyword = "constexpr" in texts or "constinit" in texts or "static" in texts
+    if not has_const_keyword:
+        return
+    if "(" in texts and ")" in texts and "static_assert" not in texts:
+        if "operator" in texts:
+            return
+        function_like = find_function_candidate(chunk)
+        if function_like is not None:
+            return
+
+    for i, token in enumerate(chunk):
+        if not is_identifier(token.text):
+            continue
+        if token.text in KEYWORDS:
+            continue
+        prev_text = chunk[i - 1].text if i > 0 else ""
+        if prev_text == "::":
+            continue
+        next_text = chunk[i + 1].text if i + 1 < len(chunk) else ""
+        if next_text not in {"=", ";", ",", "[", "{"}:
+            continue
+
+        name = token.text
+        if name.startswith("k") and len(name) > 1 and name[1].isupper():
+            violations.append(f"{file_path}:{token.line}: constant should not use k-prefix: {name}")
+        elif not is_pascal_case(name):
+            violations.append(f"{file_path}:{token.line}: constant should be PascalCase: {name}")
+
+
+def check_function_name(
+    chunk: list[Token],
+    file_path: pathlib.Path,
+    scope_stack: list[Scope],
+    violations: list[str],
+) -> bool:
+    candidate = find_function_candidate(chunk)
+    if candidate is None:
+        return False
+
+    name, line, open_idx, name_idx = candidate
+    if name == "operator":
+        return True
+
+    if open_idx > 0 and chunk[open_idx - 1].text == "~":
+        return True
+
+    top_scope = scope_stack[-1]
+    is_member_in_class = top_scope.kind in {"class", "struct", "union"}
+    if is_member_in_class and top_scope.name == name:
+        return True
+
+    for idx in range(1, open_idx):
+        if chunk[idx - 1].text == "::" and chunk[idx].text == name and idx > 1 and is_identifier(chunk[idx - 2].text):
+            if chunk[idx - 2].text == name:
+                return True
+
+    has_scope_resolution = name_idx > 0 and chunk[name_idx - 1].text == "::"
+    is_file_local = file_path.suffix in {".cpp", ".cc", ".cxx"} and (
+        any(token.text == "static" for token in chunk[:open_idx])
+        or any(scope.kind == "namespace" and scope.anonymous for scope in scope_stack)
+    )
+    allow_snake = not has_scope_resolution and not is_member_in_class and is_file_local
+
+    if is_lower_camel_case(name):
+        return True
+    if allow_snake and is_lower_snake_case(name):
+        return True
+    violations.append(f"{file_path}:{line}: function should be lowerCamelCase: {name}")
+    return True
+
+
+def analyze_file(file_path: pathlib.Path) -> list[str]:
+    source = file_path.read_text(encoding="utf-8")
+    cleaned = strip_comments_strings_and_directives(source)
+    tokens = tokenize(cleaned)
+
+    violations: list[str] = []
+    scope_stack: list[Scope] = [Scope("global")]
+    chunk: list[Token] = []
+    paren_depth = 0
+
+    for token in tokens:
+        if token.text == "(":
+            paren_depth += 1
+            chunk.append(token)
+            continue
+        if token.text == ")":
+            paren_depth = max(0, paren_depth - 1)
+            chunk.append(token)
+            continue
+
+        if token.text == "{" and paren_depth == 0:
+            is_function_context = any(scope.kind == "function" for scope in scope_stack)
+            if not is_function_context:
+                check_type_name(chunk, violations, file_path)
+                handled_as_function = check_function_name(chunk, file_path, scope_stack, violations)
+                if not handled_as_function:
+                    check_alias_name(chunk, violations, file_path)
+                    check_constant_names(chunk, violations, file_path)
+                scope_stack.append(Scope("function") if handled_as_function else classify_scope_open(chunk))
+            else:
+                scope_stack.append(Scope("block"))
+            chunk = []
+            continue
+
+        if token.text == ";" and paren_depth == 0:
+            if not any(scope.kind == "function" for scope in scope_stack):
+                check_type_name(chunk, violations, file_path)
+                handled_as_function = check_function_name(chunk, file_path, scope_stack, violations)
+                if not handled_as_function:
+                    check_alias_name(chunk, violations, file_path)
+                    check_constant_names(chunk, violations, file_path)
+            chunk = []
+            continue
+
+        if token.text == "}" and paren_depth == 0:
+            if len(scope_stack) > 1:
+                scope_stack.pop()
+            chunk = []
+            continue
+
+        chunk.append(token)
+
+    return violations
+
+
+def collect_files(root_dir: pathlib.Path) -> list[pathlib.Path]:
+    files: list[pathlib.Path] = []
+    for scan_dir in SCAN_DIRS:
+        directory = root_dir / scan_dir
+        if not directory.is_dir():
+            continue
+        try:
+            rg_cmd = ["rg", "--files", scan_dir]
+            for pattern in SCAN_GLOBS:
+                rg_cmd.extend(["-g", pattern])
+            proc = subprocess.run(
+                rg_cmd,
+                cwd=root_dir,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                check=True,
+            )
+            for rel_path in proc.stdout.splitlines():
+                files.append((root_dir / rel_path).resolve())
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            for pattern in SCAN_GLOBS:
+                files.extend(path.resolve() for path in directory.rglob(pattern))
+    return sorted(set(files))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="PrimeFrame naming policy checker.")
+    parser.add_argument("root_dir", nargs="?", default=".", help="Repository root directory")
+    args = parser.parse_args()
+
+    root_dir = pathlib.Path(args.root_dir).resolve()
+    if not root_dir.is_dir():
+        print(f"error: root directory not found: {root_dir}", file=sys.stderr)
+        return 2
+
+    files = collect_files(root_dir)
+    if not files:
+        print("Naming check skipped: no source files under include/src/examples/benchmarks.")
+        return 0
+
+    violations: list[str] = []
+    for file_path in files:
+        violations.extend(analyze_file(file_path))
+
+    if violations:
+        print("Naming policy violations found:")
+        for violation in sorted(violations):
+            print(violation)
+        return 1
+
+    print("Naming policy check passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

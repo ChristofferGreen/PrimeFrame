@@ -5,7 +5,16 @@ struct bad_struct {
 };
 
 using bad_alias = int;
+typedef int bad_typedef;
 
-constexpr int kBadConstant = 1;
+constexpr int
+    kBadConstant = 1;
 
-int BadFunctionName();
+class bad_class final {
+public:
+  int
+  BadMethod(int value) const;
+};
+
+int
+BadFunctionName();

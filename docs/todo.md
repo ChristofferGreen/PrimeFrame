@@ -55,8 +55,9 @@ Legend:
 48. ☑ Add AST attribution fixture coverage for UTF-prefixed raw string literals (for example `u8R`/`LR`) to ensure mixed literal prefixes remain ignored in header matching.
 49. ☑ Add AST attribution fixture coverage for escaped-quote string literals to ensure marker fragments around escapes never influence header matching.
 50. ☑ Add AST attribution fixture coverage for universal-character-name and hex-escape string literals to ensure escaped marker encodings cannot influence header matching.
-51. ☐ Add AST attribution fixture coverage for byte/UTF-16/UTF-32 prefixed escaped strings (for example `u`/`U`) to ensure cross-width literals do not affect header matching.
+51. ☑ Add AST attribution fixture coverage for byte/UTF-16/UTF-32 prefixed escaped strings (for example `u`/`U`) to ensure cross-width literals do not affect header matching.
+52. ☐ Add AST attribution fixture coverage for UTF-16/UTF-32 prefixed raw string literals (for example `uR`/`UR`) to ensure those widths remain ignored during header matching.
 
 ## Remaining Architecture Priorities
 
-1. P17: Add AST attribution fixture coverage for byte/UTF-16/UTF-32 prefixed escaped strings (for example `u`/`U`) to ensure cross-width literals do not affect header matching.
+1. P17: Add AST attribution fixture coverage for UTF-16/UTF-32 prefixed raw string literals (for example `uR`/`UR`) to ensure those widths remain ignored during header matching.

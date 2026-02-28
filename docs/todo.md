@@ -60,8 +60,9 @@ Legend:
 53. ☑ Add AST attribution fixture coverage for prefixed character literals (for example `u'x'`/`U'x'`/`L'x'`) so character-token marker text cannot affect header matching.
 54. ☑ Add AST attribution fixture coverage for multi-character character literals (for example `'xy'`) so non-string character tokens remain ignored in header matching.
 55. ☑ Add AST attribution fixture coverage for numeric literals containing identifier-like fragments (for example `0x6261645f`) so numeric tokens cannot affect header matching.
-56. ☐ Add AST attribution fixture coverage for floating-point literals with exponent markers (for example `1e5`/`0x1.fp3`) so exponent tokens cannot affect header matching.
+56. ☑ Add AST attribution fixture coverage for floating-point literals with exponent markers (for example `1e5`/`0x1.fp3`) so exponent tokens cannot affect header matching.
+57. ☐ Add AST attribution fixture coverage for user-defined numeric literals (for example `12.0_km`/`42_id`) so literal suffix identifiers cannot affect header matching.
 
 ## Remaining Architecture Priorities
 
-1. P17: Add AST attribution fixture coverage for floating-point literals with exponent markers (for example `1e5`/`0x1.fp3`) so exponent tokens cannot affect header matching.
+1. P17: Add AST attribution fixture coverage for user-defined numeric literals (for example `12.0_km`/`42_id`) so literal suffix identifiers cannot affect header matching.

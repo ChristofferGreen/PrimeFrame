@@ -139,6 +139,8 @@ if(PRIMEFRAME_BUILD_TESTS)
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_numeric_literal_fragment_bad/assert_numeric_literal_fragment.sh)
   add_test(NAME PrimeFrame_naming_policy_ast_header_float_exponent_literal
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_float_exponent_literal_bad/assert_float_exponent_literal.sh)
+  add_test(NAME PrimeFrame_naming_policy_ast_header_user_defined_numeric_literal
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_user_defined_numeric_literal_bad/assert_user_defined_numeric_literal.sh)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

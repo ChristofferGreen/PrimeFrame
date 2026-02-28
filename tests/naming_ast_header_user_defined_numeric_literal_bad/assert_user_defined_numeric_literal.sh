@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ScriptDir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RepoRoot="$(cd "${ScriptDir}/../.." && pwd)"
+FixtureRoot="${ScriptDir}"
+
+set +e
+Output="$("${RepoRoot}/scripts/check_naming.sh" \
+  "${FixtureRoot}" \
+  --ast \
+  --ast-only \
+  --compile-commands "${FixtureRoot}/compile_commands_fixture.json" 2>&1)"
+Status=$?
+set -e
+
+if [[ ${Status} -eq 0 ]]; then
+  echo "expected AST checker to fail for user-defined-numeric-literal fixture"
+  echo "${Output}"
+  exit 1
+fi
+
+ExpectedPath="${FixtureRoot}/include/ZTarget.h:"
+DecoyPath="${FixtureRoot}/include/AUserDefinedNumericLiteralDecoy.h:"
+
+if ! grep -Fq "${ExpectedPath}" <<<"${Output}"; then
+  echo "expected attribution to target header not found"
+  echo "${Output}"
+  exit 1
+fi
+
+if grep -Fq "${DecoyPath}" <<<"${Output}"; then
+  echo "unexpected attribution to user-defined-numeric-literal decoy header"
+  echo "${Output}"
+  exit 1
+fi
+
+echo "AST user-defined-numeric-literal attribution passed."

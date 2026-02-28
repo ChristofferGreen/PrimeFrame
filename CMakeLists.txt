@@ -125,6 +125,8 @@ if(PRIMEFRAME_BUILD_TESTS)
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_utf_prefixed_raw_string_bad/assert_utf_prefixed_raw_string.sh)
   add_test(NAME PrimeFrame_naming_policy_ast_header_escaped_quote_string
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_escaped_quote_string_bad/assert_escaped_quote_string.sh)
+  add_test(NAME PrimeFrame_naming_policy_ast_header_encoded_escape_string
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_encoded_escape_string_bad/assert_encoded_escape_string.sh)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

@@ -99,8 +99,9 @@ Legend:
 92. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed penta-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure larger alphanumeric case-transition delimiter sets remain ignored within one header.
 93. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed hexa-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure still-larger alphanumeric case-transition delimiter sets remain ignored within one header.
 94. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed septa-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure progressively larger alphanumeric case-transition delimiter sets remain ignored within one header.
-95. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed octa-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure further-expanded alphanumeric case-transition delimiter sets remain ignored within one header.
+95. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed octa-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure further-expanded alphanumeric case-transition delimiter sets remain ignored within one header.
+96. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed nona-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure next-order alphanumeric case-transition delimiter sets remain ignored within one header.
 
 ## Remaining Architecture Priorities
 
-1. P42: Add AST attribution fixture coverage for multiline escaped unprefixed octa-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure further-expanded alphanumeric case-transition delimiter sets remain ignored within one header.
+1. P43: Add AST attribution fixture coverage for multiline escaped unprefixed nona-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure next-order alphanumeric case-transition delimiter sets remain ignored within one header.

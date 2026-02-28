@@ -90,8 +90,9 @@ Legend:
 83. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed dual-alternate-custom-delimiter user-defined raw strings to ensure multiple non-empty delimiter tokens remain ignored within one header.
 84. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed mixed-length alternate-custom-delimiter user-defined raw strings to ensure delimiter-length variation remains ignored within one header.
 85. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed tri-length alternate-custom-delimiter user-defined raw strings to ensure broader delimiter-length variation remains ignored within one header.
-86. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed case-variant alternate-custom-delimiter user-defined raw strings to ensure delimiter case changes remain ignored within one header.
+86. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed case-variant alternate-custom-delimiter user-defined raw strings to ensure delimiter case changes remain ignored within one header.
+87. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure alphanumeric delimiter case transitions remain ignored within one header.
 
 ## Remaining Architecture Priorities
 
-1. P33: Add AST attribution fixture coverage for multiline escaped unprefixed case-variant alternate-custom-delimiter user-defined raw strings to ensure delimiter case changes remain ignored within one header.
+1. P34: Add AST attribution fixture coverage for multiline escaped unprefixed case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure alphanumeric delimiter case transitions remain ignored within one header.

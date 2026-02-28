@@ -1,0 +1,86 @@
+#pragma once
+
+#include <cstddef>
+
+constexpr std::size_t operator"" _tag(const char* text, std::size_t size) {
+  (void)text;
+  return size;
+}
+
+static constexpr auto DecoyFamilyAlphaCaseLowerDigitShort = R"a1(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)a1"_tag;
+static constexpr auto DecoyFamilyAlphaCaseUpperDigitMedium = R"TAG1MIX(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)TAG1MIX"_tag;
+static constexpr auto DecoyFamilyAlphaCaseMixedDigitLong = R"Tag1LengthMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Tag1LengthMix"_tag;
+
+static constexpr auto DecoyFamilyBetaCaseLowerDigitShort = R"b2(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)b2"_tag;
+static constexpr auto DecoyFamilyBetaCaseUpperDigitMedium = R"BETA2(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)BETA2"_tag;
+static constexpr auto DecoyFamilyBetaCaseMixedDigitLong = R"Be2LongerMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Be2LongerMix"_tag;
+
+static constexpr auto DecoyFamilyGammaCaseLowerDigitShort = R"c3(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)c3"_tag;
+static constexpr auto DecoyFamilyGammaCaseUpperDigitMedium = R"GAMMA3(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)GAMMA3"_tag;
+static constexpr auto DecoyFamilyGammaCaseMixedDigitLong = R"Ga3LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Ga3LongestMix"_tag;
+
+static constexpr auto DecoyFamilyDeltaCaseLowerDigitShort = R"d4(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)d4"_tag;
+static constexpr auto DecoyFamilyDeltaCaseUpperDigitMedium = R"DELTA4(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)DELTA4"_tag;
+static constexpr auto DecoyFamilyDeltaCaseMixedDigitLong = R"De4LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)De4LongestMix"_tag;
+
+static constexpr auto DecoyFamilyEpsilonCaseLowerDigitShort = R"e5(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)e5"_tag;
+static constexpr auto DecoyFamilyEpsilonCaseUpperDigitMedium = R"EPSILON5(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)EPSILON5"_tag;
+static constexpr auto DecoyFamilyEpsilonCaseMixedDigitLong = R"Ep5LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Ep5LongestMix"_tag;
+
+static constexpr auto DecoyFamilyZetaCaseLowerDigitShort = R"f6(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)f6"_tag;
+static constexpr auto DecoyFamilyZetaCaseUpperDigitMedium = R"ZETA6(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)ZETA6"_tag;
+static constexpr auto DecoyFamilyZetaCaseMixedDigitLong = R"Ze6LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Ze6LongestMix"_tag;
+
+static constexpr auto DecoyFamilyEtaCaseLowerDigitShort = R"g7(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)g7"_tag;
+static constexpr auto DecoyFamilyEtaCaseUpperDigitMedium = R"ETA7(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)ETA7"_tag;
+static constexpr auto DecoyFamilyEtaCaseMixedDigitLong = R"Et7LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Et7LongestMix"_tag;
+
+static constexpr auto DecoyFamilyThetaCaseLowerDigitShort = R"h8(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)h8"_tag;
+static constexpr auto DecoyFamilyThetaCaseUpperDigitMedium = R"THETA8(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)THETA8"_tag;
+static constexpr auto DecoyFamilyThetaCaseMixedDigitLong = R"Th8LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Th8LongestMix"_tag;
+
+static constexpr auto DecoyFamilyIotaCaseLowerDigitShort = R"i9(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)i9"_tag;
+static constexpr auto DecoyFamilyIotaCaseUpperDigitMedium = R"IOTA9(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)IOTA9"_tag;
+static constexpr auto DecoyFamilyIotaCaseMixedDigitLong = R"Io9LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Io9LongestMix"_tag;
+
+static constexpr auto DecoyFamilyKappaCaseLowerDigitShort = R"j10(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)j10"_tag;
+static constexpr auto DecoyFamilyKappaCaseUpperDigitMedium = R"KAPPA10(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)KAPPA10"_tag;
+static constexpr auto DecoyFamilyKappaCaseMixedDigitLong = R"Ka10LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)Ka10LongestMix"_tag;
+
+static constexpr auto DecoyFamilyLambdaCaseLowerDigitShort = R"k11(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)k11"_tag;
+static constexpr auto DecoyFamilyLambdaCaseUpperDigitMedium = R"LAMBDA11(\x74\x61\x67 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)LAMBDA11"_tag;
+static constexpr auto DecoyFamilyLambdaCaseMixedDigitLong = R"La11LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hendeca-family mixed-length case-variant-with-digit raw literal)La11LongestMix"_tag;
+using GoodAlias = int;

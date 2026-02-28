@@ -2,14 +2,19 @@
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
+import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
+from typing import Any
 
 
 SCAN_DIRS = ("include", "src", "examples", "benchmarks")
 SCAN_GLOBS = ("*.h", "*.hpp", "*.cpp", "*.cc", "*.cxx")
+SCANNED_EXTENSIONS = {".h", ".hpp", ".cc", ".cpp", ".cxx"}
+SOURCE_EXTENSIONS = {".cc", ".cpp", ".cxx"}
 KEYWORDS = {
     "alignas",
     "alignof",
@@ -140,6 +145,13 @@ class Scope:
     kind: str
     name: str | None = None
     anonymous: bool = False
+
+
+@dataclass(frozen=True)
+class CompileCommand:
+    directory: pathlib.Path
+    file: pathlib.Path
+    arguments: list[str]
 
 
 def is_pascal_case(name: str) -> bool:
@@ -627,9 +639,380 @@ def collect_files(root_dir: pathlib.Path) -> list[pathlib.Path]:
     return sorted(set(files))
 
 
+def is_scanned_path(file_path: pathlib.Path, root_dir: pathlib.Path) -> bool:
+    try:
+        relative = file_path.resolve().relative_to(root_dir.resolve())
+    except ValueError:
+        return False
+    return bool(relative.parts) and relative.parts[0] in SCAN_DIRS and file_path.suffix in SCANNED_EXTENSIONS
+
+
+def resolve_compile_commands_path(root_dir: pathlib.Path, explicit_path: str | None) -> pathlib.Path | None:
+    if explicit_path:
+        path = pathlib.Path(explicit_path)
+        if not path.is_absolute():
+            cwd_relative = path.resolve()
+            if cwd_relative.is_file():
+                return cwd_relative
+            path = (root_dir / path).resolve()
+        else:
+            path = path.resolve()
+        if not path.is_file():
+            raise RuntimeError(f"compile commands file not found: {path}")
+        return path
+
+    candidates = (
+        root_dir / "compile_commands.json",
+        root_dir / "build-debug" / "compile_commands.json",
+        root_dir / "build-release" / "compile_commands.json",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate.resolve()
+    return None
+
+
+def parse_compile_command_entry(raw_entry: dict[str, Any], db_path: pathlib.Path) -> CompileCommand:
+    if "directory" not in raw_entry or "file" not in raw_entry:
+        raise RuntimeError(f"invalid compile command entry in {db_path}")
+
+    directory = pathlib.Path(raw_entry["directory"])
+    if not directory.is_absolute():
+        directory = (db_path.parent / directory).resolve()
+    else:
+        directory = directory.resolve()
+
+    source_file = pathlib.Path(raw_entry["file"])
+    if not source_file.is_absolute():
+        source_file = (directory / source_file).resolve()
+    else:
+        source_file = source_file.resolve()
+
+    arguments: list[str] | None = None
+    if isinstance(raw_entry.get("arguments"), list):
+        arguments = [str(value) for value in raw_entry["arguments"]]
+    elif isinstance(raw_entry.get("command"), str):
+        arguments = shlex.split(raw_entry["command"])
+    if not arguments:
+        raise RuntimeError(f"missing command arguments for compile command entry: {source_file}")
+
+    return CompileCommand(directory=directory, file=source_file, arguments=arguments)
+
+
+def load_compile_commands(db_path: pathlib.Path) -> list[CompileCommand]:
+    try:
+        raw = json.loads(db_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"failed to parse compile commands JSON ({db_path}): {exc}") from exc
+
+    if not isinstance(raw, list):
+        raise RuntimeError(f"compile commands file must be a JSON array: {db_path}")
+
+    commands: list[CompileCommand] = []
+    for entry in raw:
+        if isinstance(entry, dict):
+            commands.append(parse_compile_command_entry(entry, db_path))
+    return commands
+
+
+def compiler_program_info(arguments: list[str]) -> tuple[str, int]:
+    if not arguments:
+        return "", -1
+    first = pathlib.Path(arguments[0]).name
+    if first in {"ccache", "sccache"} and len(arguments) > 1:
+        return pathlib.Path(arguments[1]).name, 1
+    return first, 0
+
+
+def build_ast_dump_command(entry: CompileCommand) -> list[str] | None:
+    compiler_name, compiler_index = compiler_program_info(entry.arguments)
+    if "clang" not in compiler_name:
+        return None
+
+    options_with_value = {
+        "-o",
+        "-MF",
+        "-MT",
+        "-MQ",
+        "-MJ",
+        "-c",
+        "--compile",
+        "-Wp,-MD,",
+    }
+    filtered: list[str] = []
+    skip_next = False
+    source_file = entry.file.resolve()
+
+    for index, argument in enumerate(entry.arguments):
+        if skip_next:
+            skip_next = False
+            continue
+
+        if index == compiler_index:
+            filtered.append(argument)
+            continue
+        if compiler_index > 0 and index < compiler_index:
+            filtered.append(argument)
+            continue
+
+        if argument in {"-c", "--compile"}:
+            continue
+        if argument in options_with_value:
+            skip_next = True
+            continue
+        if argument.startswith("-o") and len(argument) > 2:
+            continue
+        if argument.startswith("-MF") and len(argument) > 3:
+            continue
+        if argument.startswith("-MT") and len(argument) > 3:
+            continue
+        if argument.startswith("-MQ") and len(argument) > 3:
+            continue
+        if argument.startswith("-MJ") and len(argument) > 3:
+            continue
+
+        if not argument.startswith("-"):
+            candidate = pathlib.Path(argument)
+            if not candidate.is_absolute():
+                candidate = (entry.directory / candidate).resolve()
+            else:
+                candidate = candidate.resolve()
+            if candidate == source_file:
+                continue
+
+        filtered.append(argument)
+
+    filtered.extend(
+        [
+            "-Wno-pragma-once-outside-header",
+            "-fsyntax-only",
+            "-Xclang",
+            "-ast-dump=json",
+            str(source_file),
+        ]
+    )
+    return filtered
+
+
+def iter_ast_nodes(
+    node: Any,
+    ancestors: tuple[dict[str, Any], ...] = (),
+):
+    if not isinstance(node, dict):
+        return
+
+    yield node, ancestors
+    children = node.get("inner")
+    if not isinstance(children, list):
+        return
+
+    next_ancestors = ancestors + (node,)
+    for child in children:
+        yield from iter_ast_nodes(child, next_ancestors)
+
+
+def extract_location_file(node: dict[str, Any], cwd: pathlib.Path) -> pathlib.Path | None:
+    def direct_file(loc: Any) -> str | None:
+        if not isinstance(loc, dict):
+            return None
+        raw_file = loc.get("file")
+        if isinstance(raw_file, str):
+            return raw_file
+        return None
+
+    loc = node.get("loc")
+    range_begin = node.get("range", {}).get("begin", {})
+
+    location = direct_file(loc)
+    if not location:
+        location = direct_file(range_begin)
+    if not location:
+        return None
+
+    path = pathlib.Path(location)
+    if not path.is_absolute():
+        path = (cwd / path).resolve()
+    else:
+        path = path.resolve()
+    return path
+
+
+def extract_location_line(node: dict[str, Any]) -> int | None:
+    loc = node.get("loc")
+    if isinstance(loc, dict) and isinstance(loc.get("line"), int):
+        return loc["line"]
+    range_begin = node.get("range", {}).get("begin", {})
+    if isinstance(range_begin, dict) and isinstance(range_begin.get("line"), int):
+        return range_begin["line"]
+    return None
+
+
+def has_ancestor_kind(ancestors: tuple[dict[str, Any], ...], kinds: set[str]) -> bool:
+    return any(ancestor.get("kind") in kinds for ancestor in ancestors)
+
+
+def has_anonymous_namespace(ancestors: tuple[dict[str, Any], ...]) -> bool:
+    for ancestor in ancestors:
+        if ancestor.get("kind") == "NamespaceDecl" and not ancestor.get("name"):
+            return True
+    return False
+
+
+def add_violation(
+    violations: set[str],
+    file_path: pathlib.Path,
+    line: int,
+    message: str,
+    name: str,
+) -> None:
+    violations.add(f"{file_path}:{line}: {message}: {name}")
+
+
+def run_ast_validation(
+    root_dir: pathlib.Path,
+    files: list[pathlib.Path],
+    compile_commands_path: pathlib.Path | None,
+) -> tuple[set[str], list[str]]:
+    notes: list[str] = []
+    if compile_commands_path is None:
+        notes.append("AST validation skipped: compile_commands.json not found.")
+        return set(), notes
+
+    commands = load_compile_commands(compile_commands_path)
+    target_source_files = {
+        command.file.resolve()
+        for command in commands
+        if command.file.suffix in SOURCE_EXTENSIONS and is_scanned_path(command.file, root_dir)
+    }
+    if not target_source_files:
+        notes.append("AST validation skipped: no compile commands for scanned source files.")
+        return set(), notes
+
+    scanned_files = {file_path.resolve() for file_path in files}
+    violations: set[str] = set()
+    seen_decls: set[tuple[str, pathlib.Path, int, str]] = set()
+
+    skipped_non_clang = 0
+    processed_sources = 0
+    for command in commands:
+        source_file = command.file.resolve()
+        if source_file not in target_source_files:
+            continue
+
+        ast_cmd = build_ast_dump_command(command)
+        if ast_cmd is None:
+            skipped_non_clang += 1
+            continue
+
+        process = subprocess.run(
+            ast_cmd,
+            cwd=command.directory,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+        if process.returncode != 0:
+            raise RuntimeError(
+                f"AST validation command failed for {source_file}:\n{process.stderr.strip()}"
+            )
+        try:
+            ast_root = json.loads(process.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"failed to parse clang AST JSON for {source_file}: {exc}") from exc
+
+        processed_sources += 1
+        for node, ancestors in iter_ast_nodes(ast_root):
+            kind = node.get("kind")
+            if kind not in {
+                "FunctionDecl",
+                "CXXMethodDecl",
+                "VarDecl",
+                "TypeAliasDecl",
+                "TypedefDecl",
+                "CXXRecordDecl",
+                "EnumDecl",
+            }:
+                continue
+            if node.get("isImplicit"):
+                continue
+
+            name = node.get("name")
+            if not isinstance(name, str) or not is_identifier(name):
+                continue
+
+            file_path = extract_location_file(node, command.directory)
+            line = extract_location_line(node)
+            if file_path is None or line is None:
+                continue
+            if file_path.resolve() not in scanned_files:
+                continue
+            if not is_scanned_path(file_path, root_dir):
+                continue
+
+            inside_function = has_ancestor_kind(
+                ancestors,
+                {"FunctionDecl", "CXXMethodDecl", "CXXConstructorDecl", "CXXDestructorDecl", "LambdaExpr"},
+            )
+            if inside_function:
+                continue
+
+            decl_key = (str(kind), file_path.resolve(), line, name)
+            if decl_key in seen_decls:
+                continue
+            seen_decls.add(decl_key)
+
+            if kind in {"CXXRecordDecl", "EnumDecl"}:
+                if not is_pascal_case(name):
+                    add_violation(violations, file_path, line, "type should be PascalCase", name)
+                continue
+
+            if kind in {"TypeAliasDecl", "TypedefDecl"}:
+                if not is_pascal_case(name):
+                    add_violation(violations, file_path, line, "alias should be PascalCase", name)
+                continue
+
+            if kind == "VarDecl":
+                is_constant = bool(node.get("constexpr")) or bool(node.get("constinit")) or node.get("storageClass") == "static"
+                if not is_constant:
+                    continue
+                if name.startswith("k") and len(name) > 1 and name[1].isupper():
+                    add_violation(violations, file_path, line, "constant should not use k-prefix", name)
+                elif not is_pascal_case(name):
+                    add_violation(violations, file_path, line, "constant should be PascalCase", name)
+                continue
+
+            if kind in {"FunctionDecl", "CXXMethodDecl"}:
+                if name.startswith("operator"):
+                    continue
+                is_method = kind == "CXXMethodDecl"
+                is_file_local_function = (
+                    file_path.suffix in SOURCE_EXTENSIONS
+                    and not is_method
+                    and (node.get("storageClass") == "static" or has_anonymous_namespace(ancestors))
+                )
+                if is_lower_camel_case(name):
+                    continue
+                if is_file_local_function and is_lower_snake_case(name):
+                    continue
+                add_violation(violations, file_path, line, "function should be lowerCamelCase", name)
+
+    if processed_sources == 0:
+        notes.append("AST validation skipped: no clang compile commands for scanned source files.")
+    elif skipped_non_clang > 0:
+        notes.append(f"AST validation skipped {skipped_non_clang} non-clang compile command entries.")
+    return violations, notes
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="PrimeFrame naming policy checker.")
     parser.add_argument("root_dir", nargs="?", default=".", help="Repository root directory")
+    parser.add_argument("--ast", action="store_true", help="Run optional compile-commands-aware AST checks")
+    parser.add_argument(
+        "--compile-commands",
+        default=None,
+        help="Path to compile_commands.json (default: auto-discover in root/build-debug/build-release)",
+    )
     args = parser.parse_args()
 
     root_dir = pathlib.Path(args.root_dir).resolve()
@@ -646,12 +1029,20 @@ def main() -> int:
     for file_path in files:
         violations.extend(analyze_file(file_path))
 
+    ast_notes: list[str] = []
+    if args.ast:
+        ast_compile_commands = resolve_compile_commands_path(root_dir, args.compile_commands)
+        ast_violations, ast_notes = run_ast_validation(root_dir, files, ast_compile_commands)
+        violations.extend(sorted(ast_violations))
+
     if violations:
         print("Naming policy violations found:")
-        for violation in sorted(violations):
+        for violation in sorted(set(violations)):
             print(violation)
         return 1
 
+    for note in ast_notes:
+        print(note)
     print("Naming policy check passed.")
     return 0
 

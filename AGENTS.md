@@ -17,6 +17,7 @@ Defines naming and coding rules plus build/test entrypoints for contributors wor
 - Release: `cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release` then `cmake --build build-release`.
 - Options: `-DPRIMEFRAME_BUILD_TESTS=ON/OFF`, `-DPRIMEFRAME_BUILD_EXAMPLES=ON/OFF`, `-DPRIMEFRAME_BUILD_BENCHMARKS=ON/OFF`.
 - Tests: from a build dir, run `ctest --output-on-failure` or execute `./PrimeFrame_tests` directly.
+- Naming checks: `./scripts/check_naming.sh`; optional AST pass: `./scripts/check_naming.sh . --ast --compile-commands build-debug/compile_commands.json`.
 
 ## Tests
 - Unit tests live in `tests/unit` and use doctest macros (`TEST_CASE`, `CHECK`, `REQUIRE`).

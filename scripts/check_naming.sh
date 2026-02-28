@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-RootDir="${1:-$(pwd)}"
+ScriptDir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-exec python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check_naming.py" "${RootDir}"
+if [[ $# -eq 0 ]]; then
+  exec python3 "${ScriptDir}/check_naming.py" "$(pwd)"
+fi
+
+exec python3 "${ScriptDir}/check_naming.py" "$@"

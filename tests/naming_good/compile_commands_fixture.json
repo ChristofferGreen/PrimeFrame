@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "command": "clang++ -std=c++23 -c src/GoodNames.cpp",
+    "file": "src/GoodNames.cpp"
+  }
+]

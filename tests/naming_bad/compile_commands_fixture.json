@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "command": "clang++ -std=c++23 -Iinclude -c src/BadNames.cpp",
+    "file": "src/BadNames.cpp"
+  }
+]

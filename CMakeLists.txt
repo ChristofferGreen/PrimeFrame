@@ -69,6 +69,19 @@ if(PRIMEFRAME_BUILD_TESTS)
   set_tests_properties(PrimeFrame_naming_policy_bad_fixture PROPERTIES WILL_FAIL TRUE)
   add_test(NAME PrimeFrame_naming_policy_good_fixture
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_good)
+  add_test(NAME PrimeFrame_naming_policy_ast_good_fixture
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_good
+                   --ast
+                   --compile-commands
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_good/compile_commands_fixture.json)
+  add_test(NAME PrimeFrame_naming_policy_ast_bad_fixture
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_bad
+                   --ast
+                   --compile-commands
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_bad/compile_commands_fixture.json)
+  set_tests_properties(PrimeFrame_naming_policy_ast_bad_fixture PROPERTIES WILL_FAIL TRUE)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

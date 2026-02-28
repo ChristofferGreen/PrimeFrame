@@ -28,131 +28,38 @@ static float resolve_preferred(float content, SizeAxis const& axis) {
   return content;
 }
 
-static float resolve_line_height(float size, float lineHeight) {
-  if (lineHeight > 0.0f) {
-    return lineHeight;
-  }
-  return size * 1.2f;
-}
-
-struct TextMetrics {
-  float width = 0.0f;
-  float height = 0.0f;
-  uint32_t lines = 0;
-};
-
-static TextMetrics measure_text(TextBlock const& block, TextStyleRef const& styleRef, Frame const& frame, ThemeId themeId) {
-  TextMetrics metrics;
-  if (block.text.empty()) {
-    return metrics;
-  }
-
-  float size = 14.0f;
-  float tracking = 0.0f;
-  float lineHeight = 0.0f;
-
+static ResolvedTextStyle resolve_text_style(Frame const& frame, ThemeId themeId, TextStyleRef const& styleRef) {
   Theme const* theme = frame.getTheme(themeId);
   if (!theme) {
     theme = frame.getTheme(DefaultThemeId);
   }
 
-  if (theme && !theme->textStyles.empty()) {
-    size_t idx = static_cast<size_t>(styleRef.token);
-    if (idx >= theme->textStyles.size()) {
-      idx = 0;
-    }
-    TextStyle const& base = theme->textStyles[idx];
-    size = base.size;
-    tracking = base.tracking;
-    lineHeight = base.lineHeight;
+  if (theme) {
+    return resolveTextStyle(*theme, styleRef.token, styleRef.overrideStyle);
   }
 
+  ResolvedTextStyle fallback;
   if (styleRef.overrideStyle.size.has_value()) {
-    size = *styleRef.overrideStyle.size;
+    fallback.size = *styleRef.overrideStyle.size;
+  }
+  if (styleRef.overrideStyle.weight.has_value()) {
+    fallback.weight = *styleRef.overrideStyle.weight;
+  }
+  if (styleRef.overrideStyle.slant.has_value()) {
+    fallback.slant = *styleRef.overrideStyle.slant;
   }
   if (styleRef.overrideStyle.tracking.has_value()) {
-    tracking = *styleRef.overrideStyle.tracking;
+    fallback.tracking = *styleRef.overrideStyle.tracking;
   }
   if (styleRef.overrideStyle.lineHeight.has_value()) {
-    lineHeight = *styleRef.overrideStyle.lineHeight;
+    fallback.lineHeight = *styleRef.overrideStyle.lineHeight;
   }
 
-  float resolvedLineHeight = resolve_line_height(size, lineHeight);
-  float charAdvance = size * 0.6f + tracking;
-  float maxWidth = block.maxWidth;
-  bool wrapEnabled = block.wrap != WrapMode::None && maxWidth > 0.0f;
-
-  float lineWidth = 0.0f;
-  float maxLineWidth = 0.0f;
-  uint32_t lines = 1;
-
-  auto flush_line = [&]() {
-    maxLineWidth = std::max(maxLineWidth, lineWidth);
-    lineWidth = 0.0f;
-    ++lines;
-  };
-
-  if (block.wrap == WrapMode::Character && wrapEnabled) {
-    for (char ch : block.text) {
-      if (ch == '\n') {
-        flush_line();
-        continue;
-      }
-      if (lineWidth > 0.0f && lineWidth + charAdvance > maxWidth) {
-        flush_line();
-      }
-      lineWidth += charAdvance;
-    }
-  } else {
-    size_t i = 0;
-    while (i < block.text.size()) {
-      if (block.text[i] == '\n') {
-        flush_line();
-        ++i;
-        continue;
-      }
-
-      size_t wordStart = i;
-      while (i < block.text.size() && block.text[i] != ' ' && block.text[i] != '\n') {
-        ++i;
-      }
-      size_t wordEnd = i;
-      float wordWidth = static_cast<float>(wordEnd - wordStart) * charAdvance;
-
-      if (wrapEnabled && lineWidth > 0.0f && lineWidth + wordWidth > maxWidth) {
-        flush_line();
-      }
-
-      if (wrapEnabled && wordWidth > maxWidth && block.wrap == WrapMode::Word) {
-        for (size_t c = wordStart; c < wordEnd; ++c) {
-          if (lineWidth > 0.0f && lineWidth + charAdvance > maxWidth) {
-            flush_line();
-          }
-          lineWidth += charAdvance;
-        }
-      } else {
-        lineWidth += wordWidth;
-      }
-
-      if (i < block.text.size() && block.text[i] == ' ') {
-        if (!wrapEnabled || lineWidth + charAdvance <= maxWidth) {
-          lineWidth += charAdvance;
-        } else {
-          flush_line();
-        }
-        ++i;
-      }
-    }
-  }
-
-  maxLineWidth = std::max(maxLineWidth, lineWidth);
-  metrics.lines = lines;
-  metrics.width = maxLineWidth;
-  metrics.height = resolvedLineHeight * static_cast<float>(lines);
-  return metrics;
+  return fallback;
 }
 
-static void primitive_extents(Frame const& frame, Node const& node, float& outW, float& outH) {
+static void primitive_extents(Frame const& frame, Node const& node, TextLayoutService& textLayoutService,
+                              float& outW, float& outH) {
   outW = 0.0f;
   outH = 0.0f;
   ThemeId themeId = node.theme == DefaultThemeId ? DefaultThemeId : node.theme;
@@ -165,7 +72,12 @@ static void primitive_extents(Frame const& frame, Node const& node, float& outW,
     float primW = prim->width;
     float primH = prim->height;
     if (prim->type == PrimitiveType::Text && (primW <= 0.0f || primH <= 0.0f)) {
-      TextMetrics metrics = measure_text(prim->textBlock, prim->textStyle, frame, themeId);
+      TextShapeRequest textRequest;
+      textRequest.text = prim->textBlock.text;
+      textRequest.style = resolve_text_style(frame, themeId, prim->textStyle);
+      textRequest.wrap = prim->textBlock.wrap;
+      textRequest.maxWidth = prim->textBlock.maxWidth;
+      TextShapeResult metrics = textLayoutService.measureText(textRequest);
       if (primW <= 0.0f) {
         primW = metrics.width;
       }
@@ -226,6 +138,7 @@ static bool compute_subtree_dirty(Frame const& frame, NodeId id,
 }
 
 static LayoutMeasureResult measure_node(Frame const& frame, NodeId id,
+                                  TextLayoutService& textLayoutService,
                                   std::vector<LayoutMeasureResult>& measured,
                                   std::vector<uint8_t>& state,
                                   std::span<int8_t const> subtreeDirtyState,
@@ -271,12 +184,12 @@ static LayoutMeasureResult measure_node(Frame const& frame, NodeId id,
   switch (node->layout) {
     case LayoutType::None: {
       for (NodeId child : node->children) {
-        measure_node(frame, child, measured, state, subtreeDirtyState,
+        measure_node(frame, child, textLayoutService, measured, state, subtreeDirtyState,
                      cachedOutput, cachedGenerations, cacheEnabled);
       }
       float primW = 0.0f;
       float primH = 0.0f;
-      primitive_extents(frame, *node, primW, primH);
+      primitive_extents(frame, *node, textLayoutService, primW, primH);
       contentW = primW;
       contentH = primH;
       break;
@@ -285,7 +198,7 @@ static LayoutMeasureResult measure_node(Frame const& frame, NodeId id,
       float maxW = 0.0f;
       float maxH = 0.0f;
       for (NodeId child : node->children) {
-        LayoutMeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+        LayoutMeasureResult childMeasure = measure_node(frame, child, textLayoutService, measured, state, subtreeDirtyState,
                                                   cachedOutput, cachedGenerations, cacheEnabled);
         maxW = std::max(maxW, childMeasure.width);
         maxH = std::max(maxH, childMeasure.height);
@@ -299,7 +212,7 @@ static LayoutMeasureResult measure_node(Frame const& frame, NodeId id,
       float maxW = 0.0f;
       bool first = true;
       for (NodeId child : node->children) {
-        LayoutMeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+        LayoutMeasureResult childMeasure = measure_node(frame, child, textLayoutService, measured, state, subtreeDirtyState,
                                                   cachedOutput, cachedGenerations, cacheEnabled);
         if (!first) {
           totalH += node->gap;
@@ -317,7 +230,7 @@ static LayoutMeasureResult measure_node(Frame const& frame, NodeId id,
       float maxH = 0.0f;
       bool first = true;
       for (NodeId child : node->children) {
-        LayoutMeasureResult childMeasure = measure_node(frame, child, measured, state, subtreeDirtyState,
+        LayoutMeasureResult childMeasure = measure_node(frame, child, textLayoutService, measured, state, subtreeDirtyState,
                                                   cachedOutput, cachedGenerations, cacheEnabled);
         if (!first) {
           totalW += node->gap;
@@ -335,7 +248,7 @@ static LayoutMeasureResult measure_node(Frame const& frame, NodeId id,
   if (node->layout != LayoutType::None) {
     float primW = 0.0f;
     float primH = 0.0f;
-    primitive_extents(frame, *node, primW, primH);
+    primitive_extents(frame, *node, textLayoutService, primW, primH);
     contentW = std::max(contentW, primW);
     contentH = std::max(contentH, primH);
   }
@@ -742,7 +655,7 @@ void LayoutEngine::layout(Frame const& frame, LayoutOutput& output, LayoutOption
     if (!root.isValid()) {
       continue;
     }
-    measure_node(frame, root, measuredScratch_, measureStateScratch_, subtreeDirtyStateScratch_,
+    measure_node(frame, root, textLayoutService_, measuredScratch_, measureStateScratch_, subtreeDirtyStateScratch_,
                  &cachedOutput_, cachedGenerations_, cacheEnabledThisRun);
   }
 

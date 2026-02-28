@@ -28,6 +28,7 @@ set(PRIMEFRAME_SOURCES
   src/Layout.cpp
   src/Theme.cpp
   src/TextShaping.cpp
+  src/TextLayoutService.cpp
   src/Focus.cpp
   src/Events.cpp
   src/Flatten.cpp
@@ -56,6 +57,7 @@ if(PRIMEFRAME_BUILD_TESTS)
     tests/unit/test_focus.cpp
     tests/unit/test_flatten.cpp
     tests/unit/test_text_shaping.cpp
+    tests/unit/test_text_layout_service.cpp
     tests/unit/test_benchmark.cpp
   )
   target_link_libraries(PrimeFrame_tests PRIVATE PrimeFrame)

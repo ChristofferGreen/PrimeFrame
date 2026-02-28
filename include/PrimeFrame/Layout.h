@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PrimeFrame/Frame.h"
+#include "PrimeFrame/TextLayoutService.h"
 #include "PrimeFrame/Types.h"
 
 #include <cstdint>
@@ -66,6 +67,7 @@ private:
   std::vector<LayoutMeasureResult> measuredScratch_;
   std::vector<uint8_t> measureStateScratch_;
   std::vector<uint32_t> cachedGenerations_;
+  TextLayoutService textLayoutService_{};
   LayoutDiagnostics diagnostics_{};
   LayoutOptions cachedOptions_{};
   bool hasCachedLayout_ = false;

@@ -116,21 +116,63 @@ TextShapeResult TextShaper::shape(TextShapeRequest const& request) {
   float maxLineWidth = 0.0f;
   uint32_t lines = 1;
 
-  auto flushLine = [&]() {
+  auto flush_line = [&]() {
     maxLineWidth = std::max(maxLineWidth, lineWidth);
     lineWidth = 0.0f;
     lines++;
   };
 
-  for (char ch : key.text) {
-    if (ch == '\n') {
-      flushLine();
-      continue;
+  if (key.wrap == WrapMode::Character && wrapEnabled) {
+    for (char ch : key.text) {
+      if (ch == '\n') {
+        flush_line();
+        continue;
+      }
+      if (lineWidth > 0.0f && lineWidth + charAdvance > key.maxWidth) {
+        flush_line();
+      }
+      lineWidth += charAdvance;
     }
-    if (wrapEnabled && lineWidth > 0.0f && lineWidth + charAdvance > key.maxWidth) {
-      flushLine();
+  } else {
+    size_t i = 0;
+    while (i < key.text.size()) {
+      if (key.text[i] == '\n') {
+        flush_line();
+        ++i;
+        continue;
+      }
+
+      size_t wordStart = i;
+      while (i < key.text.size() && key.text[i] != ' ' && key.text[i] != '\n') {
+        ++i;
+      }
+      size_t wordEnd = i;
+      float wordWidth = static_cast<float>(wordEnd - wordStart) * charAdvance;
+
+      if (wrapEnabled && lineWidth > 0.0f && lineWidth + wordWidth > key.maxWidth) {
+        flush_line();
+      }
+
+      if (wrapEnabled && wordWidth > key.maxWidth && key.wrap == WrapMode::Word) {
+        for (size_t c = wordStart; c < wordEnd; ++c) {
+          if (lineWidth > 0.0f && lineWidth + charAdvance > key.maxWidth) {
+            flush_line();
+          }
+          lineWidth += charAdvance;
+        }
+      } else {
+        lineWidth += wordWidth;
+      }
+
+      if (i < key.text.size() && key.text[i] == ' ') {
+        if (!wrapEnabled || lineWidth + charAdvance <= key.maxWidth) {
+          lineWidth += charAdvance;
+        } else {
+          flush_line();
+        }
+        ++i;
+      }
     }
-    lineWidth += charAdvance;
   }
 
   maxLineWidth = std::max(maxLineWidth, lineWidth);

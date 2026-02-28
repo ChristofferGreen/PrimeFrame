@@ -160,7 +160,7 @@ Legend:
 153. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed hexaicosaicosaicosaicosa-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure continued ongoing continued further ongoing continued further continued further continued ongoing continued further continued further continued ongoing continued further continued ongoing continued further continued ongoing continued further ongoing continued further continued sustained ongoing further continued ongoing ultra-tier higher-order alphanumeric case-transition delimiter expansion remains ignored within one header.
 
 ## Remaining Architecture Priorities
-154. ☐ Add a unified `TextLayoutService` used by both layout and PrimeManifest adapter.
+154. ☑ Add a unified `TextLayoutService` used by both layout and PrimeManifest adapter.
 155. ☐ Replace heuristic text measurement in layout with service-backed shaping measurement.
 156. ☐ Persist text layout cache across frames instead of per adapter call.
 157. ☐ Add cross-stage golden tests to verify measured text bounds match rendered text bounds.

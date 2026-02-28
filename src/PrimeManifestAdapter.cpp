@@ -1,5 +1,5 @@
 #include "PrimeFrame/PrimeManifestAdapter.h"
-#include "PrimeFrame/TextShaping.h"
+#include "PrimeFrame/TextLayoutService.h"
 
 #include "PrimeManifest/renderer/Renderer2D.hpp"
 #include "PrimeManifest/text/TextBake.hpp"
@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <unordered_map>
 
 namespace PrimeFrame {
 
@@ -142,7 +141,7 @@ PrimeManifestAdapterStats appendPrimeFrameRenderBatchToPrimeManifest(
     PrimeManifest::RenderBatch& destination,
     PrimeManifestAdapterOptions const& options) {
   PrimeManifestAdapterStats stats;
-  std::unordered_map<TextShapeCacheKey, std::shared_ptr<PrimeManifest::TextRun>, TextShapeCacheKeyHash> textRunCache;
+  TextLayoutService textLayoutService;
 
   if (options.addClearCommand) {
     add_clear(destination, options.clearColorRgba8);
@@ -175,21 +174,20 @@ PrimeManifestAdapterStats appendPrimeFrameRenderBatchToPrimeManifest(
           request.style = command.textStyle;
           request.wrap = command.textWrap;
           request.maxWidth = command.textMaxWidth;
-          TextShapeCacheKey key = makeTextShapeCacheKey(request);
-
-          std::shared_ptr<PrimeManifest::TextRun> run;
-          auto cacheIt = textRunCache.find(key);
-          if (cacheIt != textRunCache.end()) {
-            run = cacheIt->second;
+          bool fromCache = false;
+          std::shared_ptr<PrimeManifest::TextRun> run = textLayoutService.resolveTextRun(
+              request,
+              [&]() -> std::shared_ptr<PrimeManifest::TextRun> {
+                PrimeManifest::Typography typography = typography_from_command(command, options);
+                if (options.textLayoutResolver) {
+                  return options.textLayoutResolver(command, typography, options.textDeviceScale);
+                }
+                return PrimeManifest::LayoutText(command.text, typography, options.textDeviceScale, true);
+              },
+              &fromCache);
+          if (fromCache) {
             stats.textCacheHits++;
           } else {
-            PrimeManifest::Typography typography = typography_from_command(command, options);
-            if (options.textLayoutResolver) {
-              run = options.textLayoutResolver(command, typography, options.textDeviceScale);
-            } else {
-              run = PrimeManifest::LayoutText(command.text, typography, options.textDeviceScale, true);
-            }
-            textRunCache.emplace(std::move(key), run);
             stats.textCacheMisses++;
           }
 

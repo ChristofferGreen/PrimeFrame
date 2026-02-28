@@ -82,6 +82,20 @@ TEST_CASE("text shaper handles wrapping and newline layout") {
   CHECK(newline.height == doctest::Approx(24.0f));
 }
 
+TEST_CASE("text shaper keeps words together when possible") {
+  TextShaper shaper;
+  TextShapeRequest request;
+  request.text = "AA BB";
+  request.style.size = 10.0f;
+  request.style.lineHeight = 12.0f;
+  request.wrap = WrapMode::Word;
+  request.maxWidth = 18.0f;
+
+  TextShapeResult wrapped = shaper.shape(request);
+  CHECK(wrapped.width == doctest::Approx(18.0f));
+  CHECK(wrapped.height == doctest::Approx(24.0f));
+}
+
 TEST_CASE("text shaper cache invalidates on style and content changes") {
   TextShaper shaper;
   TextShapeRequest request;

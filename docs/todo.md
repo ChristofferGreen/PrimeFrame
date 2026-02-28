@@ -160,3 +160,13 @@ Legend:
 153. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed hexaicosaicosaicosaicosa-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure continued ongoing continued further ongoing continued further continued further continued ongoing continued further continued further continued ongoing continued further continued ongoing continued further continued ongoing continued further ongoing continued further continued sustained ongoing further continued ongoing ultra-tier higher-order alphanumeric case-transition delimiter expansion remains ignored within one header.
 
 ## Remaining Architecture Priorities
+154. ☐ Add a unified `TextLayoutService` used by both layout and PrimeManifest adapter.
+155. ☐ Replace heuristic text measurement in layout with service-backed shaping measurement.
+156. ☐ Persist text layout cache across frames instead of per adapter call.
+157. ☐ Add cross-stage golden tests to verify measured text bounds match rendered text bounds.
+158. ☐ Introduce mutation APIs that auto-mark `DirtyFlags` to reduce stale-cache risk.
+159. ☐ Add a debug assertion mode that detects node and primitive mutation without dirty marking.
+160. ☐ Decouple PrimeManifest adapter tests from `PRIMEFRAME_BUILD_EXAMPLES` so they run in default CI.
+161. ☐ Split naming-fixture tests into a separate CI job from core runtime tests.
+162. ☐ Add structured debug status objects for event, layout, and flatten failures.
+163. ☐ Refactor `docs/todo.md` into architecture priorities vs naming-fixture expansion.

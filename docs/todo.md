@@ -46,8 +46,9 @@ Legend:
 39. ☑ Add an optional compile-commands-aware AST validation pass in naming checks for semantic verification when Clang tooling is available.
 40. ☑ Improve AST naming diagnostics for included headers when Clang omits direct file paths so violations can always be attributed to the originating header.
 41. ☑ Add nested-include ambiguity fixtures to harden AST header-attribution tie-breaking in naming diagnostics.
-42. ☐ Reduce false-positive AST header attribution by matching identifiers on comment-stripped source lines during include-graph inference.
+42. ☑ Reduce false-positive AST header attribution by matching identifiers on comment-stripped source lines during include-graph inference.
+43. ☐ Add block-comment and trailing-comment AST attribution fixtures to verify identifier filtering across more comment forms.
 
 ## Remaining Architecture Priorities
 
-1. P8: Reduce false-positive AST header attribution by matching identifiers on comment-stripped source lines during include-graph inference.
+1. P9: Add block-comment and trailing-comment AST attribution fixtures to verify identifier filtering across more comment forms.

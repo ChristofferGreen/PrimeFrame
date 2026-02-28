@@ -980,7 +980,10 @@ def line_contains_identifier(
         if not resolved_file.is_file():
             line_cache[resolved_file] = []
             return False
-        lines = resolved_file.read_text(encoding="utf-8", errors="replace").splitlines()
+        source = resolved_file.read_text(encoding="utf-8", errors="replace")
+        # Match against comment-stripped lines so identifier mentions in comments do not
+        # influence header attribution.
+        lines = strip_comments_strings_and_directives(source).splitlines()
         line_cache[resolved_file] = lines
     if line <= 0 or line > len(lines):
         return False

@@ -72,8 +72,9 @@ Legend:
 65. ☑ Add AST attribution fixture coverage for escaped custom-delimiter prefixed user-defined raw strings (for example `u8R"pf(\\x78)pf"_tag`) so escaped raw payloads also remain ignored during header matching.
 66. ☑ Add AST attribution fixture coverage for alternate custom-delimiter prefixed user-defined raw strings (for example `u8R"xyz(... )xyz"_tag`) so delimiter token changes cannot affect header matching.
 67. ☑ Add AST attribution fixture coverage for short-delimiter prefixed user-defined raw strings (for example `u8R"x(... )x"_tag`) so delimiter length changes cannot affect header matching.
-68. ☐ Add AST attribution fixture coverage for empty-delimiter prefixed user-defined raw strings (for example `u8R"(... )"_tag`) so zero-length delimiter forms cannot affect header matching.
+68. ☑ Add AST attribution fixture coverage for empty-delimiter prefixed user-defined raw strings (for example `u8R"(... )"_tag`) so zero-length delimiter forms cannot affect header matching.
+69. ☐ Add AST attribution fixture coverage for multiline empty-delimiter prefixed user-defined raw strings to ensure line-break payloads do not affect header matching.
 
 ## Remaining Architecture Priorities
 
-1. P17: Add AST attribution fixture coverage for empty-delimiter prefixed user-defined raw strings (for example `u8R"(... )"_tag`) so zero-length delimiter forms cannot affect header matching.
+1. P17: Add AST attribution fixture coverage for multiline empty-delimiter prefixed user-defined raw strings to ensure line-break payloads do not affect header matching.

@@ -53,8 +53,9 @@ Legend:
 46. ☑ Add AST attribution fixture coverage for prefixed string literals (for example `u8`/`L`) to ensure marker text in literals never affects header attribution.
 47. ☑ Add AST attribution fixture coverage for escaped-line string literals and concatenated literals so split-marker text still cannot skew header attribution.
 48. ☑ Add AST attribution fixture coverage for UTF-prefixed raw string literals (for example `u8R`/`LR`) to ensure mixed literal prefixes remain ignored in header matching.
-49. ☐ Add AST attribution fixture coverage for escaped-quote string literals to ensure marker fragments around escapes never influence header matching.
+49. ☑ Add AST attribution fixture coverage for escaped-quote string literals to ensure marker fragments around escapes never influence header matching.
+50. ☐ Add AST attribution fixture coverage for universal-character-name and hex-escape string literals to ensure escaped marker encodings cannot influence header matching.
 
 ## Remaining Architecture Priorities
 
-1. P15: Add AST attribution fixture coverage for escaped-quote string literals to ensure marker fragments around escapes never influence header matching.
+1. P16: Add AST attribution fixture coverage for universal-character-name and hex-escape string literals to ensure escaped marker encodings cannot influence header matching.

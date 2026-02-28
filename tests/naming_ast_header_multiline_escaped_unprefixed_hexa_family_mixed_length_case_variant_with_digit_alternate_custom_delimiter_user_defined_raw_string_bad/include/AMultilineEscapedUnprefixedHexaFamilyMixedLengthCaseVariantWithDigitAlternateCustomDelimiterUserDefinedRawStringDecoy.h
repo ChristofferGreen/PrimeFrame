@@ -1,0 +1,51 @@
+#pragma once
+
+#include <cstddef>
+
+constexpr std::size_t operator"" _tag(const char* text, std::size_t size) {
+  (void)text;
+  return size;
+}
+
+static constexpr auto DecoyFamilyAlphaCaseLowerDigitShort = R"a1(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)a1"_tag;
+static constexpr auto DecoyFamilyAlphaCaseUpperDigitMedium = R"TAG1MIX(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)TAG1MIX"_tag;
+static constexpr auto DecoyFamilyAlphaCaseMixedDigitLong = R"Tag1LengthMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)Tag1LengthMix"_tag;
+
+static constexpr auto DecoyFamilyBetaCaseLowerDigitShort = R"b2(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)b2"_tag;
+static constexpr auto DecoyFamilyBetaCaseUpperDigitMedium = R"BETA2(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)BETA2"_tag;
+static constexpr auto DecoyFamilyBetaCaseMixedDigitLong = R"Be2LongerMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)Be2LongerMix"_tag;
+
+static constexpr auto DecoyFamilyGammaCaseLowerDigitShort = R"c3(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)c3"_tag;
+static constexpr auto DecoyFamilyGammaCaseUpperDigitMedium = R"GAMMA3(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)GAMMA3"_tag;
+static constexpr auto DecoyFamilyGammaCaseMixedDigitLong = R"Ga3LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)Ga3LongestMix"_tag;
+
+static constexpr auto DecoyFamilyDeltaCaseLowerDigitShort = R"d4(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)d4"_tag;
+static constexpr auto DecoyFamilyDeltaCaseUpperDigitMedium = R"DELTA4(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)DELTA4"_tag;
+static constexpr auto DecoyFamilyDeltaCaseMixedDigitLong = R"De4LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)De4LongestMix"_tag;
+
+static constexpr auto DecoyFamilyEpsilonCaseLowerDigitShort = R"e5(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)e5"_tag;
+static constexpr auto DecoyFamilyEpsilonCaseUpperDigitMedium = R"EPSILON5(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)EPSILON5"_tag;
+static constexpr auto DecoyFamilyEpsilonCaseMixedDigitLong = R"Ep5LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)Ep5LongestMix"_tag;
+
+static constexpr auto DecoyFamilyZetaCaseLowerDigitShort = R"f6(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)f6"_tag;
+static constexpr auto DecoyFamilyZetaCaseUpperDigitMedium = R"ZETA6(\x74\x61\x67 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)ZETA6"_tag;
+static constexpr auto DecoyFamilyZetaCaseMixedDigitLong = R"Ze6LongestMix(\u0074\u0061\u0067 marker in escaped plain
+multiline hexa-family mixed-length case-variant-with-digit raw literal)Ze6LongestMix"_tag;
+using GoodAlias = int;

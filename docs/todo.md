@@ -68,8 +68,9 @@ Legend:
 61. ☑ Add AST attribution fixture coverage for prefixed user-defined character literals (for example `u'x'_tag`/`U'x'_tag`) so literal suffix identifiers remain ignored across character widths.
 62. ☑ Add AST attribution fixture coverage for escaped prefixed user-defined character literals (for example `u'\\x78'_tag`/`U'\\u0078'_tag`) so escaped character forms also remain ignored during header matching.
 63. ☑ Add AST attribution fixture coverage for escaped prefixed user-defined string literals (for example `u8"\\x78"_tag`/`LR"(\\x78)"_tag`) so escaped prefixed string forms also remain ignored during header matching.
-64. ☐ Add AST attribution fixture coverage for custom-delimiter prefixed user-defined raw strings (for example `u8R"pf(... )pf"_tag`) so delimiter variants remain ignored during header matching.
+64. ☑ Add AST attribution fixture coverage for custom-delimiter prefixed user-defined raw strings (for example `u8R"pf(... )pf"_tag`) so delimiter variants remain ignored during header matching.
+65. ☐ Add AST attribution fixture coverage for escaped custom-delimiter prefixed user-defined raw strings (for example `u8R"pf(\\x78)pf"_tag`) so escaped raw payloads also remain ignored during header matching.
 
 ## Remaining Architecture Priorities
 
-1. P17: Add AST attribution fixture coverage for custom-delimiter prefixed user-defined raw strings (for example `u8R"pf(... )pf"_tag`) so delimiter variants remain ignored during header matching.
+1. P17: Add AST attribution fixture coverage for escaped custom-delimiter prefixed user-defined raw strings (for example `u8R"pf(\\x78)pf"_tag`) so escaped raw payloads also remain ignored during header matching.

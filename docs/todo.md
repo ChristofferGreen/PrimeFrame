@@ -49,8 +49,9 @@ Legend:
 42. ☑ Reduce false-positive AST header attribution by matching identifiers on comment-stripped source lines during include-graph inference.
 43. ☑ Add block-comment and trailing-comment AST attribution fixtures to verify identifier filtering across more comment forms.
 44. ☑ Add AST attribution fixture coverage for identifier text inside string literals to confirm they do not influence header matching.
-45. ☐ Add AST attribution fixture coverage for raw string literals to verify identifier filtering remains robust across literal variants.
+45. ☑ Add AST attribution fixture coverage for raw string literals to verify identifier filtering remains robust across literal variants.
+46. ☐ Add AST attribution fixture coverage for prefixed string literals (for example `u8`/`L`) to ensure marker text in literals never affects header attribution.
 
 ## Remaining Architecture Priorities
 
-1. P11: Add AST attribution fixture coverage for raw string literals to verify identifier filtering remains robust across literal variants.
+1. P12: Add AST attribution fixture coverage for prefixed string literals (for example `u8`/`L`) to ensure marker text in literals never affects header attribution.

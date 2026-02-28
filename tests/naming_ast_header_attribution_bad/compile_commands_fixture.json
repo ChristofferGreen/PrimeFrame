@@ -1,0 +1,7 @@
+[
+  {
+    "directory": ".",
+    "command": "clang++ -std=c++23 -Iinclude -c src/OmittedPathNames.cpp",
+    "file": "src/OmittedPathNames.cpp"
+  }
+]

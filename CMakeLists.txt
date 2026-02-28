@@ -82,6 +82,29 @@ if(PRIMEFRAME_BUILD_TESTS)
                    --compile-commands
                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_bad/compile_commands_fixture.json)
   set_tests_properties(PrimeFrame_naming_policy_ast_bad_fixture PROPERTIES WILL_FAIL TRUE)
+  add_test(NAME PrimeFrame_naming_policy_ast_only_good_fixture
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_good
+                   --ast
+                   --ast-only
+                   --compile-commands
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_good/compile_commands_fixture.json)
+  add_test(NAME PrimeFrame_naming_policy_ast_only_bad_fixture
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_bad
+                   --ast
+                   --ast-only
+                   --compile-commands
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_bad/compile_commands_fixture.json)
+  set_tests_properties(PrimeFrame_naming_policy_ast_only_bad_fixture PROPERTIES WILL_FAIL TRUE)
+  add_test(NAME PrimeFrame_naming_policy_ast_only_header_attr_bad
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_naming.sh
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_attribution_bad
+                   --ast
+                   --ast-only
+                   --compile-commands
+                   ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_attribution_bad/compile_commands_fixture.json)
+  set_tests_properties(PrimeFrame_naming_policy_ast_only_header_attr_bad PROPERTIES WILL_FAIL TRUE)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

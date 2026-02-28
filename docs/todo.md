@@ -44,8 +44,9 @@ Legend:
 37. ☑ Add an automated naming-policy check (constants/functions/types) to CI so style conformance is enforced without manual audits.
 38. ☑ Harden naming-policy enforcement with an AST-backed checker (or stricter parser) to reduce regex false positives/negatives.
 39. ☑ Add an optional compile-commands-aware AST validation pass in naming checks for semantic verification when Clang tooling is available.
-40. ☐ Improve AST naming diagnostics for included headers when Clang omits direct file paths so violations can always be attributed to the originating header.
+40. ☑ Improve AST naming diagnostics for included headers when Clang omits direct file paths so violations can always be attributed to the originating header.
+41. ☐ Add nested-include ambiguity fixtures to harden AST header-attribution tie-breaking in naming diagnostics.
 
 ## Remaining Architecture Priorities
 
-1. P6: Improve AST naming diagnostics for included headers when Clang omits direct file paths so violations can always be attributed to the originating header.
+1. P7: Add nested-include ambiguity fixtures to harden AST header-attribution tie-breaking in naming diagnostics.

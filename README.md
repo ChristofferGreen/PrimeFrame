@@ -45,6 +45,12 @@ Run optional compile-commands-aware AST naming checks:
 ./scripts/check_naming.sh . --ast --compile-commands build-debug/compile_commands.json
 ```
 
+Run AST-only diagnostics (skip parser checks):
+
+```sh
+./scripts/check_naming.sh . --ast --ast-only --compile-commands build-debug/compile_commands.json
+```
+
 ## Docs
 - `docs/ui-render-plan.md`
 

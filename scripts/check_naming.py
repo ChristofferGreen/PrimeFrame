@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import pathlib
+import re
 import shlex
 import subprocess
 import sys
@@ -15,6 +17,8 @@ SCAN_DIRS = ("include", "src", "examples", "benchmarks")
 SCAN_GLOBS = ("*.h", "*.hpp", "*.cpp", "*.cc", "*.cxx")
 SCANNED_EXTENSIONS = {".h", ".hpp", ".cc", ".cpp", ".cxx"}
 SOURCE_EXTENSIONS = {".cc", ".cpp", ".cxx"}
+HEADER_EXTENSIONS = {".h", ".hpp"}
+MAX_INCLUDE_SEARCH_DEPTH = 8
 KEYWORDS = {
     "alignas",
     "alignof",
@@ -811,30 +815,51 @@ def iter_ast_nodes(
         yield from iter_ast_nodes(child, next_ancestors)
 
 
-def extract_location_file(node: dict[str, Any], cwd: pathlib.Path) -> pathlib.Path | None:
-    def direct_file(loc: Any) -> str | None:
-        if not isinstance(loc, dict):
-            return None
-        raw_file = loc.get("file")
-        if isinstance(raw_file, str):
-            return raw_file
-        return None
+def resolve_location_path(raw_path: str, cwd: pathlib.Path) -> pathlib.Path:
+    path = pathlib.Path(raw_path)
+    if not path.is_absolute():
+        return (cwd / path).resolve()
+    return path.resolve()
 
+
+def extract_direct_file_path(node: dict[str, Any], cwd: pathlib.Path) -> pathlib.Path | None:
     loc = node.get("loc")
     range_begin = node.get("range", {}).get("begin", {})
 
-    location = direct_file(loc)
-    if not location:
-        location = direct_file(range_begin)
-    if not location:
-        return None
+    for candidate in (loc, range_begin):
+        if isinstance(candidate, dict):
+            raw_file = candidate.get("file")
+            if isinstance(raw_file, str):
+                return resolve_location_path(raw_file, cwd)
+    return None
 
-    path = pathlib.Path(location)
-    if not path.is_absolute():
-        path = (cwd / path).resolve()
-    else:
-        path = path.resolve()
-    return path
+
+def extract_include_chain_files(node: dict[str, Any], cwd: pathlib.Path) -> list[pathlib.Path]:
+    files: list[pathlib.Path] = []
+
+    def collect_from_location(location: Any) -> None:
+        current = location
+        while isinstance(current, dict):
+            included_from = current.get("includedFrom")
+            if not isinstance(included_from, dict):
+                break
+            raw_file = included_from.get("file")
+            if isinstance(raw_file, str):
+                files.append(resolve_location_path(raw_file, cwd))
+            current = included_from
+
+    collect_from_location(node.get("loc"))
+    collect_from_location(node.get("range", {}).get("begin", {}))
+
+    ordered_unique: list[pathlib.Path] = []
+    seen: set[pathlib.Path] = set()
+    for file_path in files:
+        resolved = file_path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        ordered_unique.append(resolved)
+    return ordered_unique
 
 
 def extract_location_line(node: dict[str, Any]) -> int | None:
@@ -845,6 +870,166 @@ def extract_location_line(node: dict[str, Any]) -> int | None:
     if isinstance(range_begin, dict) and isinstance(range_begin.get("line"), int):
         return range_begin["line"]
     return None
+
+
+def resolve_previous_decl(node: dict[str, Any], node_index: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+    previous = node.get("previousDecl")
+    if not isinstance(previous, dict):
+        return None
+    previous_id = previous.get("id")
+    if not isinstance(previous_id, str):
+        return None
+    return node_index.get(previous_id)
+
+
+def parse_include_dirs(arguments: list[str], cwd: pathlib.Path) -> list[pathlib.Path]:
+    include_dirs: list[pathlib.Path] = []
+    idx = 0
+    while idx < len(arguments):
+        arg = arguments[idx]
+        value: str | None = None
+        if arg in {"-I", "-isystem", "-iquote"}:
+            if idx + 1 < len(arguments):
+                value = arguments[idx + 1]
+                idx += 1
+        elif arg.startswith("-I") and len(arg) > 2:
+            value = arg[2:]
+        elif arg.startswith("-isystem") and len(arg) > len("-isystem"):
+            value = arg[len("-isystem") :]
+        elif arg.startswith("-iquote") and len(arg) > len("-iquote"):
+            value = arg[len("-iquote") :]
+
+        if value:
+            path = pathlib.Path(value)
+            if not path.is_absolute():
+                path = (cwd / path).resolve()
+            else:
+                path = path.resolve()
+            include_dirs.append(path)
+        idx += 1
+
+    ordered_unique: list[pathlib.Path] = []
+    seen: set[pathlib.Path] = set()
+    for include_dir in include_dirs:
+        if include_dir in seen:
+            continue
+        seen.add(include_dir)
+        ordered_unique.append(include_dir)
+    return ordered_unique
+
+
+def resolve_include_target(
+    target: str,
+    quoted_include: bool,
+    includer: pathlib.Path,
+    include_dirs: list[pathlib.Path],
+) -> pathlib.Path | None:
+    target_path = pathlib.Path(target)
+    if target_path.is_absolute() and target_path.is_file():
+        return target_path.resolve()
+
+    search_roots: list[pathlib.Path] = []
+    if quoted_include:
+        search_roots.append(includer.parent)
+    search_roots.extend(include_dirs)
+    for root in search_roots:
+        candidate = (root / target_path).resolve()
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def parse_includes_for_file(
+    file_path: pathlib.Path,
+    include_dirs: list[pathlib.Path],
+    include_cache: dict[pathlib.Path, list[pathlib.Path]],
+) -> list[pathlib.Path]:
+    resolved_file = file_path.resolve()
+    if resolved_file in include_cache:
+        return include_cache[resolved_file]
+
+    includes: list[pathlib.Path] = []
+    if not resolved_file.is_file():
+        include_cache[resolved_file] = includes
+        return includes
+
+    include_regex = re.compile(r'^\s*#\s*include\s*([<"])\s*([^">]+)\s*[>"]')
+    for line in resolved_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        match = include_regex.match(line)
+        if not match:
+            continue
+        delimiter = match.group(1)
+        target = match.group(2)
+        include_path = resolve_include_target(target, delimiter == '"', resolved_file, include_dirs)
+        if include_path is not None:
+            includes.append(include_path)
+
+    include_cache[resolved_file] = includes
+    return includes
+
+
+def line_contains_identifier(
+    file_path: pathlib.Path,
+    line: int,
+    identifier: str,
+    line_cache: dict[pathlib.Path, list[str]],
+) -> bool:
+    resolved_file = file_path.resolve()
+    lines = line_cache.get(resolved_file)
+    if lines is None:
+        if not resolved_file.is_file():
+            line_cache[resolved_file] = []
+            return False
+        lines = resolved_file.read_text(encoding="utf-8", errors="replace").splitlines()
+        line_cache[resolved_file] = lines
+    if line <= 0 or line > len(lines):
+        return False
+    return bool(re.search(rf"\b{re.escape(identifier)}\b", lines[line - 1]))
+
+
+def infer_originating_header_file(
+    node: dict[str, Any],
+    command: CompileCommand,
+    include_dirs: list[pathlib.Path],
+    scanned_files: set[pathlib.Path],
+    include_cache: dict[pathlib.Path, list[pathlib.Path]],
+    line_cache: dict[pathlib.Path, list[str]],
+    name: str,
+    line: int,
+) -> pathlib.Path | None:
+    seed_files = extract_include_chain_files(node, command.directory)
+    if not seed_files:
+        seed_files = [command.file.resolve()]
+
+    queue: collections.deque[tuple[pathlib.Path, int]] = collections.deque()
+    visited: set[pathlib.Path] = set()
+    for seed in seed_files:
+        resolved_seed = seed.resolve()
+        queue.append((resolved_seed, 0))
+        visited.add(resolved_seed)
+
+    candidates: list[tuple[int, pathlib.Path]] = []
+    while queue:
+        current_file, depth = queue.popleft()
+        if current_file in scanned_files and line_contains_identifier(current_file, line, name, line_cache):
+            candidates.append((depth, current_file))
+        if depth >= MAX_INCLUDE_SEARCH_DEPTH:
+            continue
+        for included in parse_includes_for_file(current_file, include_dirs, include_cache):
+            resolved_include = included.resolve()
+            if resolved_include in visited:
+                continue
+            visited.add(resolved_include)
+            queue.append((resolved_include, depth + 1))
+
+    if not candidates:
+        return None
+
+    header_candidates = [(depth, path) for depth, path in candidates if path.suffix in HEADER_EXTENSIONS]
+    prioritized = header_candidates if header_candidates else candidates
+    best_depth = min(depth for depth, _ in prioritized)
+    best_paths = sorted(path for depth, path in prioritized if depth == best_depth)
+    return best_paths[0]
 
 
 def has_ancestor_kind(ancestors: tuple[dict[str, Any], ...], kinds: set[str]) -> bool:
@@ -921,8 +1106,19 @@ def run_ast_validation(
         except json.JSONDecodeError as exc:
             raise RuntimeError(f"failed to parse clang AST JSON for {source_file}: {exc}") from exc
 
+        ast_nodes = list(iter_ast_nodes(ast_root))
+        node_index: dict[str, dict[str, Any]] = {}
+        for ast_node, _ in ast_nodes:
+            node_id = ast_node.get("id")
+            if isinstance(node_id, str):
+                node_index[node_id] = ast_node
+
+        include_dirs = parse_include_dirs(command.arguments, command.directory)
+        include_cache: dict[pathlib.Path, list[pathlib.Path]] = {}
+        line_cache: dict[pathlib.Path, list[str]] = {}
+
         processed_sources += 1
-        for node, ancestors in iter_ast_nodes(ast_root):
+        for node, ancestors in ast_nodes:
             kind = node.get("kind")
             if kind not in {
                 "FunctionDecl",
@@ -941,8 +1137,29 @@ def run_ast_validation(
             if not isinstance(name, str) or not is_identifier(name):
                 continue
 
-            file_path = extract_location_file(node, command.directory)
+            file_path = extract_direct_file_path(node, command.directory)
             line = extract_location_line(node)
+
+            previous_decl = resolve_previous_decl(node, node_index)
+            while (file_path is None or line is None) and previous_decl is not None:
+                if file_path is None:
+                    file_path = extract_direct_file_path(previous_decl, command.directory)
+                if line is None:
+                    line = extract_location_line(previous_decl)
+                previous_decl = resolve_previous_decl(previous_decl, node_index)
+
+            if file_path is None and line is not None:
+                file_path = infer_originating_header_file(
+                    node=node,
+                    command=command,
+                    include_dirs=include_dirs,
+                    scanned_files=scanned_files,
+                    include_cache=include_cache,
+                    line_cache=line_cache,
+                    name=name,
+                    line=line,
+                )
+
             if file_path is None or line is None:
                 continue
             if file_path.resolve() not in scanned_files:
@@ -1008,6 +1225,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="PrimeFrame naming policy checker.")
     parser.add_argument("root_dir", nargs="?", default=".", help="Repository root directory")
     parser.add_argument("--ast", action="store_true", help="Run optional compile-commands-aware AST checks")
+    parser.add_argument("--ast-only", action="store_true", help="Run only AST checks (skip parser checks)")
     parser.add_argument(
         "--compile-commands",
         default=None,
@@ -1025,9 +1243,13 @@ def main() -> int:
         print("Naming check skipped: no source files under include/src/examples/benchmarks.")
         return 0
 
+    if args.ast_only:
+        args.ast = True
+
     violations: list[str] = []
-    for file_path in files:
-        violations.extend(analyze_file(file_path))
+    if not args.ast_only:
+        for file_path in files:
+            violations.extend(analyze_file(file_path))
 
     ast_notes: list[str] = []
     if args.ast:

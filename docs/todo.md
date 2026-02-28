@@ -94,8 +94,9 @@ Legend:
 87. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure alphanumeric delimiter case transitions remain ignored within one header.
 88. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure simultaneous delimiter-length and alphanumeric case transitions remain ignored within one header.
 89. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed dual-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure multiple alphanumeric case-transition delimiter sets remain ignored within one header.
-90. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed tri-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure broader alphanumeric case-transition delimiter sets remain ignored within one header.
+90. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed tri-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure broader alphanumeric case-transition delimiter sets remain ignored within one header.
+91. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed quad-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure expanded alphanumeric case-transition delimiter sets remain ignored within one header.
 
 ## Remaining Architecture Priorities
 
-1. P37: Add AST attribution fixture coverage for multiline escaped unprefixed tri-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure broader alphanumeric case-transition delimiter sets remain ignored within one header.
+1. P38: Add AST attribution fixture coverage for multiline escaped unprefixed quad-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure expanded alphanumeric case-transition delimiter sets remain ignored within one header.

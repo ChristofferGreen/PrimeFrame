@@ -45,8 +45,9 @@ Legend:
 38. ☑ Harden naming-policy enforcement with an AST-backed checker (or stricter parser) to reduce regex false positives/negatives.
 39. ☑ Add an optional compile-commands-aware AST validation pass in naming checks for semantic verification when Clang tooling is available.
 40. ☑ Improve AST naming diagnostics for included headers when Clang omits direct file paths so violations can always be attributed to the originating header.
-41. ☐ Add nested-include ambiguity fixtures to harden AST header-attribution tie-breaking in naming diagnostics.
+41. ☑ Add nested-include ambiguity fixtures to harden AST header-attribution tie-breaking in naming diagnostics.
+42. ☐ Reduce false-positive AST header attribution by matching identifiers on comment-stripped source lines during include-graph inference.
 
 ## Remaining Architecture Priorities
 
-1. P7: Add nested-include ambiguity fixtures to harden AST header-attribution tie-breaking in naming diagnostics.
+1. P8: Reduce false-positive AST header attribution by matching identifiers on comment-stripped source lines during include-graph inference.

@@ -105,6 +105,8 @@ if(PRIMEFRAME_BUILD_TESTS)
                    --compile-commands
                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_attribution_bad/compile_commands_fixture.json)
   set_tests_properties(PrimeFrame_naming_policy_ast_only_header_attr_bad PROPERTIES WILL_FAIL TRUE)
+  add_test(NAME PrimeFrame_naming_policy_ast_header_tiebreak
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_tiebreak_bad/assert_tiebreak.sh)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

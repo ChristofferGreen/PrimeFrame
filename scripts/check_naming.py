@@ -1028,8 +1028,10 @@ def infer_originating_header_file(
     header_candidates = [(depth, path) for depth, path in candidates if path.suffix in HEADER_EXTENSIONS]
     prioritized = header_candidates if header_candidates else candidates
     best_depth = min(depth for depth, _ in prioritized)
-    best_paths = sorted(path for depth, path in prioritized if depth == best_depth)
-    return best_paths[0]
+    for depth, path in prioritized:
+        if depth == best_depth:
+            return path
+    return None
 
 
 def has_ancestor_kind(ancestors: tuple[dict[str, Any], ...], kinds: set[str]) -> bool:

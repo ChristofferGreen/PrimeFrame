@@ -92,8 +92,9 @@ Legend:
 85. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed tri-length alternate-custom-delimiter user-defined raw strings to ensure broader delimiter-length variation remains ignored within one header.
 86. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed case-variant alternate-custom-delimiter user-defined raw strings to ensure delimiter case changes remain ignored within one header.
 87. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure alphanumeric delimiter case transitions remain ignored within one header.
-88. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure simultaneous delimiter-length and alphanumeric case transitions remain ignored within one header.
+88. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure simultaneous delimiter-length and alphanumeric case transitions remain ignored within one header.
+89. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed dual-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure multiple alphanumeric case-transition delimiter sets remain ignored within one header.
 
 ## Remaining Architecture Priorities
 
-1. P35: Add AST attribution fixture coverage for multiline escaped unprefixed mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure simultaneous delimiter-length and alphanumeric case transitions remain ignored within one header.
+1. P36: Add AST attribution fixture coverage for multiline escaped unprefixed dual-family mixed-length case-variant-with-digit alternate-custom-delimiter user-defined raw strings to ensure multiple alphanumeric case-transition delimiter sets remain ignored within one header.

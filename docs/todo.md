@@ -64,8 +64,9 @@ Legend:
 57. ☑ Add AST attribution fixture coverage for user-defined numeric literals (for example `12.0_km`/`42_id`) so literal suffix identifiers cannot affect header matching.
 58. ☑ Add AST attribution fixture coverage for user-defined string literals (for example `"x"_tag`) so literal suffix identifiers on strings cannot affect header matching.
 59. ☑ Add AST attribution fixture coverage for user-defined character literals (for example `'x'_tag`) so literal suffix identifiers on character literals cannot affect header matching.
-60. ☐ Add AST attribution fixture coverage for prefixed user-defined string literals (for example `u8"x"_tag`/`LR"(x)"_tag`) so literal suffix identifiers remain ignored across string widths.
+60. ☑ Add AST attribution fixture coverage for prefixed user-defined string literals (for example `u8"x"_tag`/`LR"(x)"_tag`) so literal suffix identifiers remain ignored across string widths.
+61. ☐ Add AST attribution fixture coverage for prefixed user-defined character literals (for example `u'x'_tag`/`U'x'_tag`) so literal suffix identifiers remain ignored across character widths.
 
 ## Remaining Architecture Priorities
 
-1. P17: Add AST attribution fixture coverage for prefixed user-defined string literals (for example `u8"x"_tag`/`LR"(x)"_tag`) so literal suffix identifiers remain ignored across string widths.
+1. P17: Add AST attribution fixture coverage for prefixed user-defined character literals (for example `u'x'_tag`/`U'x'_tag`) so literal suffix identifiers remain ignored across character widths.

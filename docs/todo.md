@@ -84,8 +84,9 @@ Legend:
 77. ☑ Add AST attribution fixture coverage for multiline escaped UTF-prefixed empty-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored across UTF width prefixes with zero-length delimiters.
 78. ☑ Add AST attribution fixture coverage for multiline escaped wide-prefixed empty-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for `LR` forms with zero-length delimiters.
 79. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed empty-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms with zero-length delimiters.
-80. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed custom-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms across non-empty delimiters.
+80. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed custom-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms across non-empty delimiters.
+81. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed short-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms with single-character delimiters.
 
 ## Remaining Architecture Priorities
 
-1. P27: Add AST attribution fixture coverage for multiline escaped unprefixed custom-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms across non-empty delimiters.
+1. P28: Add AST attribution fixture coverage for multiline escaped unprefixed short-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms with single-character delimiters.

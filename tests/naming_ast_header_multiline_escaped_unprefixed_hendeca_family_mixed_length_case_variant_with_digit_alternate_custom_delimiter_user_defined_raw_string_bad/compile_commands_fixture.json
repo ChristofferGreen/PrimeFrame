@@ -1,7 +1,0 @@
-[
-  {
-    "directory": ".",
-    "command": "clang++ -std=c++23 -Iinclude -c src/NestedBridge.cpp",
-    "file": "src/NestedBridge.cpp"
-  }
-]

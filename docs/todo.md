@@ -87,8 +87,9 @@ Legend:
 80. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed custom-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms across non-empty delimiters.
 81. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed short-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms with single-character delimiters.
 82. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed alternate-custom-delimiter user-defined raw strings to ensure escaped payload fragments remain ignored for plain `R` forms across varied non-empty delimiter tokens.
-83. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed dual-alternate-custom-delimiter user-defined raw strings to ensure multiple non-empty delimiter tokens remain ignored within one header.
+83. ☑ Add AST attribution fixture coverage for multiline escaped unprefixed dual-alternate-custom-delimiter user-defined raw strings to ensure multiple non-empty delimiter tokens remain ignored within one header.
+84. ☐ Add AST attribution fixture coverage for multiline escaped unprefixed mixed-length alternate-custom-delimiter user-defined raw strings to ensure delimiter-length variation remains ignored within one header.
 
 ## Remaining Architecture Priorities
 
-1. P30: Add AST attribution fixture coverage for multiline escaped unprefixed dual-alternate-custom-delimiter user-defined raw strings to ensure multiple non-empty delimiter tokens remain ignored within one header.
+1. P31: Add AST attribution fixture coverage for multiline escaped unprefixed mixed-length alternate-custom-delimiter user-defined raw strings to ensure delimiter-length variation remains ignored within one header.

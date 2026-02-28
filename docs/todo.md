@@ -50,8 +50,9 @@ Legend:
 43. ☑ Add block-comment and trailing-comment AST attribution fixtures to verify identifier filtering across more comment forms.
 44. ☑ Add AST attribution fixture coverage for identifier text inside string literals to confirm they do not influence header matching.
 45. ☑ Add AST attribution fixture coverage for raw string literals to verify identifier filtering remains robust across literal variants.
-46. ☐ Add AST attribution fixture coverage for prefixed string literals (for example `u8`/`L`) to ensure marker text in literals never affects header attribution.
+46. ☑ Add AST attribution fixture coverage for prefixed string literals (for example `u8`/`L`) to ensure marker text in literals never affects header attribution.
+47. ☐ Add AST attribution fixture coverage for escaped-line string literals and concatenated literals so split-marker text still cannot skew header attribution.
 
 ## Remaining Architecture Priorities
 
-1. P12: Add AST attribution fixture coverage for prefixed string literals (for example `u8`/`L`) to ensure marker text in literals never affects header attribution.
+1. P13: Add AST attribution fixture coverage for escaped-line string literals and concatenated literals so split-marker text still cannot skew header attribution.

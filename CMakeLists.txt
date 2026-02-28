@@ -159,6 +159,8 @@ if(PRIMEFRAME_BUILD_TESTS)
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_escaped_custom_delimiter_prefixed_user_defined_raw_string_bad/assert_escaped_custom_delimiter_prefixed_user_defined_raw_string.sh)
   add_test(NAME PrimeFrame_naming_policy_ast_header_alternate_custom_delimiter_prefixed_user_defined_raw_string
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_alternate_custom_delimiter_prefixed_user_defined_raw_string_bad/assert_alternate_custom_delimiter_prefixed_user_defined_raw_string.sh)
+  add_test(NAME PrimeFrame_naming_policy_ast_header_short_delimiter_prefixed_user_defined_raw_string
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_short_delimiter_prefixed_user_defined_raw_string_bad/assert_short_delimiter_prefixed_user_defined_raw_string.sh)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

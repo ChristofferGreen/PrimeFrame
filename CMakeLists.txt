@@ -113,6 +113,8 @@ if(PRIMEFRAME_BUILD_TESTS)
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_block_comment_bad/assert_block_comment.sh)
   add_test(NAME PrimeFrame_naming_policy_ast_header_trailing_comment
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_trailing_comment_bad/assert_trailing_comment.sh)
+  add_test(NAME PrimeFrame_naming_policy_ast_header_string_literal
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_string_literal_bad/assert_string_literal.sh)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)

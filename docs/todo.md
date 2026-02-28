@@ -48,8 +48,9 @@ Legend:
 41. ☑ Add nested-include ambiguity fixtures to harden AST header-attribution tie-breaking in naming diagnostics.
 42. ☑ Reduce false-positive AST header attribution by matching identifiers on comment-stripped source lines during include-graph inference.
 43. ☑ Add block-comment and trailing-comment AST attribution fixtures to verify identifier filtering across more comment forms.
-44. ☐ Add AST attribution fixture coverage for identifier text inside string literals to confirm they do not influence header matching.
+44. ☑ Add AST attribution fixture coverage for identifier text inside string literals to confirm they do not influence header matching.
+45. ☐ Add AST attribution fixture coverage for raw string literals to verify identifier filtering remains robust across literal variants.
 
 ## Remaining Architecture Priorities
 
-1. P10: Add AST attribution fixture coverage for identifier text inside string literals to confirm they do not influence header matching.
+1. P11: Add AST attribution fixture coverage for raw string literals to verify identifier filtering remains robust across literal variants.

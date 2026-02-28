@@ -151,6 +151,8 @@ if(PRIMEFRAME_BUILD_TESTS)
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_prefixed_user_defined_character_literal_bad/assert_prefixed_user_defined_character_literal.sh)
   add_test(NAME PrimeFrame_naming_policy_ast_header_escaped_prefixed_user_defined_character_literal
            COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_escaped_prefixed_user_defined_character_literal_bad/assert_escaped_prefixed_user_defined_character_literal.sh)
+  add_test(NAME PrimeFrame_naming_policy_ast_header_escaped_prefixed_user_defined_string_literal
+           COMMAND /bin/bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/naming_ast_header_escaped_prefixed_user_defined_string_literal_bad/assert_escaped_prefixed_user_defined_string_literal.sh)
 endif()
 
 option(PRIMEFRAME_BUILD_BENCHMARKS "Build PrimeFrame benchmark app" ON)
